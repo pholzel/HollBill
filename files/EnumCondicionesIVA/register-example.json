@@ -1,0 +1,18 @@
+{
+  "email": "test@holbill.com",
+  "password": "Test123!@#",
+  "nombre": "Usuario Prueba",
+  "tenant": {
+    "cuit": "20123456789",
+    "razonSocial": "Mi Empresa Test SRL",
+    "condicionIva": "RI",
+    "domicilio": "Av. Corrientes 1234, CABA",
+    "nombreFantasia": "Mi Empresa Test",
+    "localidad": "CABA",
+    "provincia": "Ciudad Autónoma de Buenos Aires",
+    "codigoPostal": "C1043",
+    "email": "empresa@holbill.com",
+    "telefono": "+5491112345678",
+    "fechaInicioActividades": "2024-01-01"
+  }
+}

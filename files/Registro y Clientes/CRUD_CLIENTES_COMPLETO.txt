@@ -1,0 +1,283 @@
+# ============================================
+# CRUD COMPLETO DE CLIENTES - HOLBILL
+# ============================================
+# Este archivo contiene TODOS los archivos necesarios
+# para el CRUD completo de Clientes
+# ============================================
+
+# ========== src/app/features/clientes/models/cliente.model.ts ==========
+export interface Cliente {
+  id: string;
+  tipoDocumento: TipoDocumento;
+  numeroDocumento: string;
+  razonSocial: string;
+  nombreFantasia?: string;
+  condicionIva: CondicionIva;
+  domicilio?: string;
+  localidad?: string;
+  provincia?: string;
+  codigoPostal?: string;
+  email?: string;
+  telefono?: string;
+  descuentoPct?: number;
+  notas?: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export type TipoDocumento = 'CUIT' | 'CUIL' | 'DNI' | 'PASAPORTE' | 'OTRO';
+
+export type CondicionIva = 
+  | 'RI'  // Responsable Inscripto
+  | 'MT'  // Monotributista  
+  | 'EX'  // Exento
+  | 'CF'  // Consumidor Final
+  | 'NI'; // No Inscripto
+
+export interface CreateClienteRequest {
+  tipoDocumento: TipoDocumento;
+  numeroDocumento: string;
+  razonSocial: string;
+  nombreFantasia?: string;
+  condicionIva: CondicionIva;
+  domicilio?: string;
+  localidad?: string;
+  provincia?: string;
+  codigoPostal?: string;
+  email?: string;
+  telefono?: string;
+  descuentoPct?: number;
+  notas?: string;
+}
+
+export interface UpdateClienteRequest extends CreateClienteRequest {}
+
+export interface ClienteFilterParams {
+  search?: string;
+  tipoDocumento?: TipoDocumento;
+  condicionIva?: CondicionIva;
+  isActive?: boolean;
+  page?: number;
+  pageSize?: number;
+}
+
+export const TIPO_DOCUMENTO_LABELS: Record<TipoDocumento, string> = {
+  'CUIT': 'CUIT',
+  'CUIL': 'CUIL',
+  'DNI': 'DNI',
+  'PASAPORTE': 'Pasaporte',
+  'OTRO': 'Otro'
+};
+
+export const CONDICION_IVA_LABELS: Record<CondicionIva, string> = {
+  'RI': 'Responsable Inscripto',
+  'MT': 'Monotributista',
+  'EX': 'Exento',
+  'CF': 'Consumidor Final',
+  'NI': 'No Inscripto'
+};
+
+export const PROVINCIAS_ARGENTINA = [
+  'Buenos Aires', 'CABA', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba',
+  'Corrientes', 'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja',
+  'Mendoza', 'Misiones', 'Neuquén', 'Río Negro', 'Salta', 'San Juan',
+  'San Luis', 'Santa Cruz', 'Santa Fe', 'Santiago del Estero',
+  'Tierra del Fuego', 'Tucumán'
+];
+
+
+# ========== src/app/features/clientes/services/cliente.service.ts ==========
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiService } from '../../../core/services/api.service';
+import { 
+  Cliente, 
+  CreateClienteRequest, 
+  UpdateClienteRequest, 
+  ClienteFilterParams 
+} from '../models/cliente.model';
+import { PaginatedResponse } from '../../../core/models/api-response.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ClienteService {
+  private api = inject(ApiService);
+  private basePath = '/clientes';
+
+  getAll(params?: ClienteFilterParams): Observable<PaginatedResponse<Cliente>> {
+    return this.api.get<PaginatedResponse<Cliente>>(this.basePath, params);
+  }
+
+  getById(id: string): Observable<Cliente> {
+    return this.api.get<Cliente>(`${this.basePath}/${id}`);
+  }
+
+  create(data: CreateClienteRequest): Observable<Cliente> {
+    return this.api.post<Cliente>(this.basePath, data);
+  }
+
+  update(id: string, data: UpdateClienteRequest): Observable<Cliente> {
+    return this.api.put<Cliente>(`${this.basePath}/${id}`, data);
+  }
+
+  toggleActive(id: string): Observable<{ id: string; isActive: boolean }> {
+    return this.api.patch<{ id: string; isActive: boolean }>(
+      `${this.basePath}/${id}/toggle-active`, {}
+    );
+  }
+
+  delete(id: string): Observable<void> {
+    return this.api.delete<void>(`${this.basePath}/${id}`);
+  }
+
+  search(term: string, limit: number = 10): Observable<Cliente[]> {
+    return this.api.get<Cliente[]>(`${this.basePath}/search`, { 
+      q: term, 
+      limit 
+    });
+  }
+}
+
+
+# ========== src/app/features/clientes/clientes.routes.ts ==========
+import { Routes } from '@angular/router';
+
+export const CLIENTES_ROUTES: Routes = [
+  {
+    path: '',
+    loadComponent: () => import('./components/cliente-list/cliente-list.component').then(m => m.ClienteListComponent)
+  },
+  {
+    path: 'nuevo',
+    loadComponent: () => import('./components/cliente-form/cliente-form.component').then(m => m.ClienteFormComponent)
+  },
+  {
+    path: ':id',
+    loadComponent: () => import('./components/cliente-detail/cliente-detail.component').then(m => m.ClienteDetailComponent)
+  },
+  {
+    path: ':id/editar',
+    loadComponent: () => import('./components/cliente-form/cliente-form.component').then(m => m.ClienteFormComponent)
+  }
+];
+
+
+# ============================================
+# INSTRUCCIONES DE INSTALACIÓN
+# ============================================
+
+## PASO 1: Copiar archivos en su ubicación
+
+1. **cliente.model.ts** → src/app/features/clientes/models/cliente.model.ts
+2. **cliente.service.ts** → src/app/features/clientes/services/cliente.service.ts
+3. **clientes.routes.ts** → src/app/features/clientes/clientes.routes.ts
+4. **cliente-list.component.ts** → Ya lo tienes generado anteriormente
+5. **cliente-form.component.ts** → Ya lo tienes generado anteriormente
+6. **cliente-detail.component.ts** → Ya lo tienes generado anteriormente
+
+## PASO 2: Verificar que app.routes.ts tenga:
+
+```typescript
+{
+  path: 'clientes',
+  loadChildren: () => import('./features/clientes/clientes.routes').then(m => m.CLIENTES_ROUTES)
+}
+```
+
+## PASO 3: Verificar rutas en clientes.routes.ts
+
+La ruta de editar DEBE estar ANTES de la ruta de detalle para evitar conflictos:
+
+```typescript
+export const CLIENTES_ROUTES: Routes = [
+  { path: '', component: ClienteListComponent },
+  { path: 'nuevo', component: ClienteFormComponent },
+  { path: ':id/editar', component: ClienteFormComponent },  // ← ANTES del detalle
+  { path: ':id', component: ClienteDetailComponent }
+];
+```
+
+## CARACTERÍSTICAS IMPLEMENTADAS
+
+### ✅ Lista de Clientes (cliente-list.component.ts)
+- Tabla responsive con paginación
+- Filtros por: búsqueda, tipo documento, condición IVA, estado
+- Acciones: ver, editar, activar/desactivar, eliminar
+- Formato automático de CUIT/CUIL
+- Chips de estado y condición IVA con colores
+- Loading states y empty states
+- Snackbar notifications
+
+### ✅ Formulario de Cliente (cliente-form.component.ts)
+- Modo crear y modo editar (detecta automáticamente)
+- Validaciones completas
+- Formato automático de CUIT/CUIL mientras se escribe
+- 3 secciones: Datos Fiscales, Domicilio, Contacto
+- Campo descuento con validación 0-100%
+- Provincias argentinas en selector
+- Responsive design
+- Loading states y error handling
+
+### ✅ Detalle de Cliente (cliente-detail.component.ts)
+- Vista completa de todos los datos
+- Cards organizadas por secciones
+- Acciones rápidas: editar, activar/desactivar, eliminar
+- Chips de estado con colores
+- Links en email y teléfono (mailto: y tel:)
+- Timestamps de creación y actualización
+- Responsive design
+
+## FLUJO COMPLETO
+
+1. **Listar** → `/clientes` → Lista con filtros y paginación
+2. **Crear** → `/clientes/nuevo` → Formulario vacío
+3. **Ver** → `/clientes/{id}` → Vista de detalle
+4. **Editar** → `/clientes/{id}/editar` → Formulario pre-llenado
+5. **Eliminar** → Desde lista o detalle → Confirmación + Soft delete
+6. **Activar/Desactivar** → Desde lista o detalle → Toggle inmediato
+
+## TESTING RÁPIDO
+
+```bash
+# 1. Levantar backend
+cd HolBill/src/HolBill.Api
+dotnet run
+
+# 2. Levantar frontend
+cd holbill-web
+ng serve
+
+# 3. Probar en navegador
+http://localhost:4200/clientes
+```
+
+## NOTAS IMPORTANTES
+
+- El backend debe estar corriendo en http://localhost:5000
+- Los endpoints del backend deben estar en /api/clientes
+- La paginación usa page (1-indexed) y pageSize
+- Los filtros son opcionales
+- El soft delete marca isActive = false
+- El campo descuentoPct es opcional (0-100)
+
+## ESTILOS Y UX
+
+- Material Design 3
+- Colores por condición IVA:
+  * RI (Responsable Inscripto): Azul
+  * MT (Monotributo): Púrpura
+  * EX (Exento): Verde
+  * CF (Consumidor Final): Naranja
+  * NI (No Inscripto): Rosa
+- Estados:
+  * Activo: Verde
+  * Inactivo: Rojo
+- Loading spinners en todas las operaciones async
+- Snackbars para feedback de acciones
+- Confirmaciones para acciones destructivas
+
+## ¡TODO LISTO! 🎉
+
+Con estos archivos tienes el CRUD completo de Clientes funcionando.

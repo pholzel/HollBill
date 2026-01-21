@@ -1,0 +1,7 @@
+C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.UnitTests\bin\Debug\net8.0\.msCoverageSourceRootsMapping_HolBill.UnitTests
+C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.UnitTests\bin\Debug\net8.0\CoverletSourceRootsMapping_HolBill.UnitTests
+C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.UnitTests\obj\Debug\net8.0\HolBill.UnitTests.csproj.AssemblyReference.cache
+C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.UnitTests\obj\Debug\net8.0\HolBill.UnitTests.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.UnitTests\obj\Debug\net8.0\HolBill.UnitTests.AssemblyInfoInputs.cache
+C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.UnitTests\obj\Debug\net8.0\HolBill.UnitTests.AssemblyInfo.cs
+C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.UnitTests\obj\Debug\net8.0\HolBill.UnitTests.csproj.CoreCompileInputs.cache

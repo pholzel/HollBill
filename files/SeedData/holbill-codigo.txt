@@ -1,0 +1,291 @@
+﻿// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\files\SeedData\DatabaseExtensions.cs ==========
+// ============================================
+// ARCHIVO: src/HolBill.Api/Extensions/DatabaseExtensions.cs
+// CREAR NUEVO
+// ============================================
+
+using HolBill.Infrastructure.Data.Context;
+using HolBill.Infrastructure.Data.Seed;
+using Microsoft.EntityFrameworkCore;
+
+namespace HolBill.Api.Extensions;
+
+/// <summary>
+/// Extensiones para configuraciÃ³n de base de datos.
+/// </summary>
+public static class DatabaseExtensions
+{
+    /// <summary>
+    /// Ejecuta las migraciones pendientes y el seed de datos.
+    /// </summary>
+    public static async Task<IApplicationBuilder> MigrateDatabaseAsync(this IApplicationBuilder app)
+    {
+        using var scope = app.ApplicationServices.CreateScope();
+        var services = scope.ServiceProvider;
+        var logger = services.GetRequiredService<ILogger<HolBillDbContext>>();
+
+        try
+        {
+            logger.LogInformation("Aplicando migraciones pendientes...");
+
+            var context = services.GetRequiredService<HolBillDbContext>();
+            
+            // Aplicar migraciones pendientes
+            var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+            if (pendingMigrations.Any())
+            {
+                logger.LogInformation("Encontradas {Count} migraciones pendientes", pendingMigrations.Count());
+                await context.Database.MigrateAsync();
+                logger.LogInformation("âœ“ Migraciones aplicadas exitosamente");
+            }
+            else
+            {
+                logger.LogInformation("No hay migraciones pendientes");
+            }
+
+            // Ejecutar seed de datos
+            logger.LogInformation("Ejecutando seed de datos...");
+            var seeder = new DataSeeder(context, services.GetRequiredService<ILogger<DataSeeder>>());
+            await seeder.SeedAsync();
+            logger.LogInformation("âœ“ Base de datos lista");
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al migrar o poblar la base de datos");
+            throw;
+        }
+
+        return app;
+    }
+
+    /// <summary>
+    /// Solo ejecuta el seed de datos sin migrar.
+    /// </summary>
+    public static async Task<IApplicationBuilder> SeedDatabaseAsync(this IApplicationBuilder app)
+    {
+        using var scope = app.ApplicationServices.CreateScope();
+        var services = scope.ServiceProvider;
+        var logger = services.GetRequiredService<ILogger<HolBillDbContext>>();
+
+        try
+        {
+            logger.LogInformation("Ejecutando seed de datos...");
+            
+            var context = services.GetRequiredService<HolBillDbContext>();
+            var seeder = new DataSeeder(context, services.GetRequiredService<ILogger<DataSeeder>>());
+            
+            await seeder.SeedAsync();
+            
+            logger.LogInformation("âœ“ Seed de datos completado");
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al ejecutar seed de datos");
+            throw;
+        }
+
+        return app;
+    }
+}
+
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\files\SeedData\DataSeeder.cs ==========
+// ============================================
+// ARCHIVO: src/HolBill.Infrastructure/Data/Seed/DataSeeder.cs
+// CREAR NUEVO
+// ============================================
+
+using HolBill.Domain.Entities;
+using HolBill.Infrastructure.Data.Context;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace HolBill.Infrastructure.Data.Seed;
+
+/// <summary>
+/// Clase para poblar datos iniciales en la base de datos.
+/// </summary>
+public class DataSeeder
+{
+    private readonly HolBillDbContext _context;
+    private readonly ILogger<DataSeeder> _logger;
+
+    public DataSeeder(HolBillDbContext context, ILogger<DataSeeder> logger)
+    {
+        _context = context;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Ejecuta el seed de todos los datos iniciales.
+    /// </summary>
+    public async Task SeedAsync()
+    {
+        try
+        {
+            _logger.LogInformation("Iniciando seed de datos...");
+
+            await SeedMonedasAsync();
+            await SeedPlanLimitsAsync();
+
+            _logger.LogInformation("Seed de datos completado exitosamente");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error durante el seed de datos");
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Poblar tabla de Monedas.
+    /// </summary>
+    private async Task SeedMonedasAsync()
+    {
+        if (await _context.Monedas.AnyAsync())
+        {
+            _logger.LogInformation("Las monedas ya estÃ¡n cargadas, saltando seed...");
+            return;
+        }
+
+        _logger.LogInformation("Poblando tabla Monedas...");
+
+        var monedas = new[]
+        {
+            new Moneda
+            {
+                Id = Guid.NewGuid(),
+                Codigo = "ARS",
+                Nombre = "Peso Argentino",
+                Simbolo = "$",
+                CodigoArca = "PES",
+                DecimalesStr = 2,
+                IsDefault = true,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            },
+            new Moneda
+            {
+                Id = Guid.NewGuid(),
+                Codigo = "USD",
+                Nombre = "DÃ³lar Estadounidense",
+                Simbolo = "US$",
+                CodigoArca = "DOL",
+                DecimalesStr = 2,
+                IsDefault = false,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            },
+            new Moneda
+            {
+                Id = Guid.NewGuid(),
+                Codigo = "EUR",
+                Nombre = "Euro",
+                Simbolo = "â‚¬",
+                CodigoArca = "060", // CÃ³digo AFIP para Euro
+                DecimalesStr = 2,
+                IsDefault = false,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            },
+            new Moneda
+            {
+                Id = Guid.NewGuid(),
+                Codigo = "BRL",
+                Nombre = "Real BrasileÃ±o",
+                Simbolo = "R$",
+                CodigoArca = "012", // CÃ³digo AFIP para Real
+                DecimalesStr = 2,
+                IsDefault = false,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            }
+        };
+
+        await _context.Monedas.AddRangeAsync(monedas);
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("âœ“ {Count} monedas insertadas", monedas.Length);
+    }
+
+    /// <summary>
+    /// Poblar tabla de PlanLimits.
+    /// </summary>
+    private async Task SeedPlanLimitsAsync()
+    {
+        if (await _context.PlanLimits.AnyAsync())
+        {
+            _logger.LogInformation("Los planes ya estÃ¡n cargados, saltando seed...");
+            return;
+        }
+
+        _logger.LogInformation("Poblando tabla PlanLimits...");
+
+        var planes = new[]
+        {
+            // Plan Gratuito
+            new PlanLimit
+            {
+                Id = Guid.NewGuid(),
+                Nombre = "Gratuito",
+                Codigo = "FREE",
+                MaxClientes = 50,
+                MaxProductos = 100,
+                MaxFacturasMes = 20,
+                MaxPuntosVenta = 1,
+                MaxUsuarios = 1,
+                PermiteDescuentos = false,
+                PermiteRemitos = true,
+                PermiteImportacion = false,
+                Precio = 0,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            },
+            // Plan Profesional
+            new PlanLimit
+            {
+                Id = Guid.NewGuid(),
+                Nombre = "Profesional",
+                Codigo = "PRO",
+                MaxClientes = 500,
+                MaxProductos = 1000,
+                MaxFacturasMes = 500,
+                MaxPuntosVenta = 5,
+                MaxUsuarios = 3,
+                PermiteDescuentos = true,
+                PermiteRemitos = true,
+                PermiteImportacion = true,
+                Precio = 15000, // ARS
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            },
+            // Plan Enterprise
+            new PlanLimit
+            {
+                Id = Guid.NewGuid(),
+                Nombre = "Enterprise",
+                Codigo = "ENTERPRISE",
+                MaxClientes = 999999,
+                MaxProductos = 999999,
+                MaxFacturasMes = 999999,
+                MaxPuntosVenta = 50,
+                MaxUsuarios = 20,
+                PermiteDescuentos = true,
+                PermiteRemitos = true,
+                PermiteImportacion = true,
+                Precio = 50000, // ARS
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            }
+        };
+
+        await _context.PlanLimits.AddRangeAsync(planes);
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("âœ“ {Count} planes insertados", planes.Length);
+    }
+}
+
+
+

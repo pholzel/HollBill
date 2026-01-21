@@ -1,0 +1,886 @@
+2026-01-10 17:28:30.918 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 17:28:31.531 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 17:28:31.533 -03:00 [INF] Ambiente: Development
+2026-01-10 17:28:31.536 -03:00 [INF] URLs: 
+2026-01-10 18:12:37.838 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:12:38.042 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:12:47.606 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:12:47.796 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:15:24.943 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:15:25.138 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:16:49.969 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:16:50.155 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:17:04.883 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:17:05.078 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:20:40.228 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:20:40.417 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:20:57.748 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:20:57.927 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:24:33.675 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:24:33.808 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:25:13.081 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:25:13.988 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 18:25:13.991 -03:00 [INF] Ambiente: Development
+2026-01-10 18:25:13.994 -03:00 [INF] URLs: 
+2026-01-10 18:27:58.318 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:27:58.469 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:28:17.574 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:28:17.768 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:28:37.343 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:28:37.510 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:29:53.383 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:29:53.571 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:30:26.080 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:30:26.262 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:32:13.121 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:32:13.335 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 18:32:13.339 -03:00 [INF] Ambiente: Development
+2026-01-10 18:32:13.341 -03:00 [INF] URLs: 
+2026-01-10 18:33:34.475 -03:00 [INF] HTTP GET /swagger/index.html responded 200 in 108.1091ms
+2026-01-10 18:33:34.498 -03:00 [INF] HTTP GET /swagger/index.html responded 200 in 129ms [RequestId: 237e3833] [User: anonymous] [Tenant: none]
+2026-01-10 18:33:34.964 -03:00 [INF] HTTP GET /swagger/v1/swagger.json responded 200 in 378.8693ms
+2026-01-10 18:33:34.968 -03:00 [INF] HTTP GET /swagger/v1/swagger.json responded 200 in 382ms [RequestId: d55ac16e] [User: anonymous] [Tenant: none]
+2026-01-10 18:38:00.260 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:38:00.404 -03:00 [FTL] La aplicación falló al iniciar
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
+   at Microsoft.Extensions.Hosting.HostApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Builder.WebApplicationBuilder.Build()
+   at Program.<Main>$(String[] args) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Api\Program.cs:line 216
+2026-01-10 18:46:36.190 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:46:36.507 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 18:46:36.509 -03:00 [INF] Ambiente: Development
+2026-01-10 18:46:36.512 -03:00 [INF] URLs: 
+2026-01-10 18:50:47.217 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:50:47.524 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 18:50:47.527 -03:00 [INF] Ambiente: Development
+2026-01-10 18:50:47.530 -03:00 [INF] URLs: 
+2026-01-10 18:51:19.820 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 18:51:20.194 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 18:51:20.196 -03:00 [INF] Ambiente: Development
+2026-01-10 18:51:20.200 -03:00 [INF] URLs: 
+2026-01-10 18:51:20.236 -03:00 [INF] User profile is available. Using 'C:\Users\pholz\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-01-10 18:51:20.331 -03:00 [INF] Unable to bind to http://localhost:5000 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 18:51:20.335 -03:00 [INF] Now listening on: http://localhost:5000
+2026-01-10 18:51:20.337 -03:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-01-10 18:51:20.338 -03:00 [INF] Hosting environment: Development
+2026-01-10 18:51:20.340 -03:00 [INF] Content root path: C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api
+2026-01-10 19:32:14.234 -03:00 [INF] Application is shutting down...
+2026-01-10 19:32:20.392 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 19:32:20.692 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 19:32:20.694 -03:00 [INF] Ambiente: Development
+2026-01-10 19:32:20.696 -03:00 [INF] URLs: 
+2026-01-10 19:32:20.722 -03:00 [INF] User profile is available. Using 'C:\Users\pholz\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-01-10 19:32:21.097 -03:00 [INF] Unable to bind to https://localhost:5001 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 19:32:21.102 -03:00 [INF] Unable to bind to http://localhost:5000 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 19:32:21.105 -03:00 [INF] Now listening on: https://localhost:5001
+2026-01-10 19:32:21.106 -03:00 [INF] Now listening on: http://localhost:5000
+2026-01-10 19:32:21.107 -03:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-01-10 19:32:21.107 -03:00 [INF] Hosting environment: Development
+2026-01-10 19:32:21.108 -03:00 [INF] Content root path: C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api
+2026-01-10 19:32:58.407 -03:00 [INF] Request starting HTTP/2 GET https://localhost:5001/swagger/index.html - null null
+2026-01-10 19:32:58.573 -03:00 [INF] HTTP GET /swagger/index.html responded 200 in 116.3038ms
+2026-01-10 19:32:58.580 -03:00 [INF] HTTP GET /swagger/index.html responded 200 in 128ms [RequestId: e2488759] [User: anonymous] [Tenant: none]
+2026-01-10 19:32:58.585 -03:00 [INF] Request finished HTTP/2 GET https://localhost:5001/swagger/index.html - 200 null text/html;charset=utf-8 180.8319ms
+2026-01-10 19:32:58.589 -03:00 [INF] Request starting HTTP/2 GET https://localhost:5001/swagger/swagger-ui.css - null null
+2026-01-10 19:32:58.589 -03:00 [INF] Request starting HTTP/2 GET https://localhost:5001/swagger/swagger-ui-bundle.js - null null
+2026-01-10 19:32:58.589 -03:00 [INF] Request starting HTTP/2 GET https://localhost:5001/swagger/swagger-ui-standalone-preset.js - null null
+2026-01-10 19:32:58.618 -03:00 [INF] Sending file. Request path: '/swagger-ui.css'. Physical path: 'N/A'
+2026-01-10 19:32:58.618 -03:00 [INF] Sending file. Request path: '/swagger-ui-standalone-preset.js'. Physical path: 'N/A'
+2026-01-10 19:32:58.620 -03:00 [INF] HTTP GET /swagger/swagger-ui.css responded 200 in 27.4449ms
+2026-01-10 19:32:58.621 -03:00 [INF] HTTP GET /swagger/swagger-ui-standalone-preset.js responded 200 in 23.2657ms
+2026-01-10 19:32:58.622 -03:00 [INF] HTTP GET /swagger/swagger-ui.css responded 200 in 29ms [RequestId: edf52ab9] [User: anonymous] [Tenant: none]
+2026-01-10 19:32:58.624 -03:00 [INF] HTTP GET /swagger/swagger-ui-standalone-preset.js responded 200 in 26ms [RequestId: 7dc9d7da] [User: anonymous] [Tenant: none]
+2026-01-10 19:32:58.628 -03:00 [INF] Request finished HTTP/2 GET https://localhost:5001/swagger/swagger-ui-standalone-preset.js - 200 230280 text/javascript 39.2959ms
+2026-01-10 19:32:58.627 -03:00 [INF] Request finished HTTP/2 GET https://localhost:5001/swagger/swagger-ui.css - 200 152034 text/css 37.6886ms
+2026-01-10 19:32:58.633 -03:00 [INF] Sending file. Request path: '/swagger-ui-bundle.js'. Physical path: 'N/A'
+2026-01-10 19:32:58.636 -03:00 [INF] HTTP GET /swagger/swagger-ui-bundle.js responded 200 in 41.9825ms
+2026-01-10 19:32:58.638 -03:00 [INF] HTTP GET /swagger/swagger-ui-bundle.js responded 200 in 44ms [RequestId: 42cc3819] [User: anonymous] [Tenant: none]
+2026-01-10 19:32:58.640 -03:00 [INF] Request finished HTTP/2 GET https://localhost:5001/swagger/swagger-ui-bundle.js - 200 1456926 text/javascript 51.306ms
+2026-01-10 19:32:58.763 -03:00 [INF] Request starting HTTP/2 GET https://localhost:5001/swagger/v1/swagger.json - null null
+2026-01-10 19:32:58.776 -03:00 [INF] Request starting HTTP/2 GET https://localhost:5001/swagger/favicon-32x32.png - null null
+2026-01-10 19:32:58.780 -03:00 [INF] Sending file. Request path: '/favicon-32x32.png'. Physical path: 'N/A'
+2026-01-10 19:32:58.782 -03:00 [INF] HTTP GET /swagger/favicon-32x32.png responded 200 in 2.2647ms
+2026-01-10 19:32:58.784 -03:00 [INF] HTTP GET /swagger/favicon-32x32.png responded 200 in 4ms [RequestId: 052c25cb] [User: anonymous] [Tenant: none]
+2026-01-10 19:32:58.787 -03:00 [INF] Request finished HTTP/2 GET https://localhost:5001/swagger/favicon-32x32.png - 200 628 image/png 10.0556ms
+2026-01-10 19:32:59.154 -03:00 [INF] HTTP GET /swagger/v1/swagger.json responded 200 in 389.6418ms
+2026-01-10 19:32:59.159 -03:00 [INF] HTTP GET /swagger/v1/swagger.json responded 200 in 394ms [RequestId: c29fca11] [User: anonymous] [Tenant: none]
+2026-01-10 19:32:59.164 -03:00 [INF] Request finished HTTP/2 GET https://localhost:5001/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 401.4766ms
+2026-01-10 19:42:10.591 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - application/json 267
+2026-01-10 19:42:10.656 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 19:42:10.686 -03:00 [INF] Route matched with {action = "Register", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.RegisterResponse]] Register(HolBill.Application.DTOs.Auth.RegisterRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 19:42:12.477 -03:00 [WRN] Entity 'Comprobante' has a global query filter defined and is the required end of a relationship with the entity 'ComprobanteDetalle'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 19:42:12.480 -03:00 [WRN] Entity 'Producto' has a global query filter defined and is the required end of a relationship with the entity 'DescuentoCantidad'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 19:42:12.482 -03:00 [WRN] Entity 'PuntoVenta' has a global query filter defined and is the required end of a relationship with the entity 'SecuenciaComprobante'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 19:42:12.490 -03:00 [WRN] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2026-01-10 19:42:12.578 -03:00 [WRN] The 'RolUsuario' property 'Rol' on entity type 'User' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'OWNER', since this is the CLR default for the 'RolUsuario' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-01-10 19:42:13.758 -03:00 [ERR] An exception occurred while iterating over the results of a query for context type 'HolBill.Infrastructure.Data.Context.HolBillDbContext'.
+System.InvalidOperationException: The configured execution strategy 'NpgsqlRetryingExecutionStrategy' does not support user-initiated transactions. Use the execution strategy returned by 'DbContext.Database.CreateExecutionStrategy()' to execute all the operations in the transaction as a retriable unit.
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.OnFirstExecution()
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+System.InvalidOperationException: The configured execution strategy 'NpgsqlRetryingExecutionStrategy' does not support user-initiated transactions. Use the execution strategy returned by 'DbContext.Database.CreateExecutionStrategy()' to execute all the operations in the transaction as a retriable unit.
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.OnFirstExecution()
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+2026-01-10 19:42:13.802 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Register (HolBill.Api) in 3104.4706ms
+2026-01-10 19:42:13.806 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 19:42:13.808 -03:00 [ERR] HTTP POST /api/v1/auth/register responded 500 in 3211.4217ms
+System.InvalidOperationException: The configured execution strategy 'NpgsqlRetryingExecutionStrategy' does not support user-initiated transactions. Use the execution strategy returned by 'DbContext.Database.CreateExecutionStrategy()' to execute all the operations in the transaction as a retriable unit.
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.OnFirstExecution()
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at HolBill.Infrastructure.Data.Repositories.PlanLimitRepository.GetGratuitoAsync(CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\PlanLimitRepository.cs:line 52
+   at HolBill.Infrastructure.Data.Repositories.PlanLimitRepository.GetPlanGratuitoAsync(CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\PlanLimitRepository.cs:line 59
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Application\Services\Auth\AuthService.cs:line 65
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Application\Services\Auth\AuthService.cs:line 136
+   at HolBill.Api.Controllers.AuthController.Register(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 44
+   at lambda_method6(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+2026-01-10 19:42:13.897 -03:00 [INF] HTTP POST /api/v1/auth/register responded 200 in 3300ms [RequestId: 98aac7c7] [User: anonymous] [Tenant: none]
+2026-01-10 19:42:13.908 -03:00 [ERR] Error no controlado: The configured execution strategy 'NpgsqlRetryingExecutionStrategy' does not support user-initiated transactions. Use the execution strategy returned by 'DbContext.Database.CreateExecutionStrategy()' to execute all the operations in the transaction as a retriable unit.
+System.InvalidOperationException: The configured execution strategy 'NpgsqlRetryingExecutionStrategy' does not support user-initiated transactions. Use the execution strategy returned by 'DbContext.Database.CreateExecutionStrategy()' to execute all the operations in the transaction as a retriable unit.
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.OnFirstExecution()
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at HolBill.Infrastructure.Data.Repositories.PlanLimitRepository.GetGratuitoAsync(CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\PlanLimitRepository.cs:line 52
+   at HolBill.Infrastructure.Data.Repositories.PlanLimitRepository.GetPlanGratuitoAsync(CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\PlanLimitRepository.cs:line 59
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Application\Services\Auth\AuthService.cs:line 65
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Application\Services\Auth\AuthService.cs:line 136
+   at HolBill.Api.Controllers.AuthController.Register(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 44
+   at lambda_method6(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at HolBill.Api.Middlewares.SecurityHeadersMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\SecurityHeadersMiddleware.cs:line 40
+   at HolBill.Api.Middlewares.RequestLoggingMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\RequestLoggingMiddleware.cs:line 30
+   at HolBill.Api.Middlewares.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\ExceptionHandlingMiddleware.cs:line 24
+2026-01-10 19:42:13.942 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - 500 null application/json 3351.0876ms
+2026-01-10 19:45:24.764 -03:00 [INF] Request starting HTTP/2 POST https://localhost:5001/api/v1/auth/register - application/json 267
+2026-01-10 19:45:24.772 -03:00 [INF] CORS policy execution failed.
+2026-01-10 19:45:24.773 -03:00 [INF] Request origin https://localhost:5001 does not have permission to access the resource.
+2026-01-10 19:45:24.780 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 19:45:24.782 -03:00 [INF] Route matched with {action = "Register", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.RegisterResponse]] Register(HolBill.Application.DTOs.Auth.RegisterRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 19:45:24.890 -03:00 [ERR] An exception occurred while iterating over the results of a query for context type 'HolBill.Infrastructure.Data.Context.HolBillDbContext'.
+System.InvalidOperationException: The configured execution strategy 'NpgsqlRetryingExecutionStrategy' does not support user-initiated transactions. Use the execution strategy returned by 'DbContext.Database.CreateExecutionStrategy()' to execute all the operations in the transaction as a retriable unit.
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.OnFirstExecution()
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+System.InvalidOperationException: The configured execution strategy 'NpgsqlRetryingExecutionStrategy' does not support user-initiated transactions. Use the execution strategy returned by 'DbContext.Database.CreateExecutionStrategy()' to execute all the operations in the transaction as a retriable unit.
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.OnFirstExecution()
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+2026-01-10 19:45:24.896 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Register (HolBill.Api) in 112.5051ms
+2026-01-10 19:45:24.899 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 19:45:24.900 -03:00 [ERR] HTTP POST /api/v1/auth/register responded 500 in 129.4231ms
+System.InvalidOperationException: The configured execution strategy 'NpgsqlRetryingExecutionStrategy' does not support user-initiated transactions. Use the execution strategy returned by 'DbContext.Database.CreateExecutionStrategy()' to execute all the operations in the transaction as a retriable unit.
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.OnFirstExecution()
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at HolBill.Infrastructure.Data.Repositories.PlanLimitRepository.GetGratuitoAsync(CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\PlanLimitRepository.cs:line 52
+   at HolBill.Infrastructure.Data.Repositories.PlanLimitRepository.GetPlanGratuitoAsync(CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\PlanLimitRepository.cs:line 59
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Application\Services\Auth\AuthService.cs:line 65
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Application\Services\Auth\AuthService.cs:line 136
+   at HolBill.Api.Controllers.AuthController.Register(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 44
+   at lambda_method6(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+2026-01-10 19:45:24.908 -03:00 [INF] HTTP POST /api/v1/auth/register responded 200 in 137ms [RequestId: db75cbe4] [User: anonymous] [Tenant: none]
+2026-01-10 19:45:24.910 -03:00 [ERR] Error no controlado: The configured execution strategy 'NpgsqlRetryingExecutionStrategy' does not support user-initiated transactions. Use the execution strategy returned by 'DbContext.Database.CreateExecutionStrategy()' to execute all the operations in the transaction as a retriable unit.
+System.InvalidOperationException: The configured execution strategy 'NpgsqlRetryingExecutionStrategy' does not support user-initiated transactions. Use the execution strategy returned by 'DbContext.Database.CreateExecutionStrategy()' to execute all the operations in the transaction as a retriable unit.
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.OnFirstExecution()
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at HolBill.Infrastructure.Data.Repositories.PlanLimitRepository.GetGratuitoAsync(CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\PlanLimitRepository.cs:line 52
+   at HolBill.Infrastructure.Data.Repositories.PlanLimitRepository.GetPlanGratuitoAsync(CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\PlanLimitRepository.cs:line 59
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Application\Services\Auth\AuthService.cs:line 65
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Application\Services\Auth\AuthService.cs:line 136
+   at HolBill.Api.Controllers.AuthController.Register(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 44
+   at lambda_method6(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at HolBill.Api.Middlewares.SecurityHeadersMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\SecurityHeadersMiddleware.cs:line 40
+   at HolBill.Api.Middlewares.RequestLoggingMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\RequestLoggingMiddleware.cs:line 30
+   at HolBill.Api.Middlewares.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\ExceptionHandlingMiddleware.cs:line 24
+2026-01-10 19:45:24.920 -03:00 [INF] Request finished HTTP/2 POST https://localhost:5001/api/v1/auth/register - 500 null application/json 155.3984ms
+2026-01-10 19:59:11.137 -03:00 [INF] Application is shutting down...
+2026-01-10 19:59:22.573 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 19:59:22.944 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 19:59:22.946 -03:00 [INF] Ambiente: Development
+2026-01-10 19:59:22.949 -03:00 [INF] URLs: 
+2026-01-10 19:59:22.977 -03:00 [INF] User profile is available. Using 'C:\Users\pholz\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-01-10 19:59:23.098 -03:00 [INF] Unable to bind to https://localhost:5001 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 19:59:23.101 -03:00 [INF] Unable to bind to http://localhost:5000 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 19:59:23.104 -03:00 [INF] Now listening on: https://localhost:5001
+2026-01-10 19:59:23.105 -03:00 [INF] Now listening on: http://localhost:5000
+2026-01-10 19:59:23.106 -03:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-01-10 19:59:23.107 -03:00 [INF] Hosting environment: Development
+2026-01-10 19:59:23.108 -03:00 [INF] Content root path: C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api
+2026-01-10 19:59:27.905 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - application/json 267
+2026-01-10 19:59:27.959 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 19:59:27.980 -03:00 [INF] Route matched with {action = "Register", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.RegisterResponse]] Register(HolBill.Application.DTOs.Auth.RegisterRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 19:59:28.649 -03:00 [WRN] Entity 'Comprobante' has a global query filter defined and is the required end of a relationship with the entity 'ComprobanteDetalle'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 19:59:28.652 -03:00 [WRN] Entity 'Producto' has a global query filter defined and is the required end of a relationship with the entity 'DescuentoCantidad'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 19:59:28.656 -03:00 [WRN] Entity 'PuntoVenta' has a global query filter defined and is the required end of a relationship with the entity 'SecuenciaComprobante'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 19:59:28.664 -03:00 [WRN] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2026-01-10 19:59:28.722 -03:00 [WRN] The 'RolUsuario' property 'Rol' on entity type 'User' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'OWNER', since this is the CLR default for the 'RolUsuario' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-01-10 19:59:29.369 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Register (HolBill.Api) in 1385.391ms
+2026-01-10 19:59:29.373 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 19:59:29.379 -03:00 [ERR] HTTP POST /api/v1/auth/register responded 500 in 1447.7624ms
+HolBill.Domain.Exceptions.DomainException: No se encontró el plan gratuito
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Application\Services\Auth\AuthService.cs:line 65
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Application\Services\Auth\AuthService.cs:line 136
+   at HolBill.Api.Controllers.AuthController.Register(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 44
+   at lambda_method6(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+2026-01-10 19:59:29.420 -03:00 [INF] HTTP POST /api/v1/auth/register responded 200 in 1494ms [RequestId: 96a51122] [User: anonymous] [Tenant: none]
+2026-01-10 19:59:29.430 -03:00 [WRN] Error de dominio: DomainException - No se encontró el plan gratuito
+2026-01-10 19:59:29.451 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - 400 null application/json 1545.9394ms
+2026-01-10 20:02:28.297 -03:00 [INF] Application is shutting down...
+2026-01-10 20:02:36.349 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 20:02:36.784 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 20:02:36.787 -03:00 [INF] Ambiente: Development
+2026-01-10 20:02:36.791 -03:00 [INF] URLs: 
+2026-01-10 20:02:36.834 -03:00 [INF] User profile is available. Using 'C:\Users\pholz\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-01-10 20:02:37.020 -03:00 [INF] Unable to bind to https://localhost:5001 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 20:02:37.025 -03:00 [INF] Unable to bind to http://localhost:5000 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 20:02:37.032 -03:00 [INF] Now listening on: https://localhost:5001
+2026-01-10 20:02:37.038 -03:00 [INF] Now listening on: http://localhost:5000
+2026-01-10 20:02:37.043 -03:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-01-10 20:02:37.045 -03:00 [INF] Hosting environment: Development
+2026-01-10 20:02:37.046 -03:00 [INF] Content root path: C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api
+2026-01-10 20:05:57.137 -03:00 [INF] Application is shutting down...
+2026-01-10 20:06:06.694 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 20:06:07.217 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 20:06:07.219 -03:00 [INF] Ambiente: Development
+2026-01-10 20:06:07.223 -03:00 [INF] URLs: 
+2026-01-10 20:06:07.264 -03:00 [INF] User profile is available. Using 'C:\Users\pholz\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-01-10 20:06:07.426 -03:00 [INF] Unable to bind to https://localhost:5001 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 20:06:07.431 -03:00 [INF] Unable to bind to http://localhost:5000 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 20:06:07.435 -03:00 [INF] Now listening on: https://localhost:5001
+2026-01-10 20:06:07.437 -03:00 [INF] Now listening on: http://localhost:5000
+2026-01-10 20:06:07.438 -03:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-01-10 20:06:07.440 -03:00 [INF] Hosting environment: Development
+2026-01-10 20:06:07.441 -03:00 [INF] Content root path: C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api
+2026-01-10 20:06:10.222 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - application/json 267
+2026-01-10 20:06:10.300 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 20:06:10.332 -03:00 [INF] Route matched with {action = "Register", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.RegisterResponse]] Register(HolBill.Application.DTOs.Auth.RegisterRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 20:06:11.471 -03:00 [WRN] Entity 'Comprobante' has a global query filter defined and is the required end of a relationship with the entity 'ComprobanteDetalle'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 20:06:11.474 -03:00 [WRN] Entity 'Producto' has a global query filter defined and is the required end of a relationship with the entity 'DescuentoCantidad'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 20:06:11.476 -03:00 [WRN] Entity 'PuntoVenta' has a global query filter defined and is the required end of a relationship with the entity 'SecuenciaComprobante'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 20:06:11.484 -03:00 [WRN] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2026-01-10 20:06:11.557 -03:00 [WRN] The 'RolUsuario' property 'Rol' on entity type 'User' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'OWNER', since this is the CLR default for the 'RolUsuario' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-01-10 20:06:12.530 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Register (HolBill.Api) in 2192.6576ms
+2026-01-10 20:06:12.535 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 20:06:12.541 -03:00 [ERR] HTTP POST /api/v1/auth/register responded 500 in 2278.4514ms
+HolBill.Domain.Exceptions.DomainException: No se encontró el plan gratuito
+   at HolBill.Application.Services.Auth.AuthService.<>c__DisplayClass8_0.<<RegisterAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 64
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 146
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 160
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 161
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.ExecuteInTransactionAsync[TResult](Func`2 operation, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 138
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 61
+   at HolBill.Api.Controllers.AuthController.Register(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 44
+   at lambda_method6(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+2026-01-10 20:06:12.637 -03:00 [INF] HTTP POST /api/v1/auth/register responded 200 in 2379ms [RequestId: 297e2132] [User: anonymous] [Tenant: none]
+2026-01-10 20:06:12.646 -03:00 [WRN] Error de dominio: DomainException - No se encontró el plan gratuito
+2026-01-10 20:06:12.668 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - 400 null application/json 2447.0381ms
+2026-01-10 20:23:10.739 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - application/json 267
+2026-01-10 20:23:10.747 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 20:23:10.749 -03:00 [INF] Route matched with {action = "Register", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.RegisterResponse]] Register(HolBill.Application.DTOs.Auth.RegisterRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 20:23:11.016 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Register (HolBill.Api) in 264.7739ms
+2026-01-10 20:23:11.019 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 20:23:11.021 -03:00 [ERR] HTTP POST /api/v1/auth/register responded 500 in 275.2913ms
+System.ArgumentException: Must specify valid information for parsing in the string. (Parameter 'value')
+   at System.Enum.ThrowInvalidEmptyParseArgument()
+   at System.Enum.TryParseByValueOrName[TUnderlying,TStorage](RuntimeType enumType, ReadOnlySpan`1 value, Boolean ignoreCase, Boolean throwOnFailure, TUnderlying& result)
+   at System.Enum.Parse[TEnum](String value, Boolean ignoreCase)
+   at System.Enum.Parse[TEnum](String value)
+   at HolBill.Application.Services.Auth.AuthService.<>c__DisplayClass8_0.<<RegisterAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 68
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 146
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 160
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 161
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.ExecuteInTransactionAsync[TResult](Func`2 operation, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 138
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 61
+   at HolBill.Api.Controllers.AuthController.Register(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 44
+   at lambda_method6(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+2026-01-10 20:23:11.040 -03:00 [INF] HTTP POST /api/v1/auth/register responded 200 in 293ms [RequestId: 59f6c09f] [User: anonymous] [Tenant: none]
+2026-01-10 20:23:11.043 -03:00 [ERR] Error no controlado: Must specify valid information for parsing in the string. (Parameter 'value')
+System.ArgumentException: Must specify valid information for parsing in the string. (Parameter 'value')
+   at System.Enum.ThrowInvalidEmptyParseArgument()
+   at System.Enum.TryParseByValueOrName[TUnderlying,TStorage](RuntimeType enumType, ReadOnlySpan`1 value, Boolean ignoreCase, Boolean throwOnFailure, TUnderlying& result)
+   at System.Enum.Parse[TEnum](String value, Boolean ignoreCase)
+   at System.Enum.Parse[TEnum](String value)
+   at HolBill.Application.Services.Auth.AuthService.<>c__DisplayClass8_0.<<RegisterAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 68
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 146
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 160
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 161
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.ExecuteInTransactionAsync[TResult](Func`2 operation, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 138
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 61
+   at HolBill.Api.Controllers.AuthController.Register(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 44
+   at lambda_method6(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at HolBill.Api.Middlewares.SecurityHeadersMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\SecurityHeadersMiddleware.cs:line 40
+   at HolBill.Api.Middlewares.RequestLoggingMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\RequestLoggingMiddleware.cs:line 30
+   at HolBill.Api.Middlewares.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\ExceptionHandlingMiddleware.cs:line 24
+2026-01-10 20:23:11.055 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - 500 null application/json 316.4231ms
+2026-01-10 20:25:22.340 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/login - application/json 61
+2026-01-10 20:25:22.348 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Login (HolBill.Api)'
+2026-01-10 20:25:22.357 -03:00 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.LoginResponse]] Login(HolBill.Application.DTOs.Auth.LoginRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 20:25:22.526 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Login (HolBill.Api) in 165.4158ms
+2026-01-10 20:25:22.528 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Login (HolBill.Api)'
+2026-01-10 20:25:22.530 -03:00 [ERR] HTTP POST /api/v1/auth/login responded 500 in 184.3696ms
+HolBill.Domain.Exceptions.UnauthorizedException: Email o contraseña incorrectos
+   at HolBill.Application.Services.Auth.AuthService.LoginAsync(LoginRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 141
+   at HolBill.Api.Controllers.AuthController.Login(LoginRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 60
+   at lambda_method121(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+2026-01-10 20:25:22.538 -03:00 [INF] HTTP POST /api/v1/auth/login responded 200 in 193ms [RequestId: 6c85f1f6] [User: anonymous] [Tenant: none]
+2026-01-10 20:25:22.542 -03:00 [WRN] Error de dominio: UnauthorizedException - Email o contraseña incorrectos
+2026-01-10 20:25:22.544 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/login - 401 null application/json 203.9075ms
+2026-01-10 20:25:41.717 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/login - application/json 61
+2026-01-10 20:25:41.720 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Login (HolBill.Api)'
+2026-01-10 20:25:41.722 -03:00 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.LoginResponse]] Login(HolBill.Application.DTOs.Auth.LoginRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 20:25:41.729 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Login (HolBill.Api) in 5.4557ms
+2026-01-10 20:25:41.732 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Login (HolBill.Api)'
+2026-01-10 20:25:41.734 -03:00 [ERR] HTTP POST /api/v1/auth/login responded 500 in 13.5420ms
+HolBill.Domain.Exceptions.UnauthorizedException: Email o contraseña incorrectos
+   at HolBill.Application.Services.Auth.AuthService.LoginAsync(LoginRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 141
+   at HolBill.Api.Controllers.AuthController.Login(LoginRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 60
+   at lambda_method121(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+2026-01-10 20:25:41.743 -03:00 [INF] HTTP POST /api/v1/auth/login responded 200 in 22ms [RequestId: 457fab13] [User: anonymous] [Tenant: none]
+2026-01-10 20:25:41.745 -03:00 [WRN] Error de dominio: UnauthorizedException - Email o contraseña incorrectos
+2026-01-10 20:25:41.748 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/login - 401 null application/json 30.4983ms
+2026-01-10 20:32:47.248 -03:00 [INF] Application is shutting down...
+2026-01-10 20:32:58.040 -03:00 [INF] Iniciando HolBill API...
+2026-01-10 20:32:58.338 -03:00 [INF] Aplicando migraciones pendientes...
+2026-01-10 20:32:59.293 -03:00 [WRN] Entity 'Comprobante' has a global query filter defined and is the required end of a relationship with the entity 'ComprobanteDetalle'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 20:32:59.296 -03:00 [WRN] Entity 'Producto' has a global query filter defined and is the required end of a relationship with the entity 'DescuentoCantidad'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 20:32:59.298 -03:00 [WRN] Entity 'PuntoVenta' has a global query filter defined and is the required end of a relationship with the entity 'SecuenciaComprobante'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-01-10 20:32:59.308 -03:00 [WRN] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2026-01-10 20:32:59.391 -03:00 [WRN] The 'RolUsuario' property 'Rol' on entity type 'User' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'OWNER', since this is the CLR default for the 'RolUsuario' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-01-10 20:32:59.997 -03:00 [INF] No hay migraciones pendientes
+2026-01-10 20:32:59.998 -03:00 [INF] Ejecutando seed de datos...
+2026-01-10 20:33:00.000 -03:00 [INF] Iniciando seed de datos...
+2026-01-10 20:33:00.249 -03:00 [INF] Las monedas ya están cargadas, saltando seed...
+2026-01-10 20:33:00.261 -03:00 [INF] Los planes ya están cargados, saltando seed...
+2026-01-10 20:33:00.262 -03:00 [INF] Seed de datos completado exitosamente
+2026-01-10 20:33:00.263 -03:00 [INF] ✓ Base de datos lista
+2026-01-10 20:33:00.352 -03:00 [INF] HolBill API iniciada correctamente
+2026-01-10 20:33:00.355 -03:00 [INF] Ambiente: Development
+2026-01-10 20:33:00.357 -03:00 [INF] URLs: 
+2026-01-10 20:33:00.377 -03:00 [INF] User profile is available. Using 'C:\Users\pholz\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-01-10 20:33:00.500 -03:00 [INF] Unable to bind to https://localhost:5001 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 20:33:00.504 -03:00 [INF] Unable to bind to http://localhost:5000 on the IPv4 loopback interface: 'Intento de acceso a un socket no permitido por sus permisos de acceso.'.
+2026-01-10 20:33:00.508 -03:00 [INF] Now listening on: https://localhost:5001
+2026-01-10 20:33:00.509 -03:00 [INF] Now listening on: http://localhost:5000
+2026-01-10 20:33:00.510 -03:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-01-10 20:33:00.511 -03:00 [INF] Hosting environment: Development
+2026-01-10 20:33:00.512 -03:00 [INF] Content root path: C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api
+2026-01-10 20:33:51.901 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - application/json 267
+2026-01-10 20:33:51.990 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 20:33:52.015 -03:00 [INF] Route matched with {action = "Register", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.RegisterResponse]] Register(HolBill.Application.DTOs.Auth.RegisterRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 20:33:52.711 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Register (HolBill.Api) in 688.9989ms
+2026-01-10 20:33:52.716 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 20:33:52.721 -03:00 [ERR] HTTP POST /api/v1/auth/register responded 500 in 785.0677ms
+System.ArgumentException: Must specify valid information for parsing in the string. (Parameter 'value')
+   at System.Enum.ThrowInvalidEmptyParseArgument()
+   at System.Enum.TryParseByValueOrName[TUnderlying,TStorage](RuntimeType enumType, ReadOnlySpan`1 value, Boolean ignoreCase, Boolean throwOnFailure, TUnderlying& result)
+   at System.Enum.Parse[TEnum](String value, Boolean ignoreCase)
+   at System.Enum.Parse[TEnum](String value)
+   at HolBill.Application.Services.Auth.AuthService.<>c__DisplayClass8_0.<<RegisterAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 68
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 146
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 160
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 161
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.ExecuteInTransactionAsync[TResult](Func`2 operation, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 138
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 61
+   at HolBill.Api.Controllers.AuthController.Register(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 44
+   at lambda_method12(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+2026-01-10 20:33:52.797 -03:00 [INF] HTTP POST /api/v1/auth/register responded 200 in 865ms [RequestId: 9d82cb3c] [User: anonymous] [Tenant: none]
+2026-01-10 20:33:52.804 -03:00 [ERR] Error no controlado: Must specify valid information for parsing in the string. (Parameter 'value')
+System.ArgumentException: Must specify valid information for parsing in the string. (Parameter 'value')
+   at System.Enum.ThrowInvalidEmptyParseArgument()
+   at System.Enum.TryParseByValueOrName[TUnderlying,TStorage](RuntimeType enumType, ReadOnlySpan`1 value, Boolean ignoreCase, Boolean throwOnFailure, TUnderlying& result)
+   at System.Enum.Parse[TEnum](String value, Boolean ignoreCase)
+   at System.Enum.Parse[TEnum](String value)
+   at HolBill.Application.Services.Auth.AuthService.<>c__DisplayClass8_0.<<RegisterAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 68
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 146
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 160
+--- End of stack trace from previous location ---
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.<>c__DisplayClass42_0`1.<<ExecuteInTransactionAsync>b__0>d.MoveNext() in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 161
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at HolBill.Infrastructure.Data.Repositories.UnitOfWork.ExecuteInTransactionAsync[TResult](Func`2 operation, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Data\Repositories\UnitOfWork.cs:line 138
+   at HolBill.Application.Services.Auth.AuthService.RegisterAsync(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 61
+   at HolBill.Api.Controllers.AuthController.Register(RegisterRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 44
+   at lambda_method12(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at HolBill.Api.Middlewares.SecurityHeadersMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\SecurityHeadersMiddleware.cs:line 40
+   at HolBill.Api.Middlewares.RequestLoggingMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\RequestLoggingMiddleware.cs:line 30
+   at HolBill.Api.Middlewares.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Middlewares\ExceptionHandlingMiddleware.cs:line 24
+2026-01-10 20:33:52.859 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - 500 null application/json 960.7951ms
+2026-01-10 20:40:38.419 -03:00 [INF] Request starting HTTP/1.1 GET https://localhost:5001/api/v1/tenant - null null
+2026-01-10 20:40:38.451 -03:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenMalformedException: IDX14100: JWT is not well formed, there are no dots (.).
+The token needs to be in JWS or JWE Compact Serialization Format. (JWS): 'EncodedHeader.EndcodedPayload.EncodedSignature'. (JWE): 'EncodedProtectedHeader.EncodedEncryptedKey.EncodedInitializationVector.EncodedCiphertext.EncodedAuthenticationTag'.
+ ---> Microsoft.IdentityModel.Tokens.SecurityTokenMalformedException: IDX14100: JWT is not well formed, there are no dots (.).
+The token needs to be in JWS or JWE Compact Serialization Format. (JWS): 'EncodedHeader.EndcodedPayload.EncodedSignature'. (JWE): 'EncodedProtectedHeader.EncodedEncryptedKey.EncodedInitializationVector.EncodedCiphertext.EncodedAuthenticationTag'.
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebToken.ReadToken(String encodedJson)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebToken..ctor(String jwtEncodedString)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ReadToken(String token, TokenValidationParameters validationParameters)
+   --- End of inner exception stack trace ---
+2026-01-10 20:40:38.460 -03:00 [INF] Bearer was not authenticated. Failure message: IDX14100: JWT is not well formed, there are no dots (.).
+The token needs to be in JWS or JWE Compact Serialization Format. (JWS): 'EncodedHeader.EndcodedPayload.EncodedSignature'. (JWE): 'EncodedProtectedHeader.EncodedEncryptedKey.EncodedInitializationVector.EncodedCiphertext.EncodedAuthenticationTag'.
+2026-01-10 20:40:38.467 -03:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-01-10 20:40:38.473 -03:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-01-10 20:40:38.475 -03:00 [INF] HTTP GET /api/v1/tenant responded 401 in 48.8445ms
+2026-01-10 20:40:38.478 -03:00 [INF] HTTP GET /api/v1/tenant responded 401 in 51ms [RequestId: c0313726] [User: anonymous] [Tenant: none]
+2026-01-10 20:40:38.483 -03:00 [INF] Request finished HTTP/1.1 GET https://localhost:5001/api/v1/tenant - 401 0 null 63.8701ms
+2026-01-10 20:40:47.903 -03:00 [INF] Request starting HTTP/1.1 PUT https://localhost:5001/api/v1/tenant - application/json 117
+2026-01-10 20:40:47.908 -03:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenMalformedException: IDX14100: JWT is not well formed, there are no dots (.).
+The token needs to be in JWS or JWE Compact Serialization Format. (JWS): 'EncodedHeader.EndcodedPayload.EncodedSignature'. (JWE): 'EncodedProtectedHeader.EncodedEncryptedKey.EncodedInitializationVector.EncodedCiphertext.EncodedAuthenticationTag'.
+ ---> Microsoft.IdentityModel.Tokens.SecurityTokenMalformedException: IDX14100: JWT is not well formed, there are no dots (.).
+The token needs to be in JWS or JWE Compact Serialization Format. (JWS): 'EncodedHeader.EndcodedPayload.EncodedSignature'. (JWE): 'EncodedProtectedHeader.EncodedEncryptedKey.EncodedInitializationVector.EncodedCiphertext.EncodedAuthenticationTag'.
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebToken.ReadToken(String encodedJson)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebToken..ctor(String jwtEncodedString)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ReadToken(String token, TokenValidationParameters validationParameters)
+   --- End of inner exception stack trace ---
+2026-01-10 20:40:47.911 -03:00 [INF] Bearer was not authenticated. Failure message: IDX14100: JWT is not well formed, there are no dots (.).
+The token needs to be in JWS or JWE Compact Serialization Format. (JWS): 'EncodedHeader.EndcodedPayload.EncodedSignature'. (JWE): 'EncodedProtectedHeader.EncodedEncryptedKey.EncodedInitializationVector.EncodedCiphertext.EncodedAuthenticationTag'.
+2026-01-10 20:40:47.914 -03:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-01-10 20:40:47.916 -03:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-01-10 20:40:47.917 -03:00 [INF] HTTP PUT /api/v1/tenant responded 401 in 11.3401ms
+2026-01-10 20:40:47.919 -03:00 [INF] HTTP PUT /api/v1/tenant responded 401 in 12ms [RequestId: 2034ac77] [User: anonymous] [Tenant: none]
+2026-01-10 20:40:47.921 -03:00 [INF] Request finished HTTP/1.1 PUT https://localhost:5001/api/v1/tenant - 401 0 null 18.3919ms
+2026-01-10 20:46:59.077 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - application/json 512
+2026-01-10 20:47:00.500 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 20:47:00.507 -03:00 [INF] Route matched with {action = "Register", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.RegisterResponse]] Register(HolBill.Application.DTOs.Auth.RegisterRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 20:47:06.713 -03:00 [ERR] Error enviando email a test@holbill.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at HolBill.Infrastructure.Services.Email.EmailService.EnviarEmailAsync(EmailMessage mensaje, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Services\Email\EmailService.cs:line 62
+2026-01-10 20:47:06.720 -03:00 [INF] Usuario registrado: test@holbill.com, Tenant: "accdab71-7f26-4f22-94a9-c30d998632a7"
+2026-01-10 20:47:06.725 -03:00 [INF] Executing CreatedAtActionResult, writing value of type 'HolBill.Application.DTOs.Auth.RegisterResponse'.
+2026-01-10 20:47:06.749 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Register (HolBill.Api) in 6233.8125ms
+2026-01-10 20:47:06.752 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 20:47:06.753 -03:00 [INF] HTTP POST /api/v1/auth/register responded 201 in 6253.8369ms
+2026-01-10 20:47:06.755 -03:00 [INF] HTTP POST /api/v1/auth/register responded 201 in 6255ms [RequestId: 3f186311] [User: anonymous] [Tenant: none]
+2026-01-10 20:47:06.758 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - 201 null application/json; charset=utf-8 7680.7348ms
+2026-01-10 20:49:45.119 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/login - application/json 61
+2026-01-10 20:49:45.128 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Login (HolBill.Api)'
+2026-01-10 20:49:45.139 -03:00 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.LoginResponse]] Login(HolBill.Application.DTOs.Auth.LoginRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 20:49:45.276 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Login (HolBill.Api) in 132.7936ms
+2026-01-10 20:49:45.279 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Login (HolBill.Api)'
+2026-01-10 20:49:45.282 -03:00 [ERR] HTTP POST /api/v1/auth/login responded 500 in 154.8419ms
+HolBill.Domain.Exceptions.UnauthorizedException: Email o contraseña incorrectos
+   at HolBill.Application.Services.Auth.AuthService.LoginAsync(LoginRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 141
+   at HolBill.Api.Controllers.AuthController.Login(LoginRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 60
+   at lambda_method789(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+2026-01-10 20:49:45.294 -03:00 [INF] HTTP POST /api/v1/auth/login responded 200 in 167ms [RequestId: 27c89685] [User: anonymous] [Tenant: none]
+2026-01-10 20:49:45.298 -03:00 [WRN] Error de dominio: UnauthorizedException - Email o contraseña incorrectos
+2026-01-10 20:49:45.301 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/login - 401 null application/json 182.9133ms
+2026-01-10 20:50:09.848 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/login - application/json 61
+2026-01-10 20:50:09.852 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Login (HolBill.Api)'
+2026-01-10 20:50:09.855 -03:00 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.LoginResponse]] Login(HolBill.Application.DTOs.Auth.LoginRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 20:50:09.864 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Login (HolBill.Api) in 4.8948ms
+2026-01-10 20:50:09.865 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Login (HolBill.Api)'
+2026-01-10 20:50:09.867 -03:00 [ERR] HTTP POST /api/v1/auth/login responded 500 in 14.8634ms
+HolBill.Domain.Exceptions.UnauthorizedException: Email o contraseña incorrectos
+   at HolBill.Application.Services.Auth.AuthService.LoginAsync(LoginRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Application\Services\Auth\AuthService.cs:line 141
+   at HolBill.Api.Controllers.AuthController.Login(LoginRequest request, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Api\Controllers\AuthController.cs:line 60
+   at lambda_method789(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+2026-01-10 20:50:09.888 -03:00 [INF] HTTP POST /api/v1/auth/login responded 200 in 35ms [RequestId: a13640ca] [User: anonymous] [Tenant: none]
+2026-01-10 20:50:09.891 -03:00 [WRN] Error de dominio: UnauthorizedException - Email o contraseña incorrectos
+2026-01-10 20:50:09.893 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/login - 401 null application/json 44.6873ms
+2026-01-10 20:56:04.341 -03:00 [INF] Request starting HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - application/json 515
+2026-01-10 20:56:04.347 -03:00 [INF] Executing endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 20:56:04.350 -03:00 [INF] Route matched with {action = "Register", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[HolBill.Application.DTOs.Auth.RegisterResponse]] Register(HolBill.Application.DTOs.Auth.RegisterRequest, System.Threading.CancellationToken) on controller HolBill.Api.Controllers.AuthController (HolBill.Api).
+2026-01-10 20:56:08.864 -03:00 [ERR] Error enviando email a pholzel@hotmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at HolBill.Infrastructure.Services.Email.EmailService.EnviarEmailAsync(EmailMessage mensaje, CancellationToken ct) in C:\Users\pholz\source\HolSoft\repos\HolBill\src\HolBill.Infrastructure\Services\Email\EmailService.cs:line 62
+2026-01-10 20:56:08.872 -03:00 [INF] Usuario registrado: pholzel@hotmail.com, Tenant: "7be55bd8-25c0-416f-bba2-50b8601cd470"
+2026-01-10 20:56:08.874 -03:00 [INF] Executing CreatedAtActionResult, writing value of type 'HolBill.Application.DTOs.Auth.RegisterResponse'.
+2026-01-10 20:56:08.877 -03:00 [INF] Executed action HolBill.Api.Controllers.AuthController.Register (HolBill.Api) in 4525.3655ms
+2026-01-10 20:56:08.880 -03:00 [INF] Executed endpoint 'HolBill.Api.Controllers.AuthController.Register (HolBill.Api)'
+2026-01-10 20:56:08.881 -03:00 [INF] HTTP POST /api/v1/auth/register responded 201 in 4534.3808ms
+2026-01-10 20:56:08.883 -03:00 [INF] HTTP POST /api/v1/auth/register responded 201 in 4536ms [RequestId: 6dd7e16a] [User: anonymous] [Tenant: none]
+2026-01-10 20:56:08.885 -03:00 [INF] Request finished HTTP/1.1 POST https://localhost:5001/api/v1/auth/register - 201 null application/json; charset=utf-8 4544.2822ms

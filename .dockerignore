@@ -1,0 +1,68 @@
+# .dockerignore - Files to exclude from Docker build context
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE and editors
+.idea
+.vs
+.vscode
+*.swp
+*.swo
+*~
+
+# Build outputs
+**/bin
+**/obj
+**/out
+**/publish
+
+# Test results
+**/TestResults
+**/coverage
+
+# NuGet
+**/packages
+
+# Logs
+**/logs
+*.log
+
+# Environment files (sensitive data)
+.env
+.env.local
+.env.*.local
+appsettings.Development.json
+appsettings.Local.json
+
+# Certificates (will be mounted as volumes)
+certs/
+*.pfx
+*.pem
+*.crt
+*.key
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Docker files (we're already building)
+Dockerfile*
+docker-compose*
+.docker
+
+# Scripts
+scripts/
+
+# Tests (not needed in production image)
+tests/
+
+# Misc
+*.bak
+*.tmp
+*.temp
+Thumbs.db
+.DS_Store

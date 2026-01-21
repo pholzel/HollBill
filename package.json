@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@angular/cdk": "^21.1.0",
+    "@angular/material": "^21.1.0",
+    "@ngx-translate/core": "^15.0.0",
+    "@ngx-translate/http-loader": "^8.0.0"
+  }
+}

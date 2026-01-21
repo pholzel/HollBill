@@ -1,0 +1,332 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    HOLBILL - CHECKLIST RÁPIDO DE SETUP                       ║
+║                         Enero 2026 - Versión 1.0                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+FASE 1: VERIFICACIÓN DE PRERREQUISITOS
+═══════════════════════════════════════════════════════════════════════════════
+
+□ .NET 8 SDK instalado
+  → Comando: dotnet --version
+  → Debe mostrar: 8.0.x
+
+□ PostgreSQL instalado y ejecutándose
+  → Comando: psql --version
+  → Servicio: postgresql-x64-XX debe estar "Running"
+
+□ EF Core Tools instalado
+  → Comando: dotnet ef --version
+  → Debe mostrar: 8.0.x
+  → Instalar si falta: dotnet tool install --global dotnet-ef
+
+□ Proyecto clonado/descargado en:
+  → C:\Users\pholz\source\holsoft\repos\holbill
+
+═══════════════════════════════════════════════════════════════════════════════
+FASE 2: CONFIGURACIÓN DE BASE DE DATOS
+═══════════════════════════════════════════════════════════════════════════════
+
+□ Ejecutar script de PostgreSQL para crear usuario y BD
+  → Script: setup-database.ps1
+  → Usuario: holbill_user
+  → Base de datos: holbill
+  → Password: [TU_PASSWORD_AQUI]
+
+  Comando PowerShell:
+  .\setup-database.ps1
+
+  O manualmente en psql:
+  
+  psql -U postgres
+  CREATE USER holbill_user WITH PASSWORD 'tu_password';
+  CREATE DATABASE holbill OWNER holbill_user;
+  GRANT ALL PRIVILEGES ON DATABASE holbill TO holbill_user;
+  \c holbill
+  GRANT ALL ON SCHEMA public TO holbill_user;
+  \q
+
+□ Actualizar appsettings.json
+
+  Ruta: src\HolBill.Api\appsettings.json
+  
+  Actualizar:
+  
+  1. ConnectionStrings:
+     "DefaultConnection": "Host=localhost;Port=5432;Database=holbill;
+                          Username=holbill_user;Password=TU_PASSWORD;
+                          Include Error Detail=true"
+  
+  2. JWT Secret (32+ caracteres):
+     "Secret": "GENERA_UNA_CLAVE_SEGURA_AQUI_abc123xyz789"
+  
+  3. Email (opcional para testing):
+     "Username": "tu_email@gmail.com"
+     "Password": "tu_app_password"
+
+═══════════════════════════════════════════════════════════════════════════════
+FASE 3: CREAR Y EJECUTAR MIGRACIONES
+═══════════════════════════════════════════════════════════════════════════════
+
+□ Navegar al directorio raíz del proyecto
+  cd C:\Users\pholz\source\holsoft\repos\holbill
+
+□ Opción A - Usar script automatizado (RECOMENDADO):
+  
+  .\run-migrations.ps1
+  
+  Esto ejecutará:
+  - Creación de migración "InitialCreate"
+  - Aplicación a la base de datos
+  - Listado de migraciones
+
+□ Opción B - Comandos manuales:
+  
+  cd src\HolBill.Api
+  
+  dotnet ef migrations add InitialCreate ^
+    --project ..\HolBill.Infrastructure ^
+    --startup-project . ^
+    --context HolBillDbContext ^
+    --output-dir Data\Migrations
+  
+  dotnet ef database update ^
+    --project ..\HolBill.Infrastructure ^
+    --startup-project . ^
+    --context HolBillDbContext
+
+□ Verificar tablas creadas en PostgreSQL
+
+  psql -U holbill_user -d holbill
+  \dt
+  
+  Debe mostrar:
+  - Tenants
+  - Users
+  - PlanLimits
+  - Monedas
+  - Clientes
+  - Productos
+  - DescuentosCantidad
+  - PuntosVenta
+  - SecuenciasComprobante
+  - Comprobantes
+  - ComprobanteDetalles
+  - __EFMigrationsHistory
+
+═══════════════════════════════════════════════════════════════════════════════
+FASE 4: COMPILAR Y EJECUTAR LA API
+═══════════════════════════════════════════════════════════════════════════════
+
+□ Compilar la solución
+  
+  dotnet build
+  
+  Debe compilar SIN errores
+
+□ Ejecutar la API
+  
+  cd src\HolBill.Api
+  dotnet run
+  
+  O con perfil específico:
+  dotnet run --launch-profile https
+
+□ Verificar que la API está escuchando
+  
+  Debe mostrar:
+  Now listening on: https://localhost:7001
+  Now listening on: http://localhost:5000
+
+═══════════════════════════════════════════════════════════════════════════════
+FASE 5: PROBAR CON SWAGGER
+═══════════════════════════════════════════════════════════════════════════════
+
+□ Abrir Swagger UI
+  
+  URL: https://localhost:7001/swagger
+  
+  Debe mostrar todos los endpoints organizados por categorías
+
+□ Test 1: Registrar usuario
+  
+  Endpoint: POST /api/v1/auth/register
+  
+  JSON:
+  {
+    "email": "test@holbill.com",
+    "password": "Test123!@#",
+    "confirmPassword": "Test123!@#",
+    "firstName": "Usuario",
+    "lastName": "Prueba",
+    "companyName": "Mi Empresa Test",
+    "cuit": "20123456789",
+    "phoneNumber": "+5491112345678",
+    "acceptedTerms": true
+  }
+  
+  Resultado esperado: 201 Created
+
+□ Test 2: Login
+  
+  Endpoint: POST /api/v1/auth/login
+  
+  JSON:
+  {
+    "email": "test@holbill.com",
+    "password": "Test123!@#"
+  }
+  
+  Resultado esperado: 200 OK con accessToken
+
+□ Test 3: Autorizar en Swagger
+  
+  1. Copiar el accessToken del paso anterior
+  2. Clic en botón "Authorize" (arriba a la derecha)
+  3. Ingresar: Bearer {tu-access-token}
+  4. Clic en "Authorize" y "Close"
+
+□ Test 4: Obtener perfil
+  
+  Endpoint: GET /api/v1/users/profile
+  
+  Resultado esperado: 200 OK con datos del usuario
+
+□ Test 5: Crear cliente
+  
+  Endpoint: POST /api/v1/clientes
+  
+  JSON:
+  {
+    "razonSocial": "Cliente de Prueba SA",
+    "nombreFantasia": "Cliente Test",
+    "tipoDocumento": "CUIT",
+    "numeroDocumento": "30123456789",
+    "tipoPersona": "JuridicaResponsableInscripto",
+    "condicionIva": "ResponsableInscripto",
+    "domicilio": {
+      "calle": "Av. Corrientes",
+      "numero": "1234",
+      "piso": "5",
+      "departamento": "B",
+      "codigoPostal": "C1043",
+      "localidad": "CABA",
+      "provincia": "Ciudad Autónoma de Buenos Aires",
+      "pais": "Argentina"
+    },
+    "email": "cliente@test.com",
+    "telefono": "+5491145678901",
+    "condicionVenta": "Contado",
+    "limiteCredito": 100000
+  }
+  
+  Resultado esperado: 201 Created
+
+□ Test 6: Listar clientes
+  
+  Endpoint: GET /api/v1/clientes
+  
+  Resultado esperado: 200 OK con lista paginada
+
+□ Test 7: Crear producto
+  
+  Endpoint: POST /api/v1/productos
+  
+  JSON:
+  {
+    "codigo": "PROD001",
+    "descripcion": "Producto de Prueba",
+    "tipoProducto": "Producto",
+    "unidadMedida": "Unidades",
+    "precioUnitario": 1000.00,
+    "incluyeIva": false,
+    "alicuotaIva": 21.00,
+    "controlaStock": true,
+    "stockActual": 100,
+    "stockMinimo": 10
+  }
+  
+  Resultado esperado: 201 Created
+
+═══════════════════════════════════════════════════════════════════════════════
+FASE 6: PROBAR CON POSTMAN (OPCIONAL)
+═══════════════════════════════════════════════════════════════════════════════
+
+□ Importar colección en Postman
+  
+  Archivo: HolBill_API_Postman_Collection.json
+
+□ Importar environment
+  
+  Archivo: HolBill_Dev_Environment.json
+
+□ Seleccionar environment "HolBill - Development"
+
+□ Ejecutar requests en orden:
+  1. Register (guarda userId y tenantId automáticamente)
+  2. Login (guarda accessToken automáticamente)
+  3. Resto de endpoints (usan el token automáticamente)
+
+═══════════════════════════════════════════════════════════════════════════════
+VERIFICACIÓN FINAL
+═══════════════════════════════════════════════════════════════════════════════
+
+□ Verificar datos en PostgreSQL
+  
+  psql -U holbill_user -d holbill
+  
+  SELECT * FROM "Users";
+  SELECT * FROM "Tenants";
+  SELECT * FROM "Clientes";
+  SELECT * FROM "Productos";
+
+□ Verificar logs de la aplicación
+  
+  Ruta: logs/holbill-{fecha}.log
+  
+  No debe haber errores críticos
+
+═══════════════════════════════════════════════════════════════════════════════
+SCRIPTS ÚTILES
+═══════════════════════════════════════════════════════════════════════════════
+
+verify-setup.ps1          → Verificar prerrequisitos
+setup-database.ps1        → Crear base de datos y usuario
+run-migrations.ps1        → Ejecutar migraciones
+run-migrations.ps1 -OnlyUpdate → Solo aplicar migraciones
+run-migrations.ps1 -RemoveLast → Eliminar última migración
+
+═══════════════════════════════════════════════════════════════════════════════
+TROUBLESHOOTING RÁPIDO
+═══════════════════════════════════════════════════════════════════════════════
+
+PROBLEMA: "A network-related error occurred"
+→ PostgreSQL no está ejecutándose o cadena de conexión incorrecta
+→ Verificar servicio PostgreSQL y appsettings.json
+
+PROBLEMA: "401 Unauthorized"
+→ Token no válido o no enviado
+→ Hacer login nuevamente y copiar el nuevo token
+
+PROBLEMA: "No DbContext was found"
+→ Verificar que estás en el directorio correcto
+→ Especificar --project y --startup-project correctamente
+
+PROBLEMA: Swagger no se abre
+→ ASPNETCORE_ENVIRONMENT debe estar en "Development"
+→ Verificar launchSettings.json
+
+═══════════════════════════════════════════════════════════════════════════════
+CONTACTO Y SOPORTE
+═══════════════════════════════════════════════════════════════════════════════
+
+Proyecto: HolBill - Sistema de Facturación Electrónica
+Versión: 1.0 - Enero 2026
+Desarrollador: Pablo Holzel
+Email: pholz@holzelconsulting.com
+
+Para más información, revisar:
+- GUIA_MIGRACIONES_Y_PRUEBAS.md (documentación completa)
+- Documentación del proyecto en /mnt/project/
+
+═══════════════════════════════════════════════════════════════════════════════

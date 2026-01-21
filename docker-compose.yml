@@ -1,0 +1,135 @@
+# HolBill Docker Compose Configuration
+# Development and Production environments
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: holbill-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-holbill}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-holbill_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-holbill}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-holbill} -d ${POSTGRES_DB:-holbill}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - holbill-network
+
+  # HolBill API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: holbill-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Database
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-holbill};Username=${POSTGRES_USER:-holbill};Password=${POSTGRES_PASSWORD:-holbill_dev_password}"
+      
+      # JWT Configuration
+      Jwt__Secret: ${JWT_SECRET:-SuperSecretKeyForHolBillJwtTokensMinimum32Characters!}
+      Jwt__Issuer: ${JWT_ISSUER:-HolBill}
+      Jwt__Audience: ${JWT_AUDIENCE:-HolBillApp}
+      Jwt__AccessTokenExpirationMinutes: ${JWT_ACCESS_EXPIRATION:-60}
+      Jwt__RefreshTokenExpirationDays: ${JWT_REFRESH_EXPIRATION:-7}
+      
+      # ARCA Configuration (use homologation for development)
+      Arca__WsaaUrl: ${ARCA_WSAA_URL:-https://wsaahomo.afip.gov.ar/ws/services/LoginCms}
+      Arca__WsfeUrl: ${ARCA_WSFE_URL:-https://wswhomo.afip.gov.ar/wsfev1/service.asmx}
+      Arca__CertificatePath: /app/certs/
+      Arca__IsProduction: ${ARCA_IS_PRODUCTION:-false}
+      
+      # Email Configuration
+      Email__SmtpHost: ${SMTP_HOST:-smtp.gmail.com}
+      Email__SmtpPort: ${SMTP_PORT:-587}
+      Email__FromEmail: ${SMTP_FROM_EMAIL:-noreply@holbill.com}
+      Email__FromName: ${SMTP_FROM_NAME:-HolBill}
+      Email__Username: ${SMTP_USERNAME:-}
+      Email__Password: ${SMTP_PASSWORD:-}
+      
+      # Storage Configuration
+      Storage__BasePath: /app/storage
+      
+      # Logging
+      Serilog__MinimumLevel__Default: ${LOG_LEVEL:-Information}
+      
+      # CORS
+      AllowedOrigins: ${ALLOWED_ORIGINS:-http://localhost:4200,https://app.holbill.holzelconsulting.com}
+    volumes:
+      - ./certs:/app/certs:ro
+      - api_storage:/app/storage
+      - api_logs:/app/logs
+    ports:
+      - "${API_PORT:-5000}:8080"
+    networks:
+      - holbill-network
+
+  # pgAdmin (Development only)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: holbill-pgadmin
+    restart: unless-stopped
+    profiles:
+      - dev
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@holbill.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    depends_on:
+      - postgres
+    networks:
+      - holbill-network
+
+  # Redis Cache (Optional - for future scaling)
+  redis:
+    image: redis:7-alpine
+    container_name: holbill-redis
+    restart: unless-stopped
+    profiles:
+      - cache
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - holbill-network
+
+volumes:
+  postgres_data:
+    driver: local
+  api_storage:
+    driver: local
+  api_logs:
+    driver: local
+  pgadmin_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  holbill-network:
+    driver: bridge

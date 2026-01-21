@@ -1,0 +1,63 @@
+{
+	"id": "holbill-dev-environment",
+	"name": "HolBill - Development",
+	"values": [
+		{
+			"key": "baseUrl",
+			"value": "https://localhost:7001",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "secret",
+			"enabled": true
+		},
+		{
+			"key": "refreshToken",
+			"value": "",
+			"type": "secret",
+			"enabled": true
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "tenantId",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "clienteId",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "productoId",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "puntoVentaId",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "comprobanteId",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		}
+	],
+	"_postman_variable_scope": "environment",
+	"_postman_exported_at": "2026-01-10T12:00:00.000Z",
+	"_postman_exported_using": "Postman/10.0.0"
+}

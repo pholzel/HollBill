@@ -1,0 +1,11 @@
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\bin\Debug\net8.0\HolBill.Domain.deps.json
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\bin\Debug\net8.0\HolBill.Domain.dll
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\bin\Debug\net8.0\HolBill.Domain.pdb
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\obj\Debug\net8.0\HolBill.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\obj\Debug\net8.0\HolBill.Domain.AssemblyInfoInputs.cache
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\obj\Debug\net8.0\HolBill.Domain.AssemblyInfo.cs
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\obj\Debug\net8.0\HolBill.Domain.csproj.CoreCompileInputs.cache
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\obj\Debug\net8.0\HolBill.Domain.dll
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\obj\Debug\net8.0\refint\HolBill.Domain.dll
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\obj\Debug\net8.0\HolBill.Domain.pdb
+C:\Users\pholz\source\holsoft\repos\holbill\src\HolBill.Domain\obj\Debug\net8.0\ref\HolBill.Domain.dll
