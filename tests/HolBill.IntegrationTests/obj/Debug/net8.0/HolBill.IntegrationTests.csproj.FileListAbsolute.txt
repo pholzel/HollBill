@@ -1,8 +1,0 @@
-C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.IntegrationTests\bin\Debug\net8.0\.msCoverageSourceRootsMapping_HolBill.IntegrationTests
-C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.IntegrationTests\bin\Debug\net8.0\CoverletSourceRootsMapping_HolBill.IntegrationTests
-C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.IntegrationTests\obj\Debug\net8.0\HolBill.IntegrationTests.csproj.AssemblyReference.cache
-C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.IntegrationTests\obj\Debug\net8.0\MvcTestingAppManifest.json
-C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.IntegrationTests\obj\Debug\net8.0\HolBill.IntegrationTests.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.IntegrationTests\obj\Debug\net8.0\HolBill.IntegrationTests.AssemblyInfoInputs.cache
-C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.IntegrationTests\obj\Debug\net8.0\HolBill.IntegrationTests.AssemblyInfo.cs
-C:\Users\pholz\source\holsoft\repos\holbill\tests\HolBill.IntegrationTests\obj\Debug\net8.0\HolBill.IntegrationTests.csproj.CoreCompileInputs.cache

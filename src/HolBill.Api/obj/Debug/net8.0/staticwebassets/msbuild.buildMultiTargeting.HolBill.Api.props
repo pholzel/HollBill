@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\build\HolBill.Api.props" />
-</Project>
