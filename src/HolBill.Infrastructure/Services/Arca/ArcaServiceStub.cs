@@ -16,7 +16,7 @@ public sealed class ArcaServiceStub : IArcaService
     public Task<long> ObtenerUltimoNumeroAsync(
         Guid tenantId,
         int puntoVenta,
-        string tipoComprobante,
+        int tipoComprobante,
         CancellationToken ct = default)
     {
         throw new NotImplementedException(

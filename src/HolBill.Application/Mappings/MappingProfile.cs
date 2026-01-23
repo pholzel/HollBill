@@ -127,16 +127,20 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.TipoComprobante, opt => opt.MapFrom(src => src.TipoComprobante.ToString()))
             .ForMember(dest => dest.Estado, opt => opt.MapFrom(src => src.Estado.ToString()))
             .ForMember(dest => dest.NumeroFormateado, opt => opt.MapFrom(src => FormatNumeroComprobante(src)))
-            .ForMember(dest => dest.PuntoVenta, opt => opt.MapFrom(src => new PuntoVentaInfoDto(src.PuntoVenta.Id, src.PuntoVenta.Numero)))
+            .ForMember(dest => dest.PuntoVenta, opt => opt.MapFrom(src => src.PuntoVenta))
             .ForMember(dest => dest.Cliente, opt => opt.MapFrom(src => new ClienteComprobanteDto
             {
-                TipoDocumento = src.ClienteTipoDoc.ToString(),
+                TipoDocumento = src.ClienteTipoDoc.ToString(),      // Convertir enum a string
                 NumeroDocumento = src.ClienteNumeroDoc,
                 RazonSocial = src.ClienteRazonSocial,
-                CondicionIva = src.ClienteCondicionIva.ToString(),
+                CondicionIva = src.ClienteCondicionIva.ToString(),  // Convertir enum a string
                 Domicilio = src.ClienteDomicilio
             }))
-            .ForMember(dest => dest.Moneda, opt => opt.MapFrom(src => new MonedaInfoDto(src.Moneda.Codigo, src.Moneda.Simbolo)))
+            .ForMember(dest => dest.Moneda, opt => opt.MapFrom(src => src.Moneda))
+            .ForMember(dest => dest.CAEVencimiento, opt => opt.MapFrom(src => 
+                src.CAEVencimiento.HasValue 
+                ? (DateTime?)src.CAEVencimiento.Value.ToDateTime(TimeOnly.MinValue) 
+                : null))
             .ForMember(dest => dest.PdfUrl, opt => opt.MapFrom(src => $"/comprobantes/{src.Id}/pdf"));
 
         CreateMap<Comprobante, ComprobanteListDto>()

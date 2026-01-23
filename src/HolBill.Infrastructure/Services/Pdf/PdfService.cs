@@ -36,9 +36,32 @@ public class PdfService : IPdfService
             byte[]? qrImage = null;
             if (!string.IsNullOrEmpty(data.CAE))
             {
+
+                // ✅ Validar y parsear CUIT del emisor
+                var cuitEmisor = 0L;
+                if (!string.IsNullOrWhiteSpace(data.EmisorCuit))
+                {
+                    var cuitLimpio = data.EmisorCuit.Replace("-", "").Trim();
+                    if (long.TryParse(cuitLimpio, out var cuit))
+                    {
+                        cuitEmisor = cuit;
+                    }
+                }           
+
+                // ✅ Validar y parsear número de documento del cliente
+                var numeroDocReceptor = 0L;
+                if (!string.IsNullOrWhiteSpace(data.ClienteNumeroDoc))
+                {
+                    var numeroLimpio = data.ClienteNumeroDoc.Replace("-", "").Trim();
+                    if (long.TryParse(numeroLimpio, out var numero))
+                    {
+                        numeroDocReceptor = numero;
+                    }
+                }
+
                 var qrData = new QrComprobanteData(
                     Fecha: data.Fecha,
-                    Cuit: long.Parse(data.EmisorCuit),
+                    Cuit: cuitEmisor,
                     PuntoVenta: data.PuntoVenta,
                     TipoComprobante: MapTipoComprobanteArca(data.TipoComprobante),
                     NumeroComprobante: data.Numero,
@@ -46,7 +69,7 @@ public class PdfService : IPdfService
                     Moneda: data.MonedaCodigo,
                     Cotizacion: data.TipoCambio,
                     TipoDocReceptor: MapTipoDocumentoArca(data.ClienteTipoDoc),
-                    NumeroDocReceptor: long.Parse(data.ClienteNumeroDoc.Replace("-", "")),
+                    NumeroDocReceptor: numeroDocReceptor,
                     CodigoAutorizacion: data.CAE
                 );
                 qrImage = _qrCodeService.GenerarImagenQr(qrData.ToString());

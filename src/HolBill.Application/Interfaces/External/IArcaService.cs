@@ -19,7 +19,7 @@ public interface IArcaService
     Task<long> ObtenerUltimoNumeroAsync(
         Guid tenantId,
         int puntoVenta,
-        string tipoComprobante,
+        int tipoComprobante,
         CancellationToken ct = default);
 
     /// <summary>

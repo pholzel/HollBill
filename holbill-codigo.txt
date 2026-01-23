@@ -4033,8 +4033,11 @@ export class ComprobanteDetailComponent implements OnInit {
 // ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\comprobantes\components\comprobante-form\comprobante-form.component.ts ==========
 // ============================================
 // ARCHIVO: src/app/features/comprobantes/components/comprobante-form/comprobante-form.component.ts
-// VERSIÃ“N CORREGIDA - Formulario de emisiÃ³n de comprobantes
-// FIXES: Autocompletes de clientes/productos + CÃ¡lculos de totales
+// VERSIÃ“N CORREGIDA v2 - 3 BUGS RESUELTOS
+// ============================================
+// FIX 1: Producto queda seleccionado en la lÃ­nea (objeto completo en control)
+// FIX 2: Descuento del cliente se muestra en tarjeta verde
+// FIX 3: BotÃ³n "Emitir" se habilita correctamente (validators dinÃ¡micos)
 // ============================================
 
 import { Component, OnInit, inject, signal, computed, effect } from '@angular/core';
@@ -4242,9 +4245,17 @@ interface ProductoSearchControl {
               @if (clienteSeleccionado()) {
                 <div class="cliente-info">
                   <mat-icon>check_circle</mat-icon>
-                  <div>
+                  <div class="cliente-details">
                     <strong>{{ clienteSeleccionado()!.razonSocial }}</strong>
                     <p>{{ clienteSeleccionado()!.numeroDocumento }} - {{ clienteSeleccionado()!.condicionIva }}</p>
+                    
+                    <!-- âœ… FIX 2: MOSTRAR DESCUENTO DEL CLIENTE -->
+                    @if (clienteSeleccionado()!.descuentoPct && clienteSeleccionado()!.descuentoPct! > 0) {
+                      <div class="cliente-descuento">
+                        <mat-icon>local_offer</mat-icon>
+                        <span>Descuento: {{ clienteSeleccionado()!.descuentoPct }}%</span>
+                      </div>
+                    }
                   </div>
                   <mat-chip [class]="'tipo-chip tipo-' + tipoComprobanteCalculado().toLowerCase()">
                     {{ tipoComprobanteCalculado() }}
@@ -4542,8 +4553,12 @@ mat-card-title{display:flex;align-items:center;gap:8px;font-size:18px}
 .cliente-doc{font-size:12px;color:#666}
 .cliente-info{display:flex;align-items:center;gap:16px;padding:16px;background:#e8f5e9;border-radius:8px;margin-top:16px}
 .cliente-info mat-icon{color:#2e7d32}
-.cliente-info strong{display:block;margin-bottom:4px}
-.cliente-info p{margin:0;font-size:13px;color:#666}
+.cliente-details{flex:1}
+.cliente-details strong{display:block;margin-bottom:4px}
+.cliente-details p{margin:0;font-size:13px;color:#666}
+.cliente-descuento{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 12px;background:rgba(46,125,50,0.1);border-radius:4px}
+.cliente-descuento mat-icon{font-size:18px;width:18px;height:18px;color:#2e7d32}
+.cliente-descuento span{font-size:13px;font-weight:600;color:#2e7d32}
 .detalles-container{display:flex;flex-direction:column;gap:20px}
 .linea-detalle{border:1px solid #e0e0e0;border-radius:8px;padding:16px;background:#fafafa}
 .linea-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
@@ -4640,11 +4655,12 @@ export class ComprobanteFormComponent implements OnInit {
     this.comprobanteForm = this.fb.group({
       puntoVentaId: ['', Validators.required],
       clienteId: [''],
+      // âœ… FIX 3: clienteOcasional SIN validators required por defecto
       clienteOcasional: this.fb.group({
         tipoDocumento: ['CUIT'],
-        numeroDocumento: ['', Validators.required],
-        razonSocial: ['', Validators.required],
-        condicionIva: ['RI', Validators.required],
+        numeroDocumento: [''],    // Sin Validators.required
+        razonSocial: [''],         // Sin Validators.required
+        condicionIva: ['RI'],      // Sin Validators.required
         domicilio: [''],
         guardarCliente: [false]
       }),
@@ -4754,8 +4770,9 @@ export class ComprobanteFormComponent implements OnInit {
       descuentoPct: producto.descuentoPct || 0
     });
 
-    // Actualizar el control de bÃºsqueda
-    this.productoSearchControls[lineaIndex].control.setValue(producto.descripcion, { emitEvent: false });
+    // âœ… FIX 1: Guardar el OBJETO Producto completo (no solo la descripciÃ³n)
+    // Esto hace que displayWith funcione correctamente y el producto quede seleccionado
+    this.productoSearchControls[lineaIndex].control.setValue(producto, { emitEvent: false });
     
     // Recalcular esta lÃ­nea
     this.onLineaChange(lineaIndex);
@@ -4774,9 +4791,36 @@ export class ComprobanteFormComponent implements OnInit {
 
   toggleClienteOcasional(value: boolean): void {
     this.usarClienteOcasional.set(value);
+    
+    // âœ… FIX 3: Habilitar/deshabilitar validators dinÃ¡micamente
+    const ocasionalGroup = this.comprobanteForm.get('clienteOcasional') as FormGroup;
+    
     if (value) {
+      // Cliente ocasional: HABILITAR validators
+      ocasionalGroup.get('numeroDocumento')?.setValidators([Validators.required]);
+      ocasionalGroup.get('razonSocial')?.setValidators([Validators.required]);
+      ocasionalGroup.get('condicionIva')?.setValidators([Validators.required]);
+      
+      // Limpiar cliente existente
       this.clearCliente();
+    } else {
+      // Cliente existente: DESHABILITAR validators
+      ocasionalGroup.get('numeroDocumento')?.clearValidators();
+      ocasionalGroup.get('razonSocial')?.clearValidators();
+      ocasionalGroup.get('condicionIva')?.clearValidators();
+      
+      // Limpiar valores de cliente ocasional
+      ocasionalGroup.patchValue({
+        numeroDocumento: '',
+        razonSocial: '',
+        condicionIva: 'RI'
+      });
     }
+    
+    // Actualizar el estado de validaciÃ³n
+    ocasionalGroup.get('numeroDocumento')?.updateValueAndValidity();
+    ocasionalGroup.get('razonSocial')?.updateValueAndValidity();
+    ocasionalGroup.get('condicionIva')?.updateValueAndValidity();
   }
 
   onCondicionIvaChange(): void {
@@ -23763,6 +23807,7 @@ public record EmitirDetalleRequest
 {
     public Guid? ProductoId { get; init; }
     // Si ProductoId es null, estos campos son requeridos:
+    public string? Codigo { get; init; }
     public string? Descripcion { get; init; }
     public string? UnidadMedida { get; init; }
     public decimal? AlicuotaIva { get; init; }
@@ -25165,14 +25210,16 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.TipoComprobante, opt => opt.MapFrom(src => src.TipoComprobante.ToString()))
             .ForMember(dest => dest.Estado, opt => opt.MapFrom(src => src.Estado.ToString()))
             .ForMember(dest => dest.NumeroFormateado, opt => opt.MapFrom(src => FormatNumeroComprobante(src)))
-            .ForMember(dest => dest.PuntoVenta, opt => opt.MapFrom(src => new PuntoVentaInfoDto(src.PuntoVenta.Id, src.PuntoVenta.Numero)))
-            .ForMember(dest => dest.Cliente, opt => opt.MapFrom(src => new ClienteInfoDto(
-                src.ClienteTipoDoc,
-                src.ClienteNumeroDoc,
-                src.ClienteRazonSocial,
-                src.ClienteCondicionIva.ToString(),
-                src.ClienteDomicilio)))
-            .ForMember(dest => dest.Moneda, opt => opt.MapFrom(src => new MonedaInfoDto(src.Moneda.Codigo, src.Moneda.Simbolo)))
+            .ForMember(dest => dest.PuntoVenta, opt => opt.MapFrom(src => src.PuntoVenta))
+            .ForMember(dest => dest.Cliente, opt => opt.MapFrom(src => new ClienteComprobanteDto
+            {
+                TipoDocumento = src.ClienteTipoDoc.ToString(),      // Convertir enum a string
+                NumeroDocumento = src.ClienteNumeroDoc,
+                RazonSocial = src.ClienteRazonSocial,
+                CondicionIva = src.ClienteCondicionIva.ToString(),  // Convertir enum a string
+                Domicilio = src.ClienteDomicilio
+            }))
+            .ForMember(dest => dest.Moneda, opt => opt.MapFrom(src => src.Moneda))
             .ForMember(dest => dest.PdfUrl, opt => opt.MapFrom(src => $"/comprobantes/{src.Id}/pdf"));
 
         CreateMap<Comprobante, ComprobanteListDto>()
@@ -26182,16 +26229,16 @@ public class ComprobanteService : IComprobanteService
 
     public async Task<ComprobanteDto> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
-        var comprobante = await _unitOfWork.Comprobantes.GetByIdAsync(id, ct);
-        
+        //var comprobante = await _unitOfWork.Comprobantes.GetByIdAsync(id, ct);
+        var comprobante = await _unitOfWork.Comprobantes.GetWithDetallesAsync(id, ct);        
+
         if (comprobante == null || comprobante.TenantId != _currentUser.TenantId)
             throw new NotFoundException("Comprobante", id);
 
         return _mapper.Map<ComprobanteDto>(comprobante);
     }
 
-    public async Task<ComprobanteEmitidoResponse> EmitirAsync(
-        EmitirComprobanteRequest request, CancellationToken ct = default)
+    public async Task<ComprobanteEmitidoResponse> EmitirAsync(EmitirComprobanteRequest request, CancellationToken ct = default)
     {
         var tenantId = _currentUser.TenantId;
         
@@ -26270,8 +26317,7 @@ public class ComprobanteService : IComprobanteService
             {
                 Orden = orden++,
                 ProductoId = detalle.ProductoId,
-//                Codigo = detalle.Codigo,
-                Codigo = detalle.ProductoId.HasValue ? detalle.ProductoId.Value.ToString() : null,
+                Codigo = detalle.Codigo,
                 Descripcion = detalle.Descripcion!,
                 Cantidad = detalle.Cantidad,
                 UnidadMedida = string.IsNullOrWhiteSpace(detalle.UnidadMedida) ? UnidadMedida.UN : detalle.UnidadMedida.FromDescription<UnidadMedida>(),
@@ -26341,7 +26387,7 @@ public class ComprobanteService : IComprobanteService
 
     public async Task<byte[]> GetPdfAsync(Guid id, CancellationToken ct = default)
     {
-        var comprobante = await _unitOfWork.Comprobantes.GetByIdAsync(id, ct);
+        var comprobante = await _unitOfWork.Comprobantes.GetWithDetallesAsync(id, ct);
         
         if (comprobante == null || comprobante.TenantId != _currentUser.TenantId)
             throw new NotFoundException("Comprobante", id);
@@ -26667,33 +26713,6 @@ private string GenerarQrUrl(Comprobante comprobante)
 }
 
 #endregion
-
-
-// =============================================================================
-// TAMBIÃ‰N DEBES MODIFICAR ESTAS LÃNEAS EN ComprobanteService.cs:
-// =============================================================================
-
-// CAMBIO 1: En el mÃ©todo EmitirAsync (~lÃ­nea 206 del archivo original)
-// Cambiar de:
-//     var resultado = await _arcaService.EmitirComprobanteAsync(tenantId, comprobante, ct);
-// A:
-//     var comprobanteArca = MapToComprobanteParaEmitir(comprobante);
-//     var resultado = await _arcaService.EmitirComprobanteAsync(tenantId, comprobanteArca, ct);
-
-// CAMBIO 2: En el mÃ©todo GetPdfAsync (~lÃ­nea 252 del archivo original)
-// Cambiar de:
-//     return await _pdfService.GenerarComprobantePdfAsync(comprobante, ct);
-// A:
-//     var pdfData = MapToComprobantePdfData(comprobante);
-//     return await _pdfService.GenerarComprobantePdfAsync(pdfData, ct);
-
-// CAMBIO 3: En el mÃ©todo EnviarEmailAsync (~lÃ­nea 270 del archivo original)
-// Cambiar de:
-//     var pdf = await _pdfService.GenerarComprobantePdfAsync(comprobante, ct);
-// A:
-//     var pdfData = MapToComprobantePdfData(comprobante);
-//     var pdf = await _pdfService.GenerarComprobantePdfAsync(pdfData, ct);
-
 }
 
 
@@ -40696,71 +40715,83 @@ public class PdfService : IPdfService
 
     #region ComposiciÃ³n del PDF
 
+    // ============================================
+    // ARCHIVO: src/HolBill.Infrastructure/Services/Pdf/PdfService.cs
+    // MÃ‰TODO: ComposeHeader - VERSIÃ“N CORREGIDA
+    // FIX: Envolver en Column para permitir mÃºltiples elementos
+    // LÃNEA: ~40699-40762
+    // ============================================
+
     private void ComposeHeader(IContainer container, ComprobantePdfData data)
     {
-        container.Row(row =>
+        // âœ… FIX: Envolver todo en un Column para permitir mÃºltiples hijos
+        container.Column(column =>
         {
-            // Columna izquierda - Datos del emisor
-            row.RelativeItem().Column(col =>
+            // Contenido del header
+            column.Item().Row(row =>
             {
-                if (data.EmisorLogo != null)
+                // Columna izquierda - Datos del emisor
+                row.RelativeItem().Column(col =>
                 {
-                    col.Item().Height(60).Image(data.EmisorLogo);
-                }
+                    if (data.EmisorLogo != null)
+                    {
+                        col.Item().Height(60).Image(data.EmisorLogo);
+                    }
 
-                col.Item().Text(data.EmisorRazonSocial).Bold().FontSize(14);
-                
-                if (!string.IsNullOrEmpty(data.EmisorNombreFantasia))
+                    col.Item().Text(data.EmisorRazonSocial).Bold().FontSize(14);
+                    
+                    if (!string.IsNullOrEmpty(data.EmisorNombreFantasia))
+                    {
+                        col.Item().Text(data.EmisorNombreFantasia).FontSize(11);
+                    }
+
+                    col.Item().Text($"CUIT: {FormatCuit(data.EmisorCuit)}");
+                    col.Item().Text($"CondiciÃ³n IVA: {GetCondicionIvaDescripcion(data.EmisorCondicionIva)}");
+                    col.Item().Text(data.EmisorDomicilio);
+                    
+                    if (!string.IsNullOrEmpty(data.EmisorDomicilio))
+                    {
+                        col.Item().Text($"{data.EmisorDomicilio}");
+                    }
+
+                    col.Item().Text($"Inicio de Actividades: {data.EmisorInicioActividades:dd/MM/yyyy}");
+                });
+
+                // Columna central - Tipo de comprobante
+                row.ConstantItem(120).Column(col =>
                 {
-                    col.Item().Text(data.EmisorNombreFantasia).FontSize(11);
-                }
+                    col.Item().AlignCenter().Text(GetLetraComprobante(data.TipoComprobante))
+                        .Bold().FontSize(36);
+                    
+                    col.Item().AlignCenter().Text($"CÃ³d. {MapTipoComprobanteArca(data.TipoComprobante):D2}")
+                        .FontSize(8);
+                });
 
-                col.Item().Text($"CUIT: {FormatCuit(data.EmisorCuit)}");
-                col.Item().Text($"CondiciÃ³n IVA: {GetCondicionIvaDescripcion(data.EmisorCondicionIva)}");
-                col.Item().Text(data.EmisorDomicilio);
-                
-                if (!string.IsNullOrEmpty(data.EmisorDomicilio))
+                // Columna derecha - Datos del comprobante
+                row.RelativeItem().Column(col =>
                 {
-                    col.Item().Text($"{data.EmisorDomicilio}");
-                }
+                    col.Item().AlignRight().Text(GetTipoComprobanteDescripcion(data.TipoComprobante))
+                        .Bold().FontSize(14);
+                    
+                    col.Item().AlignRight().Text($"NÂº {FormatearNumeroComprobante(data.TipoComprobante, data.PuntoVenta, data.Numero)}")
+                        .Bold().FontSize(12);
+                    
+                    col.Item().AlignRight().Text($"Fecha: {data.Fecha:dd/MM/yyyy}");
 
-                col.Item().Text($"Inicio de Actividades: {data.EmisorInicioActividades:dd/MM/yyyy}");
+                    if (data.ComprobanteRelacionado != null)
+                    {
+                        col.Item().Height(10);
+                        col.Item().AlignRight().Text("Comprobante asociado:").FontSize(8);
+                        col.Item().AlignRight().Text(data.ComprobanteRelacionado?.ToString()).FontSize(9);
+                    }
+                });
             });
 
-            // Columna central - Tipo de comprobante
-            row.ConstantItem(120).Column(col =>
-            {
-                col.Item().AlignCenter().Text(GetLetraComprobante(data.TipoComprobante))
-                    .Bold().FontSize(36);
-                
-                col.Item().AlignCenter().Text($"CÃ³d. {MapTipoComprobanteArca(data.TipoComprobante):D2}")
-                    .FontSize(8);
-            });
-
-            // Columna derecha - Datos del comprobante
-            row.RelativeItem().Column(col =>
-            {
-                col.Item().AlignRight().Text(GetTipoComprobanteDescripcion(data.TipoComprobante))
-                    .Bold().FontSize(14);
-                
-                col.Item().AlignRight().Text($"NÂº {FormatearNumeroComprobante(data.TipoComprobante, data.PuntoVenta, data.Numero)}")
-                    .Bold().FontSize(12);
-                
-                col.Item().AlignRight().Text($"Fecha: {data.Fecha:dd/MM/yyyy}");
-
-                if (data.ComprobanteRelacionado != null)
-                {
-                    col.Item().Height(10);
-                    col.Item().AlignRight().Text("Comprobante asociado:").FontSize(8);
-                    col.Item().AlignRight().Text(data.ComprobanteRelacionado?.ToString()).FontSize(9);
-                }
-            });
+            // âœ… FIX: Ahora la lÃ­nea separadora es un hijo del Column (no del container original)
+            column.Item().PaddingTop(15).LineHorizontal(1).LineColor(Colors.Grey.Medium);
         });
-
-        // LÃ­nea separadora
-        container.PaddingTop(15).LineHorizontal(1).LineColor(Colors.Grey.Medium);
     }
-
+    
     private void ComposeContent(IContainer container, ComprobantePdfData data)
     {
         container.PaddingVertical(10).Column(col =>

@@ -89,6 +89,6 @@ public interface IComprobanteRepository : IRepository<Comprobante>
     Task<long> GetUltimoNumeroAsync(
         Guid tenantId,
         int puntoVenta,
-        string tipoComprobante,
+        int tipoComprobante,
         CancellationToken ct = default);
 }

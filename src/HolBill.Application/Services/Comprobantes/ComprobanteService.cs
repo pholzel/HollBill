@@ -86,16 +86,16 @@ public class ComprobanteService : IComprobanteService
 
     public async Task<ComprobanteDto> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
-        var comprobante = await _unitOfWork.Comprobantes.GetByIdAsync(id, ct);
-        
+        //var comprobante = await _unitOfWork.Comprobantes.GetByIdAsync(id, ct);
+        var comprobante = await _unitOfWork.Comprobantes.GetWithDetallesAsync(id, ct);        
+
         if (comprobante == null || comprobante.TenantId != _currentUser.TenantId)
             throw new NotFoundException("Comprobante", id);
 
         return _mapper.Map<ComprobanteDto>(comprobante);
     }
 
-    public async Task<ComprobanteEmitidoResponse> EmitirAsync(
-        EmitirComprobanteRequest request, CancellationToken ct = default)
+    public async Task<ComprobanteEmitidoResponse> EmitirAsync(EmitirComprobanteRequest request, CancellationToken ct = default)
     {
         var tenantId = _currentUser.TenantId;
         
@@ -143,6 +143,13 @@ public class ComprobanteService : IComprobanteService
 
         // Calcular totales
         var (subtotal, totalIva, total) = CalcularTotales(request.Detalles, tipoComprobante);
+
+        // Antes de crear el comprobante, validar:
+        if (string.IsNullOrWhiteSpace(clienteNumeroDoc))
+        {
+            throw new ValidationException("DOCUMENTO_REQUIRED", 
+                "El número de documento del cliente es requerido");
+        }
 
         // Crear comprobante
         var comprobante = new Comprobante
@@ -244,7 +251,7 @@ public class ComprobanteService : IComprobanteService
 
     public async Task<byte[]> GetPdfAsync(Guid id, CancellationToken ct = default)
     {
-        var comprobante = await _unitOfWork.Comprobantes.GetByIdAsync(id, ct);
+        var comprobante = await _unitOfWork.Comprobantes.GetWithDetallesAsync(id, ct);
         
         if (comprobante == null || comprobante.TenantId != _currentUser.TenantId)
             throw new NotFoundException("Comprobante", id);
@@ -570,31 +577,4 @@ private string GenerarQrUrl(Comprobante comprobante)
 }
 
 #endregion
-
-
-// =============================================================================
-// TAMBIÉN DEBES MODIFICAR ESTAS LÍNEAS EN ComprobanteService.cs:
-// =============================================================================
-
-// CAMBIO 1: En el método EmitirAsync (~línea 206 del archivo original)
-// Cambiar de:
-//     var resultado = await _arcaService.EmitirComprobanteAsync(tenantId, comprobante, ct);
-// A:
-//     var comprobanteArca = MapToComprobanteParaEmitir(comprobante);
-//     var resultado = await _arcaService.EmitirComprobanteAsync(tenantId, comprobanteArca, ct);
-
-// CAMBIO 2: En el método GetPdfAsync (~línea 252 del archivo original)
-// Cambiar de:
-//     return await _pdfService.GenerarComprobantePdfAsync(comprobante, ct);
-// A:
-//     var pdfData = MapToComprobantePdfData(comprobante);
-//     return await _pdfService.GenerarComprobantePdfAsync(pdfData, ct);
-
-// CAMBIO 3: En el método EnviarEmailAsync (~línea 270 del archivo original)
-// Cambiar de:
-//     var pdf = await _pdfService.GenerarComprobantePdfAsync(comprobante, ct);
-// A:
-//     var pdfData = MapToComprobantePdfData(comprobante);
-//     var pdf = await _pdfService.GenerarComprobantePdfAsync(pdfData, ct);
-
 }

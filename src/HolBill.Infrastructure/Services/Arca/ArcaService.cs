@@ -55,7 +55,7 @@ public class ArcaService : IArcaService
             var ultimoNumero = await ObtenerUltimoNumeroAsync(
                 tenantId, 
                 comprobante.PuntoVenta, 
-                comprobante.Tipo.ToString(), 
+                comprobante.Tipo, 
                 ct);
             
             var numeroComprobante = ultimoNumero + 1;
@@ -89,7 +89,7 @@ public class ArcaService : IArcaService
     public async Task<long> ObtenerUltimoNumeroAsync(
         Guid tenantId,
         int puntoVenta,
-        string tipoComprobante,
+        int tipoComprobante,
         CancellationToken ct = default)
     {
         try
@@ -97,12 +97,13 @@ public class ArcaService : IArcaService
             var ticket = await ObtenerTicketAccesoAsync(tenantId, ct);
 
             // Mapear tipo de comprobante string a código numérico AFIP
-            var tipoCodigoAfip = MapearTipoComprobanteACodigoAfip(tipoComprobante);
+//            var tipoCodigoAfip = MapearTipoComprobanteACodigoAfip(tipoComprobante);
+            var tipoCodigoAfip = tipoComprobante;
 
             // TODO: Implementar llamada real a FECompUltimoAutorizado
             // Por ahora, buscar en la BD local
             var ultimoLocal = await _unitOfWork.Comprobantes
-                .GetUltimoNumeroAsync(tenantId, puntoVenta, tipoComprobante, ct);
+                .GetUltimoNumeroAsync(tenantId, puntoVenta, tipoCodigoAfip, ct);
 
             _logger.LogInformation(
                 "Último número obtenido - Tenant: {TenantId}, PtoVta: {PuntoVenta}, Tipo: {Tipo}, Numero: {Numero}",
@@ -404,7 +405,7 @@ public class ArcaService : IArcaService
     #endregion
 
     #region Mapeos
-
+/*
     private int MapearTipoComprobanteACodigoAfip(string tipoComprobante)
     {
         return tipoComprobante switch
@@ -424,6 +425,6 @@ public class ArcaService : IArcaService
             _ => throw new ArgumentException($"Tipo de comprobante no válido: {tipoComprobante}")
         };
     }
-
+*/
     #endregion
 }

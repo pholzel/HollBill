@@ -51,6 +51,13 @@ public class AuthService : IAuthService
             throw new ValidationException("EMAIL_EXISTS", "El email ya está registrado");
         }
 
+        // TenantService o donde se cree/actualice Tenant
+        if (string.IsNullOrWhiteSpace(request.Tenant.Cuit))
+        {
+            throw new ValidationException("CUIT_REQUIRED", 
+                "El CUIT es requerido para emitir comprobantes electrónicos");
+        }
+
         // Verificar si el CUIT ya existe
         if (await _unitOfWork.Tenants.ExisteCuitAsync(request.Tenant.Cuit, null, ct))
         {

@@ -275,11 +275,11 @@ public class ComprobanteRepository : Repository<Comprobante>, IComprobanteReposi
     public async Task<long> GetUltimoNumeroAsync(
         Guid tenantId,
         int puntoVenta,
-        string tipoComprobante,
+        int tipoComprobante,
         CancellationToken ct = default)
     {
-        // Convertir string a enum
-        if (!Enum.TryParse<TipoComprobante>(tipoComprobante, ignoreCase: true, out var tipo))
+        var tipo = MapearCodigoArcaATipoComprobante(tipoComprobante);
+        if (!tipo.HasValue)
         {
             return 0;
         }
@@ -293,6 +293,26 @@ public class ComprobanteRepository : Repository<Comprobante>, IComprobanteReposi
             .Select(c => c.NumeroComprobante)
             .FirstOrDefaultAsync(ct);
 
-        return (long)ultimoNumero;
+        return ultimoNumero ?? 0;
+    }
+
+    /// <summary>
+    /// Mapea código ARCA (int) a enum TipoComprobante
+    /// </summary>
+    private TipoComprobante? MapearCodigoArcaATipoComprobante(int codigoArca)
+    {
+        return codigoArca switch
+        {
+            1 => TipoComprobante.FA,    // Factura A
+            6 => TipoComprobante.FB,    // Factura B
+            11 => TipoComprobante.FC,   // Factura C
+            2 => TipoComprobante.NDA,   // Nota de Débito A
+            7 => TipoComprobante.NDB,   // Nota de Débito B
+            12 => TipoComprobante.NDC,  // Nota de Débito C
+            3 => TipoComprobante.NCA,   // Nota de Crédito A
+            8 => TipoComprobante.NCB,   // Nota de Crédito B
+            13 => TipoComprobante.NCC,  // Nota de Crédito C
+            _ => null
+        };
     }    
 }
