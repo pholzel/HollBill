@@ -164,6 +164,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPdfService, PdfService>();
         services.AddScoped<IArcaAuthService, ArcaAuthService>();
         services.AddScoped<IArcaFacturacionService, ArcaFacturacionService>();
+        services.AddScoped<IArcaService, ArcaService>();
 
         // HTTP Client para ARCA
         services.AddHttpClient("ARCA", client =>

@@ -16,18 +16,18 @@ public class ArcaFacturacionService : IArcaFacturacionService
     private readonly ILogger<ArcaFacturacionService> _logger;
     private readonly IArcaAuthService _authService;
     private readonly ArcaSettings _settings;
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     public ArcaFacturacionService(
         ILogger<ArcaFacturacionService> logger,
         IArcaAuthService authService,
         IOptions<ArcaSettings> settings,
-        HttpClient httpClient)
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _authService = authService;
         _settings = settings.Value;
-        _httpClient = httpClient;
+        _httpClientFactory = httpClientFactory;
     }
 
     /// <summary>
@@ -347,7 +347,8 @@ public class ArcaFacturacionService : IArcaFacturacionService
         var content = new StringContent(soapRequest, Encoding.UTF8, "text/xml");
         content.Headers.Add("SOAPAction", $"http://ar.gov.afip.dif.FEV1/{action}");
 
-        var response = await _httpClient.PostAsync(_settings.WsfeUrl, content, ct);
+        var httpClient = _httpClientFactory.CreateClient("ARCA");
+        var response = await httpClient.PostAsync(_settings.WsfeUrl, content, ct);
         var responseContent = await response.Content.ReadAsStringAsync(ct);
 
         if (!response.IsSuccessStatusCode)

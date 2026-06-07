@@ -20,7 +20,7 @@ public class ArcaAuthService : IArcaAuthService
     private readonly IStorageService _storageService;
     private readonly IMemoryCache _cache;
     private readonly ArcaSettings _settings;
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     private const string CACHE_KEY_PREFIX = "arca_ticket_";
 
@@ -29,13 +29,13 @@ public class ArcaAuthService : IArcaAuthService
         IStorageService storageService,
         IMemoryCache cache,
         IOptions<ArcaSettings> settings,
-        HttpClient httpClient)
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _storageService = storageService;
         _cache = cache;
         _settings = settings.Value;
-        _httpClient = httpClient;
+        _httpClientFactory = httpClientFactory;
     }
 
     /// <summary>
@@ -199,7 +199,8 @@ public class ArcaAuthService : IArcaAuthService
         var content = new StringContent(soapEnvelope, Encoding.UTF8, "text/xml");
         content.Headers.Add("SOAPAction", "");
 
-        var response = await _httpClient.PostAsync(_settings.WsaaUrl, content, ct);
+        var httpClient = _httpClientFactory.CreateClient("ARCA");
+        var response = await httpClient.PostAsync(_settings.WsaaUrl, content, ct);
         var responseContent = await response.Content.ReadAsStringAsync(ct);
 
         if (!response.IsSuccessStatusCode)

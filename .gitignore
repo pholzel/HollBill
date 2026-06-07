@@ -84,6 +84,9 @@ docker-compose.override.yml
 # Customs
 /files
 
+# Certificados digitales (nunca commitear)
+**/certs/
+
 # Claude Code temp files
 tmpclaude-*
 nul
