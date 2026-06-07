@@ -186,3 +186,9 @@ public record TenantUsageDto(
     int UsuariosUsados,
     int UsuariosMax
 );
+
+public record CertificadoArcaDto(
+    bool Configurado,
+    DateTime? Vencimiento,
+    string Mensaje
+);

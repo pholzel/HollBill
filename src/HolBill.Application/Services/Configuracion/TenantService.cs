@@ -1,3 +1,4 @@
+using System.Security.Cryptography.X509Certificates;
 using AutoMapper;
 using HolBill.Application.DTOs.Configuracion;
 using HolBill.Application.Interfaces;
@@ -177,6 +178,54 @@ public class TenantService : ITenantService
             throw new InvalidOperationException("Formato de logo inválido. Debe ser Base64 o URL");
         }
     }    
+
+    /// <inheritdoc />
+    public async Task<CertificadoArcaDto> ConfigurarCertificadoArcaAsync(
+        byte[] archivoPfx,
+        string password,
+        CancellationToken ct = default)
+    {
+        var tenantId = _currentUser.TenantId;
+
+        // Validar que el .p12 sea válido y extraer vencimiento
+        DateTime? vencimiento;
+        try
+        {
+            using var cert = new X509Certificate2(archivoPfx, password, X509KeyStorageFlags.EphemeralKeySet);
+            vencimiento = cert.NotAfter;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Certificado inválido para tenant {TenantId}", tenantId);
+            throw new InvalidOperationException("El archivo o la contraseña del certificado son incorrectos.");
+        }
+
+        // Guardar el .p12 cifrado en storage y el password por separado
+        await _fileStorage.GuardarCertificadoAsync(tenantId, archivoPfx, ct);
+        await _fileStorage.GuardarPasswordCertificadoAsync(tenantId, password, ct);
+
+        // Marcar el tenant como configurado
+        var tenant = await _unitOfWork.Tenants.GetByIdAsync(tenantId, ct)
+            ?? throw new NotFoundException("Tenant", tenantId);
+
+        tenant.ArcaConfigurado = true;
+        tenant.ArcaCertificadoVencimiento = vencimiento;
+        tenant.UpdatedAt = DateTime.UtcNow;
+        tenant.UpdatedBy = _currentUser.UserId;
+
+        await _unitOfWork.Tenants.UpdateAsync(tenant, ct);
+        await _unitOfWork.SaveChangesAsync(ct);
+
+        _logger.LogInformation(
+            "Certificado ARCA configurado para tenant {TenantId}, vence: {Vencimiento}",
+            tenantId, vencimiento);
+
+        return new CertificadoArcaDto(
+            Configurado: true,
+            Vencimiento: vencimiento,
+            Mensaje: $"Certificado configurado correctamente. Vence el {vencimiento:dd/MM/yyyy}."
+        );
+    }
 
     /// <inheritdoc />
     public async Task<PlanLimit> GetPlanAsync(Guid tenantId, CancellationToken ct = default)

@@ -169,9 +169,14 @@ public interface IStorageService
     Task<byte[]?> ObtenerCertificadoAsync(Guid tenantId, CancellationToken ct = default);
     
     /// <summary>
-    /// Obtiene el certificado y password de un tenant para autenticaci�n ARCA
+    /// Obtiene el certificado y password de un tenant para autenticación ARCA
     /// </summary>
     Task<CertificadoTenant?> ObtenerCertificadoConPasswordAsync(Guid tenantId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Guarda el password del certificado de un tenant (cifrado)
+    /// </summary>
+    Task GuardarPasswordCertificadoAsync(Guid tenantId, string password, CancellationToken ct = default);
 }
 
 /// <summary>

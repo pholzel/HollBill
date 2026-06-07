@@ -38,6 +38,33 @@ public class TenantController : ControllerBase
     }
 
     /// <summary>
+    /// Sube y configura el certificado digital .p12 para ARCA.
+    /// </summary>
+    [HttpPost("certificado-arca")]
+    [ProducesResponseType(typeof(CertificadoArcaDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<CertificadoArcaDto>> SubirCertificadoArca(
+        IFormFile archivo,
+        [FromForm] string password,
+        CancellationToken ct)
+    {
+        if (archivo == null || archivo.Length == 0)
+            return BadRequest("Debe proporcionar un archivo .p12.");
+
+        if (!archivo.FileName.EndsWith(".p12", StringComparison.OrdinalIgnoreCase) &&
+            !archivo.FileName.EndsWith(".pfx", StringComparison.OrdinalIgnoreCase))
+            return BadRequest("El archivo debe ser .p12 o .pfx.");
+
+        using var ms = new MemoryStream();
+        await archivo.CopyToAsync(ms, ct);
+        var bytes = ms.ToArray();
+
+        var result = await _tenantService.ConfigurarCertificadoArcaAsync(bytes, password, ct);
+        return Ok(result);
+    }
+
+    /// <summary>
     /// Actualiza los datos fiscales del tenant.
     /// </summary>
     [HttpPut]

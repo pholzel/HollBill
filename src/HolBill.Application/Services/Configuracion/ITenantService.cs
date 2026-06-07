@@ -8,6 +8,7 @@ public interface ITenantService
     // Datos del tenant
     Task<TenantDto> GetCurrentAsync(CancellationToken ct = default);
     Task<TenantDto> UpdateAsync(UpdateTenantRequest request, CancellationToken ct = default);
+    Task<CertificadoArcaDto> ConfigurarCertificadoArcaAsync(byte[] archivoPfx, string password, CancellationToken ct = default);
 
     // Plan y l�mites
     Task<PlanLimit> GetPlanAsync(Guid tenantId, CancellationToken ct = default);
