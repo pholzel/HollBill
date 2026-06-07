@@ -99,6 +99,24 @@ public class ProductosController : ControllerBase
     }
 
     /// <summary>
+    /// Activa o desactiva un producto.
+    /// </summary>
+    [HttpPatch("{id:guid}/toggle-active")]
+    [Authorize(Roles = "OWNER,ADMIN,USER")]
+    [ProducesResponseType(typeof(ToggleActiveResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ToggleActiveResponse>> ToggleActive(Guid id, CancellationToken ct)
+    {
+        var result = await _productoService.ToggleActiveAsync(id, ct);
+
+        _logger.LogInformation("Producto {ProductoId} {Estado}",
+            id, result.IsActive ? "activado" : "desactivado");
+
+        return Ok(result);
+    }
+
+    /// <summary>
     /// Elimina un producto.
     /// </summary>
     [HttpDelete("{id:guid}")]
@@ -109,9 +127,9 @@ public class ProductosController : ControllerBase
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
         await _productoService.DeleteAsync(id, ct);
-        
+
         _logger.LogInformation("Producto eliminado: {ProductoId}", id);
-        
+
         return NoContent();
     }
 

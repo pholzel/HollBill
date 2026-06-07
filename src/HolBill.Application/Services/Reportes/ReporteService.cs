@@ -35,52 +35,92 @@ public class ReporteService : IReporteService
     public async Task<DashboardDto> GetDashboardAsync(CancellationToken ct = default)
     {
         var tenantId = _currentUser.TenantId;
-
-        // Obtener fecha actual
         var ahora = DateTime.UtcNow;
-        var inicioMes = new DateTime(ahora.Year, ahora.Month, 1, 0, 0, 0, DateTimeKind.Utc);
-        var finMes = inicioMes.AddMonths(1).AddSeconds(-1);
+        
+        // ========== MES ACTUAL ==========
+        var inicioMesActual = new DateTime(ahora.Year, ahora.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var finMesActual = inicioMesActual.AddMonths(1).AddSeconds(-1);
 
-        // Obtener comprobantes del mes actual (solo emitidas y enviadas)
-        var comprobantesQuery = _unitOfWork.Comprobantes.Query()
+        var comprobantesActualesQuery = _unitOfWork.Comprobantes.Query()
             .Where(c => c.TenantId == tenantId &&
-                        c.Fecha >= inicioMes &&
-                        c.Fecha <= finMes &&
+                        c.Fecha >= inicioMesActual &&
+                        c.Fecha <= finMesActual &&
                         (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA));
 
-        var comprobantes = await Task.Run(() => comprobantesQuery.ToList(), ct);
+        var comprobantesActuales = await Task.Run(() => comprobantesActualesQuery.ToList(), ct);
 
-        // Calcular totales del mes
-        var cantidadFacturas = comprobantes.Count;
-        var totalFacturado = comprobantes.Sum(c => c.Total);
+        var cantidadComprobantes = comprobantesActuales.Count;
+        var totalFacturado = comprobantesActuales.Sum(c => c.Total);
 
-        // Contar pendientes de envío
-        var pendientesEnvio = comprobantes.Count(c => c.Estado == EstadoComprobante.EMITIDA);
+        // ========== MES ANTERIOR (para comparativa) ==========
+        var inicioMesAnterior = inicioMesActual.AddMonths(-1);
+        var finMesAnterior = inicioMesActual.AddSeconds(-1);
 
-        // Obtener últimas 5 facturas
-        var ultimasFacturasQuery = _unitOfWork.Comprobantes.Query()
+        var comprobantesAnterioresQuery = _unitOfWork.Comprobantes.Query()
+            .Where(c => c.TenantId == tenantId &&
+                        c.Fecha >= inicioMesAnterior &&
+                        c.Fecha <= finMesAnterior &&
+                        (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA));
+
+        var comprobantesAnteriores = await Task.Run(() => comprobantesAnterioresQuery.ToList(), ct);
+        var totalMesAnterior = comprobantesAnteriores.Sum(c => c.Total);
+
+        // Calcular porcentaje de comparativa
+        decimal comparativaAnterior = 0;
+        if (totalMesAnterior > 0)
+        {
+            comparativaAnterior = ((totalFacturado - totalMesAnterior) / totalMesAnterior) * 100;
+        }
+
+        // ========== FACTURACIÓN ÚLTIMOS 6 MESES ==========
+        var mesesNombresCortos = new[] { "Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic" };
+        var facturacionMensual = new List<FacturacionMensualResumenDto>();
+
+        for (int i = 5; i >= 0; i--)
+        {
+            var mesReferencia = ahora.AddMonths(-i);
+            var inicioMes = new DateTime(mesReferencia.Year, mesReferencia.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+            var finMes = inicioMes.AddMonths(1).AddSeconds(-1);
+
+            var comprobantesMesQuery = _unitOfWork.Comprobantes.Query()
+                .Where(c => c.TenantId == tenantId &&
+                            c.Fecha >= inicioMes &&
+                            c.Fecha <= finMes &&
+                            (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA));
+
+            var comprobantesMes = await Task.Run(() => comprobantesMesQuery.ToList(), ct);
+
+            facturacionMensual.Add(new FacturacionMensualResumenDto
+            {
+                Mes = mesesNombresCortos[mesReferencia.Month - 1],
+                Total = comprobantesMes.Sum(c => c.Total),
+                Cantidad = comprobantesMes.Count
+            });
+        }
+
+        // ========== ÚLTIMOS 5 COMPROBANTES ==========
+        var ultimosComprobantesQuery = _unitOfWork.Comprobantes.Query()
             .Where(c => c.TenantId == tenantId &&
                         (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA))
             .OrderByDescending(c => c.Fecha)
             .ThenByDescending(c => c.CreatedAt)
             .Take(5);
 
-        var ultimasFacturas = await Task.Run(() => ultimasFacturasQuery.ToList(), ct);
+        var ultimosComprobantes = await Task.Run(() => ultimosComprobantesQuery.ToList(), ct);
 
-        var ultimasFacturasDto = ultimasFacturas.Select(c => new UltimaFacturaDto
+        var ultimosComprobantesDto = ultimosComprobantes.Select(c => new ComprobanteResumenDto
         {
             Id = c.Id,
-            Fecha = c.Fecha,
             NumeroFormateado = FormatearNumeroComprobante(c.TipoComprobante, c.PuntoVenta?.Numero ?? 1, c.NumeroComprobante ?? 0),
+            Fecha = c.Fecha,
             ClienteRazonSocial = c.ClienteRazonSocial,
             Total = c.Total,
-            Estado = c.Estado.ToString()
+            Tipo = c.TipoComprobante.ToString()  // ✅ Agregar tipo
         }).ToList();
 
-        // Obtener límites del plan
+        // ========== LÍMITES DEL PLAN (OPCIONAL) ==========
         var limites = await _tenantService.GetLimitesAsync(ct);
 
-        // Contar uso actual
         var clientesUsados = await Task.Run(() => 
             _unitOfWork.Clientes.Query()
                 .Count(c => c.TenantId == tenantId && !c.IsDeleted), ct);
@@ -89,31 +129,26 @@ public class ReporteService : IReporteService
             _unitOfWork.Productos.Query()
                 .Count(p => p.TenantId == tenantId && !p.IsDeleted), ct);
 
-        var facturasUsadas = cantidadFacturas;
-
         _logger.LogInformation(
-            "Dashboard generado para tenant {TenantId}: {CantidadFacturas} facturas, ${TotalFacturado} total",
-            tenantId, cantidadFacturas, totalFacturado);
+            "Dashboard generado para tenant {TenantId}: {CantidadFacturas} comprobantes, ${TotalFacturado} total, {Comparativa}% vs mes anterior",
+            tenantId, cantidadComprobantes, totalFacturado, comparativaAnterior);
 
+        // ========== RETORNO CON ESTRUCTURA APLANADA ==========
         return new DashboardDto
         {
-            MesActual = new ResumenMesDto
-            {
-                Mes = ahora.ToString("MMMM yyyy", new System.Globalization.CultureInfo("es-AR")),
-                CantidadFacturas = cantidadFacturas,
-                TotalFacturado = totalFacturado
-            },
-            PendientesEnvio = pendientesEnvio,
-            UltimasFacturas = ultimasFacturasDto,
-            LimitesPlan = new LimitesPlanDto
+            TotalFacturado = totalFacturado,                      // ✅ Directo
+            CantidadComprobantes = cantidadComprobantes,          // ✅ Directo
+            ComparativaAnterior = comparativaAnterior,            // ✅ Nuevo
+            FacturacionMensual = facturacionMensual,              // ✅ Nuevo
+            UltimosComprobantes = ultimosComprobantesDto,         // ✅ Renombrado
+            LimitesPlan = new LimitesPlanDto                      // ✅ Opcional
             {
                 ClientesUsados = clientesUsados,
                 ClientesMax = limites.ClientesMax,
                 ProductosUsados = productosUsados,
                 ProductosMax = limites.ProductosMax,
-                FacturasUsadas = facturasUsadas,
-                FacturasMax = limites.FacturasMax,
-                
+                FacturasUsadas = cantidadComprobantes,
+                FacturasMax = limites.FacturasMax
             }
         };
     }
@@ -121,71 +156,70 @@ public class ReporteService : IReporteService
     /// <summary>
     /// Obtiene el reporte de facturación mensual para un año.
     /// </summary>
-    public async Task<FacturacionMensualDto> GetFacturacionMensualAsync(int? anio, CancellationToken ct = default)
+/// <summary>
+/// Obtiene el reporte de facturación mensual para un año.
+/// </summary>
+public async Task<FacturacionMensualDto> GetFacturacionMensualAsync(int? anio, CancellationToken ct = default)
+{
+    var tenantId = _currentUser.TenantId;
+    var year = anio ?? DateTime.UtcNow.Year;
+
+    var inicioAnio = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    var finAnio = new DateTime(year, 12, 31, 23, 59, 59, DateTimeKind.Utc);
+
+    // Obtener comprobantes del año (solo emitidas y enviadas)
+    var comprobantesQuery = _unitOfWork.Comprobantes.Query()
+        .Where(c => c.TenantId == tenantId &&
+                    c.Fecha >= inicioAnio &&
+                    c.Fecha <= finAnio &&
+                    (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA));
+
+    var comprobantes = await Task.Run(() => comprobantesQuery.ToList(), ct);
+
+    // Agrupar por mes
+    var mesesNombres = new[]
     {
-        var tenantId = _currentUser.TenantId;
-        var year = anio ?? DateTime.UtcNow.Year;
+        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    };
 
-        var inicioAnio = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var finAnio = new DateTime(year, 12, 31, 23, 59, 59, DateTimeKind.Utc);
+    var meses = new List<MesFacturacionDto>();
+    decimal totalAnual = 0;
+    int totalFacturas = 0;
 
-        // Obtener comprobantes del año (solo emitidas y enviadas)
-        var comprobantesQuery = _unitOfWork.Comprobantes.Query()
-            .Where(c => c.TenantId == tenantId &&
-                        c.Fecha >= inicioAnio &&
-                        c.Fecha <= finAnio &&
-                        (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA));
+    for (int mes = 1; mes <= 12; mes++)
+    {
+        var comprobantesMes = comprobantes
+            .Where(c => c.Fecha.Month == mes)
+            .ToList();
 
-        var comprobantes = await Task.Run(() => comprobantesQuery.ToList(), ct);
+        var cantidadFacturas = comprobantesMes.Count;
+        var totalFacturado = comprobantesMes.Sum(c => c.Total);
 
-        // Agrupar por mes
-        var mesesNombres = new[]
+        meses.Add(new MesFacturacionDto
         {
-            "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-        };
+            Mes = mes,
+            NombreMes = mesesNombres[mes - 1],
+            Cantidad = cantidadFacturas,        // ✅ Nombre corto
+            Total = totalFacturado              // ✅ Nombre corto
+        });
 
-        var meses = new List<MesFacturacionDto>();
-        decimal totalAnual = 0;
-        int totalFacturas = 0;
-
-        for (int mes = 1; mes <= 12; mes++)
-        {
-            var comprobantesMes = comprobantes
-                .Where(c => c.Fecha.Month == mes)
-                .ToList();
-
-            var cantidadFacturas = comprobantesMes.Count;
-            var totalFacturado = comprobantesMes.Sum(c => c.Total);
-
-            meses.Add(new MesFacturacionDto
-            {
-                Mes = mes,
-                NombreMes = mesesNombres[mes - 1],
-                CantidadFacturas = cantidadFacturas,
-                TotalFacturado = totalFacturado
-            });
-
-            totalAnual += totalFacturado;
-            totalFacturas += cantidadFacturas;
-        }
-
-        _logger.LogInformation(
-            "Reporte facturación mensual generado para tenant {TenantId}, año {Anio}: {TotalFacturas} facturas, ${TotalAnual}",
-            tenantId, year, totalFacturas, totalAnual);
-
-        return new FacturacionMensualDto
-        {
-            Anio = year,
-            Meses = meses,
-            TotalAnual = new TotalAnualDto
-            {
-                CantidadFacturas = totalFacturas,
-                TotalFacturado = totalAnual
-            }
-        };
+        totalAnual += totalFacturado;
+        totalFacturas += cantidadFacturas;
     }
 
+    _logger.LogInformation(
+        "Reporte facturación mensual generado para tenant {TenantId}, año {Anio}: {TotalFacturas} facturas, ${TotalAnual}",
+        tenantId, year, totalFacturas, totalAnual);
+
+    return new FacturacionMensualDto
+    {
+        Anio = year,
+        Meses = meses,
+        TotalAnual = totalAnual,           // ✅ Decimal directo
+        CantidadAnual = totalFacturas      // ✅ Int directo
+    };
+}
     /// <summary>
     /// Obtiene estadísticas de clientes.
     /// </summary>
@@ -297,10 +331,10 @@ public class ReporteService : IReporteService
 
         foreach (var mes in reporte.Meses)
         {
-            lineas.Add($"{mes.NombreMes},{mes.CantidadFacturas},{mes.TotalFacturado:F2}");
+            lineas.Add($"{mes.NombreMes},{mes.Cantidad},{mes.Total:F2}");
         }
 
-        lineas.Add($"TOTAL,{reporte.TotalAnual.CantidadFacturas},{reporte.TotalAnual.TotalFacturado:F2}");
+        lineas.Add($"TOTAL,{reporte.CantidadAnual},{reporte.TotalAnual:F2}");
 
         var contenido = string.Join(Environment.NewLine, lineas);
         return System.Text.Encoding.UTF8.GetBytes(contenido);

@@ -1,14 +1,15 @@
 using FluentAssertions;
 using Moq;
 using Xunit;
-using HolBill.Application.Services.Tenants;
-using HolBill.Application.DTOs.Tenants;
+using HolBill.Application.Services.Configuracion;
+using HolBill.Application.DTOs.Configuracion;
 using HolBill.Application.Interfaces;
+using HolBill.Application.Interfaces.External;
 using HolBill.Domain.Entities;
 using HolBill.Domain.Exceptions;
 using HolBill.Domain.Repositories;
 using HolBill.UnitTests.Helpers;
-using AutoMapper;
+using Microsoft.Extensions.Logging;
 
 namespace HolBill.UnitTests.Services;
 
@@ -17,7 +18,8 @@ public class TenantServiceTests
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<ITenantRepository> _tenantRepositoryMock;
     private readonly Mock<ICurrentUserService> _currentUserMock;
-    private readonly Mock<IMapper> _mapperMock;
+    private readonly Mock<IStorageService> _storageServiceMock;
+    private readonly Mock<ILogger<TenantService>> _loggerMock;
     private readonly TenantService _tenantService;
 
     public TenantServiceTests()
@@ -25,7 +27,8 @@ public class TenantServiceTests
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _tenantRepositoryMock = new Mock<ITenantRepository>();
         _currentUserMock = new Mock<ICurrentUserService>();
-        _mapperMock = new Mock<IMapper>();
+        _storageServiceMock = new Mock<IStorageService>();
+        _loggerMock = new Mock<ILogger<TenantService>>();
 
         _unitOfWorkMock.Setup(u => u.Tenants).Returns(_tenantRepositoryMock.Object);
 
@@ -35,58 +38,44 @@ public class TenantServiceTests
         _tenantService = new TenantService(
             _unitOfWorkMock.Object,
             _currentUserMock.Object,
-            _mapperMock.Object);
+            _storageServiceMock.Object,
+            _loggerMock.Object);
     }
 
-    #region GetAsync Tests
+    #region GetCurrentAsync Tests
 
     [Fact]
-    public async Task GetAsync_WhenTenantExists_ReturnsTenantDto()
+    public async Task GetCurrentAsync_WhenTenantExists_ReturnsTenantDto()
     {
         // Arrange
         var tenant = TestDataHelper.CreateTestTenant();
         var plan = TestDataHelper.CreateFreePlan();
         tenant.Plan = plan;
 
-        var expectedDto = new TenantDto(
-            tenant.Id,
-            tenant.Cuit,
-            tenant.RazonSocial,
-            tenant.NombreFantasia,
-            tenant.CondicionIva.ToString(),
-            tenant.Domicilio,
-            tenant.Localidad,
-            tenant.Provincia,
-            tenant.CodigoPostal,
-            tenant.Email,
-            tenant.Telefono,
-            tenant.FechaInicioActividades,
-            tenant.Logo,
-            new PlanInfoDto(plan.Codigo, plan.Nombre, plan.MaxClientes, plan.MaxProductos, plan.MaxFacturasMes));
-
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tenant);
-        _mapperMock.Setup(m => m.Map<TenantDto>(tenant)).Returns(expectedDto);
 
         // Act
-        var result = await _tenantService.GetAsync();
+        var result = await _tenantService.GetCurrentAsync();
 
         // Assert
         result.Should().NotBeNull();
         result.Id.Should().Be(tenant.Id);
         result.Cuit.Should().Be(tenant.Cuit);
         result.RazonSocial.Should().Be(tenant.RazonSocial);
+        result.Plan.Should().NotBeNull();
+        result.Plan!.Codigo.Should().Be(plan.Codigo);
     }
 
     [Fact]
-    public async Task GetAsync_WhenTenantNotFound_ThrowsNotFoundException()
+    public async Task GetCurrentAsync_WhenTenantNotFound_ThrowsNotFoundException()
     {
         // Arrange
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Tenant?)null);
 
         // Act & Assert
-        await _tenantService.Invoking(s => s.GetAsync())
+        await _tenantService.Invoking(s => s.GetCurrentAsync())
             .Should().ThrowAsync<NotFoundException>();
     }
 
@@ -110,27 +99,16 @@ public class TenantServiceTests
             "Buenos Aires",
             "1234",
             "nuevo@email.com",
-            "11-9999-8888");
+            "11-9999-8888",
+            DateOnly.FromDateTime(DateTime.Now),
+            null, // Logo
+            null  // MonedaDefaultId
+        );
 
-        var expectedDto = new TenantDto(
-            tenant.Id,
-            tenant.Cuit,
-            request.RazonSocial,
-            request.NombreFantasia,
-            tenant.CondicionIva.ToString(),
-            request.Domicilio,
-            request.Localidad,
-            request.Provincia,
-            request.CodigoPostal,
-            request.Email,
-            request.Telefono,
-            tenant.FechaInicioActividades,
-            tenant.Logo,
-            new PlanInfoDto(plan.Codigo, plan.Nombre, plan.MaxClientes, plan.MaxProductos, plan.MaxFacturasMes));
-
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetByIdAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tenant);
-        _mapperMock.Setup(m => m.Map<TenantDto>(It.IsAny<Tenant>())).Returns(expectedDto);
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(tenant);
 
         // Act
         var result = await _tenantService.UpdateAsync(request);
@@ -156,9 +134,13 @@ public class TenantServiceTests
             null,
             null,
             null,
-            null);
+            null,
+            DateOnly.FromDateTime(DateTime.Now),
+            null,
+            null
+        );
 
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetByIdAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Tenant?)null);
 
         // Act & Assert
@@ -178,7 +160,7 @@ public class TenantServiceTests
         var tenant = TestDataHelper.CreateTestTenant();
         tenant.Plan = plan;
 
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tenant);
 
         // Act
@@ -197,7 +179,7 @@ public class TenantServiceTests
     {
         // Arrange
         var nonExistentTenantId = Guid.NewGuid();
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(nonExistentTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(nonExistentTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Tenant?)null);
 
         // Act & Assert
@@ -207,10 +189,10 @@ public class TenantServiceTests
 
     #endregion
 
-    #region GetLimitsUsageAsync Tests
+    #region GetLimitesAsync Tests
 
     [Fact]
-    public async Task GetLimitsUsageAsync_ReturnsCorrectUsage()
+    public async Task GetLimitesAsync_ReturnsCorrectUsage()
     {
         // Arrange
         var plan = TestDataHelper.CreateFreePlan();
@@ -220,22 +202,30 @@ public class TenantServiceTests
         var clienteRepositoryMock = new Mock<IClienteRepository>();
         var productoRepositoryMock = new Mock<IProductoRepository>();
         var comprobanteRepositoryMock = new Mock<IComprobanteRepository>();
+        var puntoVentaRepositoryMock = new Mock<IPuntoVentaRepository>();
+        var userRepositoryMock = new Mock<IUserRepository>();
 
         _unitOfWorkMock.Setup(u => u.Clientes).Returns(clienteRepositoryMock.Object);
         _unitOfWorkMock.Setup(u => u.Productos).Returns(productoRepositoryMock.Object);
         _unitOfWorkMock.Setup(u => u.Comprobantes).Returns(comprobanteRepositoryMock.Object);
+        _unitOfWorkMock.Setup(u => u.PuntosVenta).Returns(puntoVentaRepositoryMock.Object);
+        _unitOfWorkMock.Setup(u => u.Users).Returns(userRepositoryMock.Object);
 
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tenant);
         clienteRepositoryMock.Setup(r => r.CountByTenantAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(15);
         productoRepositoryMock.Setup(r => r.CountByTenantAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(25);
-        comprobanteRepositoryMock.Setup(r => r.CountByTenantCurrentMonthAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        comprobanteRepositoryMock.Setup(r => r.CountByTenantMesAsync(TestDataHelper.TestTenantId, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(10);
+        puntoVentaRepositoryMock.Setup(r => r.CountByTenantAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
+        userRepositoryMock.Setup(r => r.CountByTenantAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
 
         // Act
-        var result = await _tenantService.GetLimitsUsageAsync();
+        var result = await _tenantService.GetLimitesAsync();
 
         // Assert
         result.Should().NotBeNull();
@@ -249,54 +239,13 @@ public class TenantServiceTests
 
     #endregion
 
-    #region UpdateLogoAsync Tests
+    // TODO: UpdateLogoAsync ya no existe como método separado - ahora es parte de UpdateAsync con ProcessLogoAsync privado
+    // Se maneja el logo mediante el campo Logo del UpdateTenantRequest que acepta Base64 o URL
+
+    #region CanAdd Tests
 
     [Fact]
-    public async Task UpdateLogoAsync_WithValidUrl_UpdatesLogo()
-    {
-        // Arrange
-        var tenant = TestDataHelper.CreateTestTenant();
-        var plan = TestDataHelper.CreateFreePlan();
-        tenant.Plan = plan;
-        var logoUrl = "https://storage.holbill.com/logos/tenant123.png";
-
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(tenant);
-
-        // Act
-        await _tenantService.UpdateLogoAsync(logoUrl);
-
-        // Assert
-        tenant.Logo.Should().Be(logoUrl);
-        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task UpdateLogoAsync_WithNull_ClearsLogo()
-    {
-        // Arrange
-        var tenant = TestDataHelper.CreateTestTenant();
-        var plan = TestDataHelper.CreateFreePlan();
-        tenant.Plan = plan;
-        tenant.Logo = "https://old-logo.com/logo.png";
-
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(tenant);
-
-        // Act
-        await _tenantService.UpdateLogoAsync(null);
-
-        // Assert
-        tenant.Logo.Should().BeNull();
-        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    #endregion
-
-    #region CanCreateCliente/Producto/Comprobante Tests
-
-    [Fact]
-    public async Task CanCreateClienteAsync_WhenUnderLimit_ReturnsTrue()
+    public async Task CanAddClienteAsync_WhenUnderLimit_ReturnsTrue()
     {
         // Arrange
         var plan = TestDataHelper.CreateFreePlan(); // MaxClientes = 30
@@ -306,20 +255,20 @@ public class TenantServiceTests
         var clienteRepositoryMock = new Mock<IClienteRepository>();
         _unitOfWorkMock.Setup(u => u.Clientes).Returns(clienteRepositoryMock.Object);
 
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tenant);
         clienteRepositoryMock.Setup(r => r.CountByTenantAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(25);
 
         // Act
-        var result = await _tenantService.CanCreateClienteAsync();
+        var result = await _tenantService.CanAddClienteAsync(TestDataHelper.TestTenantId);
 
         // Assert
         result.Should().BeTrue();
     }
 
     [Fact]
-    public async Task CanCreateClienteAsync_WhenAtLimit_ReturnsFalse()
+    public async Task CanAddClienteAsync_WhenAtLimit_ReturnsFalse()
     {
         // Arrange
         var plan = TestDataHelper.CreateFreePlan(); // MaxClientes = 30
@@ -329,20 +278,20 @@ public class TenantServiceTests
         var clienteRepositoryMock = new Mock<IClienteRepository>();
         _unitOfWorkMock.Setup(u => u.Clientes).Returns(clienteRepositoryMock.Object);
 
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tenant);
         clienteRepositoryMock.Setup(r => r.CountByTenantAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(30);
 
         // Act
-        var result = await _tenantService.CanCreateClienteAsync();
+        var result = await _tenantService.CanAddClienteAsync(TestDataHelper.TestTenantId);
 
         // Assert
         result.Should().BeFalse();
     }
 
     [Fact]
-    public async Task CanCreateProductoAsync_WhenUnderLimit_ReturnsTrue()
+    public async Task CanAddProductoAsync_WhenUnderLimit_ReturnsTrue()
     {
         // Arrange
         var plan = TestDataHelper.CreateFreePlan(); // MaxProductos = 50
@@ -352,20 +301,20 @@ public class TenantServiceTests
         var productoRepositoryMock = new Mock<IProductoRepository>();
         _unitOfWorkMock.Setup(u => u.Productos).Returns(productoRepositoryMock.Object);
 
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tenant);
         productoRepositoryMock.Setup(r => r.CountByTenantAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(40);
 
         // Act
-        var result = await _tenantService.CanCreateProductoAsync();
+        var result = await _tenantService.CanAddProductoAsync(TestDataHelper.TestTenantId);
 
         // Assert
         result.Should().BeTrue();
     }
 
     [Fact]
-    public async Task CanCreateComprobanteAsync_WhenUnderLimit_ReturnsTrue()
+    public async Task CanAddComprobanteAsync_WhenUnderLimit_ReturnsTrue()
     {
         // Arrange
         var plan = TestDataHelper.CreateFreePlan(); // MaxFacturasMes = 30
@@ -375,13 +324,13 @@ public class TenantServiceTests
         var comprobanteRepositoryMock = new Mock<IComprobanteRepository>();
         _unitOfWorkMock.Setup(u => u.Comprobantes).Returns(comprobanteRepositoryMock.Object);
 
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tenant);
-        comprobanteRepositoryMock.Setup(r => r.CountByTenantCurrentMonthAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        comprobanteRepositoryMock.Setup(r => r.CountByTenantMesAsync(TestDataHelper.TestTenantId, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(20);
 
         // Act
-        var result = await _tenantService.CanCreateComprobanteAsync();
+        var result = await _tenantService.CanAddComprobanteAsync(TestDataHelper.TestTenantId);
 
         // Assert
         result.Should().BeTrue();
@@ -389,39 +338,39 @@ public class TenantServiceTests
 
     #endregion
 
-    #region HasFeature Tests
+    #region PermiteFeatures Tests
 
     [Fact]
-    public async Task HasDescuentosFeatureAsync_WithFreePlan_ReturnsFalse()
+    public async Task PermiteDescuentosAsync_WithFreePlan_ReturnsFalse()
     {
         // Arrange
         var plan = TestDataHelper.CreateFreePlan(); // PermiteDescuentos = false
         var tenant = TestDataHelper.CreateTestTenant();
         tenant.Plan = plan;
 
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tenant);
 
         // Act
-        var result = await _tenantService.HasDescuentosFeatureAsync();
+        var result = await _tenantService.PermiteDescuentosAsync(TestDataHelper.TestTenantId);
 
         // Assert
         result.Should().BeFalse();
     }
 
     [Fact]
-    public async Task HasDescuentosFeatureAsync_WithProPlan_ReturnsTrue()
+    public async Task PermiteDescuentosAsync_WithProPlan_ReturnsTrue()
     {
         // Arrange
         var plan = TestDataHelper.CreateProPlan(); // PermiteDescuentos = true
         var tenant = TestDataHelper.CreateTestTenant();
         tenant.Plan = plan;
 
-        _tenantRepositoryMock.Setup(r => r.GetByIdWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
+        _tenantRepositoryMock.Setup(r => r.GetWithPlanAsync(TestDataHelper.TestTenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tenant);
 
         // Act
-        var result = await _tenantService.HasDescuentosFeatureAsync();
+        var result = await _tenantService.PermiteDescuentosAsync(TestDataHelper.TestTenantId);
 
         // Assert
         result.Should().BeTrue();

@@ -1,0 +1,624 @@
+HolBill
+
+Sistema de Facturación Electrónica
+
+**Diseño Funcional Detallado**
+
+*Ecosistema HolSoft*
+
+  ---------------------- ------------------------------------------------
+  Versión:               1.0
+
+  Fecha:                 Diciembre 2025
+
+  Estado:                Borrador inicial
+
+  Documentos             Documento de Visión v1.0, Arquitectura del
+  relacionados:          Sistema v1.0
+  ---------------------- ------------------------------------------------
+
+1\. Introducción
+
+1.1 Propósito del documento
+
+Este documento describe el diseño funcional detallado del sistema
+HolBill, definiendo las pantallas, flujos de usuario, navegación y
+comportamiento esperado de cada funcionalidad. Sirve como guía para el
+desarrollo del frontend y como referencia para validación con el
+usuario.
+
+1.2 Alcance
+
+Este documento cubre el diseño funcional del MVP de HolBill, incluyendo
+todos los módulos definidos en el Documento de Visión: registro,
+autenticación, gestión de clientes, gestión de productos, emisión de
+facturas, historial y reportes.
+
+2\. Estructura de Navegación
+
+2.1 Mapa del sitio
+
+HolBill │ ├── Páginas públicas (sin autenticación) │ ├── Landing Page
+(holbill.holzelconsulting.com) │ ├── Registro │ ├── Login │ └──
+Recuperar contraseña │ └── Aplicación (requiere autenticación) ├──
+Dashboard ├── Nueva Factura ├── Historial de Facturas │ └── Detalle de
+Factura ├── Clientes │ ├── Listado │ ├── Nuevo Cliente │ └── Editar
+Cliente ├── Productos/Servicios │ ├── Listado │ ├── Nuevo Producto │ └──
+Editar Producto ├── Reportes │ └── Facturación mensual └── Configuración
+├── Datos de la cuenta ├── Datos fiscales └── Preferencias
+
+2.2 Menú principal
+
+El menú principal se muestra como barra lateral (desktop) o menú
+hamburguesa (móvil):
+
+  ---- --------------------- -----------------------------------------------
+       **Opción**            **Descripción**
+
+  📊   Dashboard             Pantalla principal con resumen de actividad
+
+  📄   Nueva Factura         Acceso directo a emisión de factura
+
+  📋   Historial de Facturas Listado de facturas emitidas con filtros
+
+  👥   Clientes              ABM de clientes
+
+  📦   Productos/Servicios   ABM de productos y servicios
+
+  📈   Reportes              Reportes de facturación
+
+  ⚙️   Configuración         Configuración de cuenta y datos fiscales
+  ---- --------------------- -----------------------------------------------
+
+3\. Flujos de Usuario
+
+3.1 Registro de usuario
+
+El registro se realiza en dos pasos obligatorios antes de poder usar el
+sistema:
+
+┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐ │ Paso 1: │
+│ Paso 2: │ │ Verificación │ │ Datos de │────▶│ Datos │────▶│ de Email │
+│ Acceso │ │ Fiscales │ │ │ └─────────────────┘ └─────────────────┘
+└─────────────────┘ │ ▼ ┌─────────────────┐ │ Dashboard │ │ (Acceso OK)
+│ └─────────────────┘
+
+Paso 1: Datos de acceso
+
+  ------------------ ------------------ ---------------------------------
+  **Campo**          **Tipo**           **Validaciones**
+
+  Email              Email              Requerido, formato válido, único
+                                        en sistema
+
+  Contraseña         Password           Requerido, mínimo 8 caracteres,
+                                        al menos 1 número
+
+  Confirmar          Password           Debe coincidir con contraseña
+  contraseña                            
+
+  Nombre completo    Texto              Requerido
+  ------------------ ------------------ ---------------------------------
+
+Paso 2: Datos fiscales
+
+  ------------------ ------------------ ---------------------------------
+  **Campo**          **Tipo**           **Validaciones**
+
+  CUIT               Texto (11 dígitos) Requerido, formato válido, dígito
+                                        verificador
+
+  Razón Social       Texto              Requerido
+
+  Condición IVA      Selector           Requerido (Monotributista, Resp.
+                                        Inscripto, etc.)
+
+  Domicilio          Texto              Requerido
+  comercial                             
+
+  Fecha inicio       Fecha              Requerido
+  actividades                           
+  ------------------ ------------------ ---------------------------------
+
+3.2 Login
+
+  ------------------ ------------------ ---------------------------------
+  **Campo**          **Tipo**           **Validaciones**
+
+  Email              Email              Requerido, formato válido
+
+  Contraseña         Password           Requerido
+  ------------------ ------------------ ---------------------------------
+
+Enlaces disponibles: \"¿Olvidaste tu contraseña?\" y \"Registrarse\".
+
+3.3 Recuperación de contraseña
+
+1.  Usuario ingresa su email
+
+2.  Sistema envía email con enlace de recuperación (válido por 24 horas)
+
+3.  Usuario hace clic en el enlace
+
+4.  Usuario ingresa nueva contraseña y confirmación
+
+5.  Sistema confirma cambio y redirige a login
+
+4\. Pantallas Principales
+
+4.1 Dashboard
+
+Pantalla principal que muestra un resumen de la actividad del usuario.
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ HolBill TECH SOLUTIONS SRL 👤 Juan Pérez ▼ │ │ (nombre del tenant) └──
+Cerrar sesión │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ │ │ │ 📊 │
+┌─────────────────────────────────────────────────────────────┐ │ │
+Dashb. │ │ ⚠️ Tenés 3 facturas pendientes de envío \[Ver\] │ │ │ │
+└─────────────────────────────────────────────────────────────┘ │ │ 📄 │
+│ │ Nueva │ ┌──────────────────────┐
+┌──────────────────────────────────┐ │ │Factura │ │ Total facturado │ │
+│ │ │ │ │ Diciembre 2025 │ │ \[ + Nueva Factura \] │ │ │ 📋 │ │ │ │ │ │
+│ Hist. │ │ \$ 1.250.000 │ │ Acceso rápido │ │ │ │ │ ──────────────────
+│ │ │ │ │ 👥 │ │ 23 facturas │ └──────────────────────────────────┘ │
+│Clientes│ └──────────────────────┘ │ │ │ │ │ 📦 │ Últimas facturas │
+│Product.│
+┌─────────────────────────────────────────────────────────────┐ │ │ │ │
+Fecha │ Cliente │ Total │ Estado │ Acción │ │ │ 📈 │
+├────────────┼────────────────┼───────────┼─────────┼─────────┤ │
+│Reportes│ │ 27/12/2025 │ Juan Pérez │ \$50.000 │ Enviada │ 👁️ 📧 │ │ │
+│ │ 26/12/2025 │ María García │ \$75.000 │ Pend. │ 👁️ 📧 │ │ │ ⚙️ │ │
+26/12/2025 │ Tech Solutions │ \$120.000 │ Enviada │ 👁️ 📧 │ │ │ Config │
+└─────────────────────────────────────────────────────────────┘ │ │ │
+\[Ver todas →\] │
+└────────┴────────────────────────────────────────────────────────────────────┘
+
+Componentes del Dashboard
+
+  --------------------- -------------------------------------------------
+  **Componente**        **Descripción**
+
+  Header                Logo, nombre del tenant (destacado), usuario
+                        logueado con menú desplegable y opción de cerrar
+                        sesión.
+
+  Alerta de pendientes  Muestra cantidad de facturas no enviadas. Clic en
+                        \[Ver\] lleva al historial filtrado.
+
+  Total facturado       Muestra monto total y cantidad de facturas del
+                        mes actual.
+
+  Acceso rápido         Botón destacado para crear nueva factura.
+
+  Últimas facturas      Lista las últimas 5 facturas con acciones rápidas
+                        (ver, enviar por email).
+  --------------------- -------------------------------------------------
+
+4.2 Nueva Factura
+
+Pantalla única para emisión de facturas con todos los datos visibles.
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Nueva Factura │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ │ │ CLIENTE Tipo: Factura A │ │
+┌─────────────────────────────────────────────────┐ (automático según │
+│ │ 🔍 Buscar cliente\... \[+ Nuevo\] │ condiciones) │ │
+└─────────────────────────────────────────────────┘ │ │ │ │ ☐ Cliente
+ocasional (Consumidor Final) │ │ └── CUIT/DNI:
+\[\_\_\_\_\_\_\_\_\_\_\_\] Nombre:
+\[\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\] │ │ ☐ Guardar cliente
+para futuras facturas │ │ │ │
+─────────────────────────────────────────────────────────────────────────
+│ │ │ │ PRODUCTOS / SERVICIOS │ │
+┌────────────────────────────────────────────────────────────────────────┐│
+│ │Producto │Cant.│Precio │Desc. │IVA │Subtotal │ ││ │
+├────────────────┼─────┼─────────┼──────────┼─────┼──────────┼──────────┤│
+│ │Consultoría IT │ 5 │ \$25.000 │\[10%\]▼ (C)│ 21% │ \$112.500 │ 🗑️ ││
+│ │Licencia soft │ 15 │ \$10.000 │\[ 5%\]▼ (Q)│ 21% │ \$142.500 │ 🗑️ ││
+│
+└────────────────────────────────────────────────────────────────────────┘│
+│ (C)=Desc. cliente (P)=Desc. producto (Q)=Desc. cantidad │ │ │ │
+┌─────────────────────────────────────────────────┐ │ │ │ 🔍 Agregar
+producto\... \[+ Nuevo\] │ │ │
+└─────────────────────────────────────────────────┘ │ │ │ │ ☐
+Producto/servicio ocasional │ │ └── Descripción:
+\[\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\] Precio: \[\_\_\_\_\_\_\_\_\]
+IVA: \[21%▼\] │ │ ☐ Guardar en catálogo │ │ │ │
+─────────────────────────────────────────────────────────────────────────
+│ │ │ │ Subtotal: \$ 255.000 │ │ IVA 21%: \$ 53.550 │ │
+───────────────────────── │ │ TOTAL: \$ 308.550 │ │ │ │ \[Cancelar\]
+\[Emitir Factura\] │ │ │
+└─────────────────────────────────────────────────────────────────────────────┘
+Nota: En Factura B y C no se discrimina IVA (se muestra solo el total).
+
+Comportamiento de la pantalla
+
+-   **Búsqueda de cliente:** Autocompletado por nombre, razón social o
+    CUIT. Muestra sugerencias mientras se escribe.
+
+-   **Cliente ocasional:** Al marcar, se habilitan campos para CUIT/DNI
+    y nombre. Opción de guardar para futuras facturas.
+
+-   **Búsqueda de producto:** Autocompletado por código o descripción.
+    Al seleccionar, se agrega a la lista.
+
+-   **Producto ocasional:** Permite agregar item sin existir en
+    catálogo. Opción de guardarlo.
+
+-   **Tipo de comprobante:** Se determina automáticamente según
+    condición IVA del emisor y del receptor.
+
+-   **Descuentos (suscripción):** Se precarga automáticamente el mayor
+    entre cliente/producto/cantidad. Editable manualmente.
+
+-   **IVA:** Cada producto tiene su alícuota (21%, 10.5%, 27%, 0%). En
+    Factura A se discrimina por alícuota.
+
+-   **Emitir Factura:** Valida datos, conecta con ARCA, obtiene CAE y
+    genera PDF.
+
+Flujo post-emisión
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ │ │ ✅ Factura emitida correctamente │ │ │ │ Factura A Nº
+0001-00000123 │ │ CAE: 12345678901234 │ │ Vencimiento CAE: 06/01/2026 │
+│ │ │ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ │ │ │ 📥
+Descargar │ │ 📧 Enviar │ │ 📱 Compartir │ │ │ │ PDF │ │ por Email │ │
+WhatsApp │ │ │ └──────────────┘ └──────────────┘ └──────────────┘ │ │ │
+│ \[Nueva Factura\] \[Ir al Dashboard\] │ │ │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+4.3 Historial de Facturas
+
+Listado de todas las facturas emitidas con filtros y acciones.
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Historial de Facturas │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ │ │ Filtros: │ │ ┌────────────────┐ ┌────────────────┐
+┌────────────────┐ ┌──────────────┐ │ │ │ Cliente\... ▼ │ │ Producto\...
+▼ │ │ Desde: \_\_/\_\_/\_\_ │ │ Hasta: \_\_/\_\_│ │ │ └────────────────┘
+└────────────────┘ └────────────────┘ └──────────────┘ │ │ │ │ ☐ Solo
+pendientes de envío \[Buscar\] \[Limpiar\]│ │ │ │
+┌───────────────────────────────────────────────────────────────────────┐
+│ │ │ Fecha │ Número │ Cliente │ Total │ Est. │ Acc.│ │ │
+├────────────┼───────────────┼──────────────────┼──────────┼──────┼─────┤
+│ │ │ 27/12/2025 │ C 0001-000123 │ Juan Pérez │ \$50.000 │ ✅ │ ⋮ │ │ │
+│ 26/12/2025 │ C 0001-000122 │ María García │ \$75.000 │ ⏳ │ ⋮ │ │ │ │
+26/12/2025 │ B 0001-000045 │ Tech Solutions │ \$120.000 │ ✅ │ ⋮ │ │ │ │
+25/12/2025 │ C 0001-000121 │ Consumidor Final │ \$15.000 │ ✅ │ ⋮ │ │ │
+└───────────────────────────────────────────────────────────────────────┘
+│ │ │ │ Mostrando 1-20 de 156 facturas \[\< Anterior\] \[Siguiente \>\]│
+│ │
+└─────────────────────────────────────────────────────────────────────────────┘
+Menú de acciones (⋮): • 👁️ Ver detalle • 📥 Descargar PDF • 📧 Enviar
+por email • 📱 Compartir
+
+Estados de factura
+
+  ----------- ------------------ ----------------------------------------
+  **Ícono**   **Estado**         **Descripción**
+
+  ✅          Enviada            Factura enviada por email al cliente
+
+  ⏳          Pendiente          Factura emitida pero no enviada al
+                                 cliente
+  ----------- ------------------ ----------------------------------------
+
+5\. ABM de Clientes
+
+5.1 Listado de clientes
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Clientes \[+ Nuevo Cliente\]│
+├─────────────────────────────────────────────────────────────────────────────┤
+│ │ │ 🔍 Buscar por nombre, razón social o CUIT\... │ │ │ │
+┌───────────────────────────────────────────────────────────────────────┐
+│ │ │ CUIT/DNI │ Razón Social │ Cond. IVA │ Email │ Acc. │ │ │
+├───────────────┼────────────────────┼───────────────┼──────────┼───────┤
+│ │ │ 20-12345678-9 │ Juan Pérez │ Cons. Final │ jp@\... │ ⋮ │ │ │ │
+30-98765432-1 │ Tech Solutions SRL │ Resp. Inscr. │ info@\... │ ⋮ │ │ │
+│ 27-11223344-5 │ María García │ Monotributista│ mg@\... │ ⋮ │ │ │
+└───────────────────────────────────────────────────────────────────────┘
+│ │ │ │ Mostrando 1-20 de 45 clientes \[\< Anterior\] \[Siguiente \>\]│
+│ │
+└─────────────────────────────────────────────────────────────────────────────┘
+Menú de acciones (⋮): • ✏️ Editar • 🗑️ Eliminar • 📄 Ver facturas de
+este cliente
+
+5.2 Formulario de cliente
+
+Formulario para alta y modificación de clientes:
+
+  --------------------- --------------- ----------------------------------
+  **Campo**             **Tipo**        **Validaciones**
+
+  Tipo documento        Selector        CUIT, CUIL, DNI
+
+  Número documento      Texto           Requerido, formato según tipo
+
+  Razón Social / Nombre Texto           Requerido
+
+  Condición IVA         Selector        Requerido
+
+  Dirección             Texto           Opcional
+
+  Email                 Email           Opcional, formato válido (para
+                                        envío de facturas)
+
+  Teléfono              Texto           Opcional
+
+  Descuento %           Numérico        Opcional (solo suscripción).
+                                        Descuento fijo para este cliente.
+  --------------------- --------------- ----------------------------------
+
+5.3 Condiciones IVA disponibles
+
+  ------------------------------ ----------------------------------------
+  **Condición**                  **Descripción**
+
+  Consumidor Final               Persona física sin responsabilidad
+                                 fiscal
+
+  Responsable Inscripto          Inscripto en el régimen general de IVA
+
+  Monotributista                 Adherido al Régimen Simplificado
+
+  Exento                         Exento de IVA por actividad
+
+  No Responsable                 No alcanzado por el impuesto
+  ------------------------------ ----------------------------------------
+
+6\. ABM de Productos/Servicios
+
+6.1 Listado de productos
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Productos / Servicios \[+ Nuevo Producto\] │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ │ │ 🔍 Buscar por código o descripción\... │ │ │ │ Filtro: ○ Todos ○
+Productos ○ Servicios │ │ │ │
+┌───────────────────────────────────────────────────────────────────────┐
+│ │ │ Código │ Descripción │ Tipo │ Precio │ U.M. │ Acc. │ │ │
+├─────────┼───────────────────────┼──────────┼────────────┼──────┼──────┤
+│ │ │ CONS-01 │ Consultoría IT │ Servicio │ \$25.000/h │ Hora │ ⋮ │ │ │
+│ DES-WEB │ Desarrollo web │ Servicio │ \$80.000 │ Unid │ ⋮ │ │ │ │
+SOP-MEN │ Soporte mensual │ Servicio │ \$45.000 │ Mes │ ⋮ │ │ │ │
+LIC-001 │ Licencia software │ Producto │ \$120.000 │ Unid │ ⋮ │ │ │
+└───────────────────────────────────────────────────────────────────────┘
+│ │ │ │ Mostrando 1-20 de 32 items \[\< Anterior\] \[Siguiente \>\]│ │ │
+└─────────────────────────────────────────────────────────────────────────────┘
+Menú de acciones (⋮): • ✏️ Editar • 🗑️ Eliminar • 📊 Ver estadísticas
+(futuro)
+
+6.2 Formulario de producto/servicio
+
+  --------------------- --------------- ----------------------------------
+  **Campo**             **Tipo**        **Validaciones**
+
+  Código                Texto           Opcional, único si se ingresa
+
+  Descripción           Texto           Requerido, máximo 100 caracteres
+
+  Tipo                  Selector        Producto o Servicio
+
+  Precio unitario       Numérico        Requerido, mayor a cero
+
+  Unidad de medida      Selector        Unidad, Hora, Mes, Kg, etc.
+
+  Alícuota IVA          Selector        21%, 10.5%, 27%, 0% Exento, 0% No
+                                        Gravado
+
+  Descuento %           Numérico        Opcional (solo suscripción).
+                                        Descuento fijo para este producto.
+  --------------------- --------------- ----------------------------------
+
+6.3 Descuentos por cantidad (suscripción)
+
+Permite configurar descuentos escalonados según la cantidad comprada:
+
+  ---------------------- ---------------------- -------------------------
+  **Desde cantidad**     **Descuento**          **Acción**
+
+  5                      5%                     ✏️ 🗑️
+
+  10                     10%                    ✏️ 🗑️
+
+  20                     15%                    ✏️ 🗑️
+  ---------------------- ---------------------- -------------------------
+
+**Nota:** Cuando hay múltiples descuentos aplicables, se aplica
+automáticamente el mayor.
+
+7\. Reportes
+
+7.1 Facturación mensual
+
+Reporte que muestra el total facturado por mes.
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Reporte de Facturación Mensual │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ │ │ Año: \[2025 ▼\] \[Exportar CSV\]│ │ │ │
+┌───────────────────────────────────────────────────────────────────────┐
+│ │ │ Mes │ Cantidad de Facturas │ Total Facturado │ │ │
+├──────────────┼──────────────────────┼──────────────────────────────────┤
+│ │ │ Diciembre │ 23 │ \$ 1.250.000 │ │ │ │ Noviembre │ 19 │ \$ 980.000
+│ │ │ │ Octubre │ 21 │ \$ 1.100.000 │ │ │ │ Septiembre │ 18 │ \$ 875.000
+│ │ │ │ \... │ \... │ \... │ │ │
+├──────────────┼──────────────────────┼──────────────────────────────────┤
+│ │ │ TOTAL AÑO │ 187 │ \$ 9.450.000 │ │ │
+└───────────────────────────────────────────────────────────────────────┘
+│ │ │ │ \[Gráfico de barras con evolución mensual\] │ │ │ │ ████████████
+│ │ ██████████ │ │ ███████████ │ │ █████████ │ │ Ene Feb Mar Abr May Jun
+Jul Ago Sep Oct Nov Dic │ │ │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+8\. Configuración
+
+8.1 Secciones de configuración
+
+  --------------------- -------------------------------------------------
+  **Sección**           **Contenido**
+
+  Datos de la cuenta    Nombre, email, cambio de contraseña
+
+  Datos fiscales        CUIT, razón social, condición IVA, domicilio
+                        (modificables)
+
+  Punto de venta        Configuración del punto de venta activo
+
+  Preferencias          Idioma, formato de fecha, moneda (preparado para
+                        i18n)
+  --------------------- -------------------------------------------------
+
+9\. Importación de Datos
+
+9.1 Importación de clientes
+
+Permite importar clientes desde archivos CSV o Excel para facilitar la
+migración de datos existentes.
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Importar Clientes │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ │ │ Paso 1: Subir archivo │ │
+┌─────────────────────────────────────────────────────────────────────┐
+│ │ │ Arrastrá un archivo CSV o Excel aquí │ │ │ │ o hacé clic para
+seleccionar │ │ │
+└─────────────────────────────────────────────────────────────────────┘
+│ │ │ │ \[Descargar plantilla CSV\] \[Descargar plantilla Excel\] │ │ │
+│
+─────────────────────────────────────────────────────────────────────────
+│ │ │ │ Paso 2: Previsualización │ │
+┌─────────────────────────────────────────────────────────────────────┐
+│ │ │ \# │ CUIT │ Razón Social │ Cond.IVA│ Estado │ │ │
+├───┼─────────────┼──────────────────┼─────────┼────────────────────┤ │
+│ │ 1 │ 20-12345678 │ Juan Pérez │ CF │ ✅ Válido │ │ │ │ 2 │ 30-9876543
+│ Tech Solutions │ RI │ ⚠️ CUIT inválido │ │ │ │ 3 │ 27-11223344 │ María
+García │ MO │ ✅ Válido │ │ │
+└─────────────────────────────────────────────────────────────────────┘
+│ │ │ │ ✅ 2 registros válidos ⚠️ 1 con errores (se omitirán) │ │ │ │
+\[Cancelar\] \[Importar válidos\] │ │ │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Campos de la plantilla de clientes
+
+  ------------------ --------------- ------------------------------------
+  **Campo**          **Requerido**   **Descripción**
+
+  TipoDocumento      Sí              CUIT, CUIL o DNI
+
+  NumeroDocumento    Sí              Número sin guiones ni puntos
+
+  RazonSocial        Sí              Nombre o razón social
+
+  CondicionIVA       Sí              CF, RI, MO, EX o NR
+
+  Email              No              Email para envío de comprobantes
+
+  Telefono           No              Teléfono de contacto
+
+  Domicilio          No              Dirección completa
+  ------------------ --------------- ------------------------------------
+
+9.2 Importación de productos
+
+Mismo flujo que clientes. Permite importar el catálogo de
+productos/servicios.
+
+  ------------------ --------------- ------------------------------------
+  **Campo**          **Requerido**   **Descripción**
+
+  Codigo             No              Código interno del producto
+
+  Descripcion        Sí              Descripción del producto/servicio
+
+  Tipo               Sí              P (Producto) o S (Servicio)
+
+  PrecioUnitario     Sí              Precio sin IVA
+
+  UnidadMedida       Sí              UN, HS, MES, KG, etc.
+
+  AlicuotaIVA        Sí              21, 10.5, 27 o 0
+  ------------------ --------------- ------------------------------------
+
+9.3 Manejo de errores y duplicados
+
+-   **Validación previa:** Se validan todos los registros antes de
+    importar
+
+-   **Duplicados clientes:** Se detecta por TipoDocumento +
+    NumeroDocumento. Se omite y reporta.
+
+-   **Duplicados productos:** Se detecta por Código (si se provee). Se
+    omite y reporta.
+
+-   **Importación parcial:** Se importan los válidos, se reportan los
+    que fallaron.
+
+10\. Funcionalidades Futuras
+
+Las siguientes funcionalidades están contempladas para fases posteriores
+al MVP:
+
+10.1 Estadísticas en ABM
+
+-   **Clientes:** Ranking de clientes con mayor facturación, total
+    facturado por cliente
+
+-   **Productos:** Ranking de productos más vendidos, cantidad y monto
+    por producto
+
+10.2 Alertas adicionales
+
+-   Límites del plan (ej: \"Usaste 25 de 30 facturas este mes\")
+
+-   Resumen de facturación del día
+
+-   Notificaciones de vencimientos
+
+10.3 Reportes avanzados
+
+-   Facturación por cliente
+
+-   Facturación por producto/servicio
+
+-   Comparativas entre períodos
+
+-   Exportación a formatos contables
+
+11\. Consideraciones de UX
+
+11.1 Principios de diseño
+
+-   **Simplicidad:** Interfaz limpia, sin elementos innecesarios
+
+-   **Eficiencia:** Mínima cantidad de clics para completar tareas
+    frecuentes
+
+-   **Feedback inmediato:** Indicadores de carga, confirmaciones de
+    acciones, mensajes de error claros
+
+-   **Responsive:** Adaptable a desktop, tablet y móvil
+
+11.2 Accesibilidad
+
+-   Contraste adecuado de colores
+
+-   Navegación por teclado
+
+-   Etiquetas descriptivas en formularios
+
+-   Mensajes de error específicos y útiles
+
+12\. Historial de Revisiones
+
+  ------------- ------------------ -------------------- --------------------
+  **Versión**   **Fecha**          **Autor**            **Descripción**
+
+  1.0           Diciembre 2025     Pablo / Claude       Versión inicial
+  ------------- ------------------ -------------------- --------------------

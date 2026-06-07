@@ -1,9 +1,10 @@
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using HolBill.Infrastructure.Data.Context;
+using Xunit;
 
 namespace HolBill.IntegrationTests.Infrastructure;
 
@@ -16,31 +17,18 @@ public abstract class IntegrationTestBase : IClassFixture<CustomWebApplicationFa
     protected IntegrationTestBase(CustomWebApplicationFactory<Program> factory)
     {
         Factory = factory;
-        Client = factory.CreateClient();
-        
+
+        // Crear cliente con opciones que permiten redirects automáticos
+        Client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
         JsonOptions = new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             PropertyNameCaseInsensitive = true
         };
-
-        // Configurar autenticación por defecto
-        SetupAuthentication();
-    }
-
-    protected virtual void SetupAuthentication()
-    {
-        // Simular un token JWT válido para tests
-        // En un escenario real, esto obtendría un token del endpoint de login
-        var token = GenerateTestToken();
-        Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-    }
-
-    protected virtual string GenerateTestToken()
-    {
-        // Este es un token de prueba - en producción usaríamos el JwtService real
-        // Por ahora, la autenticación está manejada por el middleware que acepta el TestCurrentUserService
-        return "test-token";
     }
 
     protected HolBillDbContext GetDbContext()

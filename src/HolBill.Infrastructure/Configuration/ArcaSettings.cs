@@ -36,4 +36,20 @@ public class ArcaSettings
     /// Indica si es ambiente de producción.
     /// </summary>
     public bool IsProduction { get; set; } = false;
+
+    /// <summary>
+    /// Ruta al certificado global de HolSoft (.p12/.pfx).
+    /// Usado como fallback cuando el tenant no tiene certificado propio.
+    /// </summary>
+    public string CertificadoGlobalPath { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Password del certificado global de HolSoft.
+    /// </summary>
+    public string CertificadoGlobalPassword { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Fecha de vencimiento del certificado global (para alertas).
+    /// </summary>
+    public DateTime? CertificadoGlobalVencimiento { get; set; }
 }

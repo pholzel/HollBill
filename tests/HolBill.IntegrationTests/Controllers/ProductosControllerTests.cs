@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using HolBill.IntegrationTests.Infrastructure;
+using Xunit;
 
 namespace HolBill.IntegrationTests.Controllers;
 
@@ -18,13 +19,14 @@ public class ProductosControllerTests : IntegrationTestBase
     public async Task GetAll_ReturnsEmptyList_WhenNoProductos()
     {
         // Act
-        var response = await GetResponseAsync("/v1/productos");
+        var response = await GetResponseAsync("/api/v1/productos");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var result = await response.Content.ReadFromJsonAsync<PaginatedResponse<ProductoDto>>(JsonOptions);
         result.Should().NotBeNull();
-        result!.Data.Should().BeEmpty();
+        // El seed crea 1 producto de prueba
+        result!.Data.Should().HaveCount(1);
     }
 
     [Fact]
@@ -32,10 +34,10 @@ public class ProductosControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidProductoRequest();
-        await PostResponseAsync("/v1/productos", createRequest);
+        await PostResponseAsync("/api/v1/productos", createRequest);
 
         // Act
-        var response = await GetResponseAsync("/v1/productos");
+        var response = await GetResponseAsync("/api/v1/productos");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -50,10 +52,10 @@ public class ProductosControllerTests : IntegrationTestBase
         // Arrange
         var createRequest = CreateValidProductoRequest();
         createRequest.Descripcion = "Servicio Exclusivo de Consultoría";
-        await PostResponseAsync("/v1/productos", createRequest);
+        await PostResponseAsync("/api/v1/productos", createRequest);
 
         // Act
-        var response = await GetResponseAsync("/v1/productos?search=Exclusivo");
+        var response = await GetResponseAsync("/api/v1/productos?search=Exclusivo");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -68,10 +70,10 @@ public class ProductosControllerTests : IntegrationTestBase
         // Arrange
         var createRequest = CreateValidProductoRequest();
         createRequest.Tipo = "S";
-        await PostResponseAsync("/v1/productos", createRequest);
+        await PostResponseAsync("/api/v1/productos", createRequest);
 
         // Act
-        var response = await GetResponseAsync("/v1/productos?tipo=S");
+        var response = await GetResponseAsync("/api/v1/productos?tipo=S");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -89,11 +91,11 @@ public class ProductosControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidProductoRequest();
-        var createResponse = await PostResponseAsync("/v1/productos", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/productos", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ProductoDto>(JsonOptions);
 
         // Act
-        var response = await GetResponseAsync($"/v1/productos/{created!.Id}");
+        var response = await GetResponseAsync($"/api/v1/productos/{created!.Id}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -107,7 +109,7 @@ public class ProductosControllerTests : IntegrationTestBase
     public async Task GetById_ReturnsNotFound_WhenNotExists()
     {
         // Act
-        var response = await GetResponseAsync($"/v1/productos/{Guid.NewGuid()}");
+        var response = await GetResponseAsync($"/api/v1/productos/{Guid.NewGuid()}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -124,7 +126,7 @@ public class ProductosControllerTests : IntegrationTestBase
         var request = CreateValidProductoRequest();
 
         // Act
-        var response = await PostResponseAsync("/v1/productos", request);
+        var response = await PostResponseAsync("/api/v1/productos", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -140,15 +142,15 @@ public class ProductosControllerTests : IntegrationTestBase
     {
         // Arrange
         var request = CreateValidProductoRequest();
-        request.Codigo = "PROD-001";
+        request.Codigo = $"PROD-{Guid.NewGuid():N}".Substring(0, 20); // Código único
 
         // Act
-        var response = await PostResponseAsync("/v1/productos", request);
+        var response = await PostResponseAsync("/api/v1/productos", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         var result = await response.Content.ReadFromJsonAsync<ProductoDto>(JsonOptions);
-        result!.Codigo.Should().Be("PROD-001");
+        result!.Codigo.Should().Be(request.Codigo);
     }
 
     [Fact]
@@ -159,7 +161,7 @@ public class ProductosControllerTests : IntegrationTestBase
         request.Descripcion = "";
 
         // Act
-        var response = await PostResponseAsync("/v1/productos", request);
+        var response = await PostResponseAsync("/api/v1/productos", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -173,7 +175,7 @@ public class ProductosControllerTests : IntegrationTestBase
         request.Tipo = "X"; // Inválido - debe ser P o S
 
         // Act
-        var response = await PostResponseAsync("/v1/productos", request);
+        var response = await PostResponseAsync("/api/v1/productos", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -187,7 +189,7 @@ public class ProductosControllerTests : IntegrationTestBase
         request.PrecioUnitario = -100;
 
         // Act
-        var response = await PostResponseAsync("/v1/productos", request);
+        var response = await PostResponseAsync("/api/v1/productos", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -201,7 +203,7 @@ public class ProductosControllerTests : IntegrationTestBase
         request.AlicuotaIva = 15; // Inválido - debe ser 21, 10.5, 27 o 0
 
         // Act
-        var response = await PostResponseAsync("/v1/productos", request);
+        var response = await PostResponseAsync("/api/v1/productos", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -213,14 +215,14 @@ public class ProductosControllerTests : IntegrationTestBase
         // Arrange
         var request = CreateValidProductoRequest();
         request.Codigo = "UNIQUE-CODE";
-        await PostResponseAsync("/v1/productos", request);
+        await PostResponseAsync("/api/v1/productos", request);
 
         // Crear otro con el mismo código
         var request2 = CreateValidProductoRequest();
         request2.Codigo = "UNIQUE-CODE";
 
         // Act
-        var response = await PostResponseAsync("/v1/productos", request2);
+        var response = await PostResponseAsync("/api/v1/productos", request2);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -235,7 +237,7 @@ public class ProductosControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidProductoRequest();
-        var createResponse = await PostResponseAsync("/v1/productos", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/productos", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ProductoDto>(JsonOptions);
 
         var updateRequest = CreateValidProductoRequest();
@@ -243,7 +245,7 @@ public class ProductosControllerTests : IntegrationTestBase
         updateRequest.PrecioUnitario = 99999;
 
         // Act
-        var response = await PutResponseAsync($"/v1/productos/{created!.Id}", updateRequest);
+        var response = await PutResponseAsync($"/api/v1/productos/{created!.Id}", updateRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -259,7 +261,7 @@ public class ProductosControllerTests : IntegrationTestBase
         var updateRequest = CreateValidProductoRequest();
 
         // Act
-        var response = await PutResponseAsync($"/v1/productos/{Guid.NewGuid()}", updateRequest);
+        var response = await PutResponseAsync($"/api/v1/productos/{Guid.NewGuid()}", updateRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -274,11 +276,11 @@ public class ProductosControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidProductoRequest();
-        var createResponse = await PostResponseAsync("/v1/productos", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/productos", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ProductoDto>(JsonOptions);
 
         // Act
-        var response = await PatchResponseAsync($"/v1/productos/{created!.Id}/toggle-active");
+        var response = await PatchResponseAsync($"/api/v1/productos/{created!.Id}/toggle-active");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -296,17 +298,17 @@ public class ProductosControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidProductoRequest();
-        var createResponse = await PostResponseAsync("/v1/productos", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/productos", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ProductoDto>(JsonOptions);
 
         // Act
-        var response = await DeleteResponseAsync($"/v1/productos/{created!.Id}");
+        var response = await DeleteResponseAsync($"/api/v1/productos/{created!.Id}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         // Verificar que fue eliminado
-        var getResponse = await GetResponseAsync($"/v1/productos/{created.Id}");
+        var getResponse = await GetResponseAsync($"/api/v1/productos/{created.Id}");
         getResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -319,11 +321,11 @@ public class ProductosControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidProductoRequest();
-        var createResponse = await PostResponseAsync("/v1/productos", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/productos", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ProductoDto>(JsonOptions);
 
         // Act
-        var response = await GetResponseAsync($"/v1/productos/{created!.Id}/descuentos");
+        var response = await GetResponseAsync($"/api/v1/productos/{created!.Id}/descuentos");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -336,7 +338,7 @@ public class ProductosControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidProductoRequest();
-        var createResponse = await PostResponseAsync("/v1/productos", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/productos", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ProductoDto>(JsonOptions);
 
         var descuentoRequest = new CreateDescuentoRequest
@@ -346,7 +348,7 @@ public class ProductosControllerTests : IntegrationTestBase
         };
 
         // Act
-        var response = await PostResponseAsync($"/v1/productos/{created!.Id}/descuentos", descuentoRequest);
+        var response = await PostResponseAsync($"/api/v1/productos/{created!.Id}/descuentos", descuentoRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -360,7 +362,7 @@ public class ProductosControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidProductoRequest();
-        var createResponse = await PostResponseAsync("/v1/productos", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/productos", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ProductoDto>(JsonOptions);
 
         var descuentoRequest = new CreateDescuentoRequest
@@ -370,7 +372,7 @@ public class ProductosControllerTests : IntegrationTestBase
         };
 
         // Act
-        var response = await PostResponseAsync($"/v1/productos/{created!.Id}/descuentos", descuentoRequest);
+        var response = await PostResponseAsync($"/api/v1/productos/{created!.Id}/descuentos", descuentoRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -381,7 +383,7 @@ public class ProductosControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidProductoRequest();
-        var createResponse = await PostResponseAsync("/v1/productos", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/productos", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ProductoDto>(JsonOptions);
 
         var descuentoRequest = new CreateDescuentoRequest
@@ -389,11 +391,11 @@ public class ProductosControllerTests : IntegrationTestBase
             CantidadMinima = 10,
             DescuentoPct = 5
         };
-        var descuentoResponse = await PostResponseAsync($"/v1/productos/{created!.Id}/descuentos", descuentoRequest);
+        var descuentoResponse = await PostResponseAsync($"/api/v1/productos/{created!.Id}/descuentos", descuentoRequest);
         var descuento = await descuentoResponse.Content.ReadFromJsonAsync<DescuentoDto>(JsonOptions);
 
         // Act
-        var response = await DeleteResponseAsync($"/v1/productos/{created.Id}/descuentos/{descuento!.Id}");
+        var response = await DeleteResponseAsync($"/api/v1/productos/{created.Id}/descuentos/{descuento!.Id}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -405,11 +407,13 @@ public class ProductosControllerTests : IntegrationTestBase
 
     private static CreateProductoRequest CreateValidProductoRequest()
     {
+        var desc = $"Producto Test {Guid.NewGuid():N}";
         return new CreateProductoRequest
         {
-            Descripcion = $"Producto Test {Guid.NewGuid():N}".Substring(0, 50),
+            Descripcion = desc.Length > 50 ? desc.Substring(0, 50) : desc,
             Tipo = "P",
             PrecioUnitario = 1000,
+            MonedaId = TestConstants.MonedaArsId,
             UnidadMedida = "UN",
             AlicuotaIva = 21
         };

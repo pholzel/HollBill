@@ -1,0 +1,410 @@
+HolBill
+
+Sistema de Facturación Electrónica
+
+**Documento de Visión**
+
+*Ecosistema HolSoft*
+
+  ---------------------- ------------------------------------------------
+  Versión:               1.0
+
+  Fecha:                 Diciembre 2025
+
+  Estado:                Borrador inicial
+  ---------------------- ------------------------------------------------
+
+1\. Introducción
+
+1.1 Propósito del documento
+
+Este documento describe la visión del producto HolBill, un sistema de
+facturación electrónica diseñado para simplificar el proceso de emisión
+de comprobantes fiscales para contribuyentes argentinos que actualmente
+utilizan la interfaz web del organismo oficial de recaudación (ARCA).
+
+1.2 Alcance
+
+HolBill forma parte del ecosistema HolSoft y está concebido como una
+solución escalable que inicialmente atenderá el mercado argentino, con
+una arquitectura preparada para expandirse a otros países con o sin
+requisitos de facturación electrónica.
+
+1.3 Definiciones y acrónimos
+
+  ------------------ ----------------------------------------------------
+  **Término**        **Definición**
+
+  ARCA               Agencia de Recaudación y Control Aduanero (ex AFIP)
+
+  CAE                Código de Autorización Electrónico
+
+  CUIT               Clave Única de Identificación Tributaria
+
+  MVP                Minimum Viable Product (Producto Mínimo Viable)
+
+  ABM                Alta, Baja y Modificación
+  ------------------ ----------------------------------------------------
+
+2\. Posicionamiento
+
+2.1 Oportunidad de negocio
+
+Existe un segmento significativo de contribuyentes (monotributistas y
+pequeños responsables inscriptos) que continúan emitiendo sus facturas
+electrónicas directamente desde el portal web de ARCA. Este proceso es
+lento, repetitivo y propenso a errores. Las soluciones existentes en el
+mercado suelen ser costosas, complejas o requieren conocimientos
+técnicos que este público no posee.
+
+2.2 Declaración del problema
+
+  --------------------- -------------------------------------------------
+  **Elemento**          **Descripción**
+
+  El problema de        Emitir facturas electrónicas de forma manual
+                        desde el portal de ARCA
+
+  Afecta a              Monotributistas y pequeños Responsables
+                        Inscriptos
+
+  El impacto es         Pérdida de tiempo, errores de carga, falta de
+                        historial organizado y dificultad para gestionar
+                        clientes y productos recurrentes
+
+  Una solución exitosa  Permitiría emitir facturas en segundos, mantener
+                        un registro organizado y gestionar clientes y
+                        productos de forma simple
+  --------------------- -------------------------------------------------
+
+2.3 Declaración del posicionamiento
+
+  --------------------- -------------------------------------------------
+  **Elemento**          **Descripción**
+
+  Para                  Monotributistas y Responsables Inscriptos de
+                        Argentina
+
+  Que necesitan         Una forma simple y rápida de emitir facturas
+                        electrónicas
+
+  HolBill es            Un sistema de facturación electrónica integrado
+                        con ARCA
+
+  Que                   Simplifica la emisión de comprobantes, gestiona
+                        clientes y productos, y mantiene un historial
+                        organizado
+
+  A diferencia de       Facturar manualmente desde el portal de ARCA o
+                        usar soluciones complejas y costosas
+
+  Nuestro producto      Ofrece una experiencia simple, accesible y con un
+                        modelo freemium que permite comenzar sin costo
+  --------------------- -------------------------------------------------
+
+3\. Descripción de usuarios
+
+3.1 Resumen de usuarios
+
+  ---------------- --------------------------- ---------------------------
+  **Usuario**      **Descripción**             **Responsabilidades**
+
+  Monotributista   Contribuyente adherido al   Emitir facturas tipo C a
+                   Régimen Simplificado        consumidores finales y
+                                               otros contribuyentes
+
+  Responsable      Contribuyente inscripto en  Emitir facturas tipo A (a
+  Inscripto        el régimen general de IVA   otros RI) y tipo B (a CF y
+                                               monotributistas)
+
+  Exento / No      Contribuyentes con          Emitir facturas tipo C
+  Responsable      condiciones fiscales        según su condición
+                   especiales (futuro)         
+  ---------------- --------------------------- ---------------------------
+
+3.2 Entorno de usuario
+
+Los usuarios típicos de HolBill trabajan en los siguientes contextos:
+
+-   Profesionales independientes que facturan servicios (consultores,
+    diseñadores, programadores)
+
+-   Pequeños comerciantes y vendedores
+
+-   Trabajadores de oficios que necesitan facturar ocasionalmente
+
+-   Vendedores ambulantes o en ferias (con conectividad limitada)
+
+4\. Vista general del producto
+
+4.1 Perspectiva del producto
+
+HolBill es el primer producto del ecosistema HolSoft, diseñado con una
+arquitectura modular que permite tanto la expansión de funcionalidades
+como la internacionalización hacia otros mercados.
+
+4.2 Resumen de capacidades
+
+  -------------------------- --------------------------------------------
+  **Capacidad**              **Beneficio**
+
+  Emisión de facturas        Integración directa con ARCA para obtener
+  electrónicas               CAE en tiempo real
+
+  Gestión de clientes        ABM de clientes con datos fiscales para
+                             facturación recurrente
+
+  Gestión de                 Catálogo de productos y servicios para
+  productos/servicios        agilizar la facturación
+
+  Historial de facturas      Consulta y filtrado de comprobantes emitidos
+
+  Generación de PDF          Descarga y envío de facturas en formato PDF
+
+  Reportes básicos           Total facturado por mes para control de
+                             facturación
+  -------------------------- --------------------------------------------
+
+4.3 Suposiciones y dependencias
+
+-   Los webservices de ARCA mantendrán su disponibilidad y estructura
+    actual
+
+-   Los usuarios cuentan con certificado digital o clave fiscal para
+    autenticación
+
+-   Los usuarios tienen acceso a internet para la emisión de facturas
+    (excepto en modo offline futuro)
+
+-   El marco regulatorio de facturación electrónica se mantendrá estable
+
+5\. Funcionalidades del producto
+
+5.1 MVP (Producto Mínimo Viable)
+
+5.1.1 Gestión de clientes
+
+-   Alta, baja y modificación de clientes
+
+-   Datos fiscales: CUIT/CUIL/DNI, razón social, condición frente al IVA
+
+-   Datos de contacto: dirección, email, teléfono
+
+5.1.2 Gestión de productos/servicios
+
+-   Alta, baja y modificación de productos y servicios
+
+-   Descripción, precio unitario, unidad de medida, alícuota de IVA
+
+-   Código interno opcional
+
+5.1.3 Emisión de comprobantes
+
+-   Facturas (A, B, C), Notas de Crédito y Notas de Débito
+
+-   Remitos X (sin valor fiscal)
+
+-   Selección de cliente desde el catálogo o cliente ocasional
+
+-   Selección de productos/servicios con cantidades
+
+-   Determinación automática del tipo de comprobante según condiciones
+    fiscales
+
+-   Discriminación de IVA en Factura A
+
+-   Integración con webservices de ARCA para obtención de CAE
+
+-   Soporte para modo offline: borradores pendientes de enviar a ARCA
+
+-   Generación de PDF con código QR
+
+5.1.4 Importación de datos
+
+-   Importación de clientes desde CSV/Excel
+
+-   Importación de productos desde CSV/Excel
+
+-   Plantillas descargables con formato esperado
+
+-   Validación y previsualización antes de importar
+
+5.1.5 Historial y consultas
+
+-   Listado de comprobantes emitidos
+
+-   Filtros por cliente, producto, tipo y rango de fechas
+
+-   Descarga de PDF de comprobantes anteriores
+
+-   Reporte de total facturado por mes
+
+5.1.6 Distribución de comprobantes
+
+-   Descarga de PDF
+
+-   Envío por email al cliente
+
+-   Compartir por WhatsApp u otras aplicaciones
+
+5.2 Post-MVP (funcionalidades diferidas)
+
+5.2.1 Monetización
+
+-   Pasarela de pago para suscripciones (Mercado Pago u otro)
+
+-   Planes pagos con funcionalidades avanzadas
+
+-   Sistema de descuentos (por cliente, producto, cantidad)
+
+-   Múltiples usuarios por cuenta con roles diferenciados
+
+5.2.2 Administración
+
+-   Panel de administración (BackOffice) para gestión del servicio
+
+-   Métricas de uso y dashboard de monitoreo
+
+-   Gestión de planes y límites
+
+5.3 Fases posteriores
+
+5.3.1 Fase 2 - Aplicación móvil
+
+-   App nativa para iOS y Android
+
+-   Sincronización con la versión web
+
+-   Notificaciones push
+
+5.3.2 Fase 3 - Funcionalidades avanzadas
+
+-   Múltiples puntos de venta
+
+-   Impresión directa en ticketeras térmicas
+
+-   Reportes avanzados y estadísticas
+
+-   Integración con sistemas contables
+
+5.3.3 Expansión internacional
+
+-   Soporte multilenguaje (interfaz preparada desde el MVP)
+
+-   Módulos fiscales para otros países con facturación electrónica
+
+-   Modo de facturación simple para países sin requisitos de FE
+
+6\. Restricciones
+
+-   El MVP estará limitado a la plataforma web responsive
+
+-   La versión gratuita permitirá un único punto de venta
+
+-   La emisión de facturas requiere conexión a internet (modo offline en
+    fases posteriores)
+
+-   El soporte inicial será exclusivamente para el mercado argentino
+
+7\. Rangos de calidad
+
+  --------------------- -------------------------------------------------
+  **Atributo**          **Objetivo**
+
+  Disponibilidad        99.5% de uptime mensual
+
+  Tiempo de respuesta   Emisión de factura en menos de 5 segundos
+                        (excluyendo tiempo de ARCA)
+
+  Usabilidad            Un usuario nuevo debe poder emitir su primera
+                        factura en menos de 10 minutos
+
+  Seguridad             Cifrado de datos sensibles, autenticación segura,
+                        cumplimiento de normativas de protección de datos
+  --------------------- -------------------------------------------------
+
+8\. Precedencia y prioridad
+
+  --------------- ------------------------------ -------------- --------------
+  **Prioridad**   **Funcionalidad**              **Fase**       **Impacto**
+
+  Alta            Emisión de facturas con        MVP            Crítico
+                  integración ARCA                              
+
+  Alta            Gestión de clientes            MVP            Crítico
+
+  Alta            Gestión de productos/servicios MVP            Crítico
+
+  Alta            Generación y envío de PDF      MVP            Alto
+
+  Media           Historial con filtros          MVP            Alto
+
+  Media           Reporte mensual                MVP            Medio
+
+  Media           Aplicación móvil               Fase 2         Alto
+
+  Baja            Modo offline                   Fase 2-3       Medio
+
+  Baja            Múltiples puntos de venta      Fase 3         Medio
+  --------------- ------------------------------ -------------- --------------
+
+9\. Otros requisitos del producto
+
+9.1 Estándares aplicables
+
+-   Especificaciones técnicas de webservices de ARCA
+
+-   Resoluciones generales vigentes sobre facturación electrónica
+
+-   Formato de código QR según normativa de ARCA
+
+9.2 Requisitos del sistema
+
+-   Navegadores soportados: Chrome, Firefox, Safari, Edge (últimas 2
+    versiones)
+
+-   Diseño responsive para dispositivos móviles y tablets
+
+-   Conexión a internet para emisión de comprobantes
+
+9.3 Requisitos de licenciamiento
+
+El producto operará bajo un modelo freemium con los siguientes niveles
+(a definir en detalle):
+
+-   Plan gratuito: Funcionalidades básicas, un punto de venta, un
+    usuario, límites de clientes, productos y facturas mensuales
+
+-   Planes pagos: Funcionalidades avanzadas, múltiples puntos de venta,
+    múltiples usuarios con roles, sistema de descuentos, límites
+    ampliados o ilimitados
+
+**Requisito técnico:** Los límites por plan (clientes, productos,
+facturas, puntos de venta) deben ser configurables sin necesidad de
+modificar el código fuente, permitiendo ajustar la estrategia comercial
+según las necesidades del negocio.
+
+10\. Stack tecnológico
+
+  ---------------------- ------------------------------------------------
+  **Capa**               **Tecnología**
+
+  Backend                C# / .NET
+
+  Frontend Web           Angular
+
+  Base de datos          PostgreSQL
+
+  App móvil (Fase 2)     .NET MAUI
+
+  Internacionalización   i18n (preparado desde MVP, solo español
+                         inicialmente)
+  ---------------------- ------------------------------------------------
+
+11\. Historial de revisiones
+
+  ------------- ------------------ -------------------- --------------------
+  **Versión**   **Fecha**          **Autor**            **Descripción**
+
+  1.0           Diciembre 2025     Pablo / Claude       Versión inicial
+  ------------- ------------------ -------------------- --------------------

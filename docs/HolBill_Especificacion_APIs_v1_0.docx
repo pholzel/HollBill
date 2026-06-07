@@ -1,0 +1,1858 @@
+HolBill
+
+Sistema de Facturación Electrónica
+
+**Especificación de APIs**
+
+*Ecosistema HolSoft*
+
+  ---------------------- ------------------------------------------------
+  **Versión:**           1.0
+
+  **Fecha:**             Diciembre 2025
+
+  **Estado:**            Borrador inicial
+
+  **Documentos           Documento de Visión v1.0, Arquitectura del
+  relacionados:**        Sistema v1.0, Diseño Funcional v1.0, Modelo de
+                         Datos v1.0
+  ---------------------- ------------------------------------------------
+
+1\. Introducción
+
+1.1 Propósito del documento
+
+Este documento especifica la API REST del sistema HolBill, definiendo
+todos los endpoints, formatos de request/response, códigos de estado y
+reglas de autenticación. Sirve como contrato técnico entre el frontend y
+el backend, y como referencia para futuras integraciones.
+
+1.2 Alcance
+
+Esta especificación cubre todos los endpoints necesarios para el MVP de
+HolBill: autenticación, gestión de clientes y productos, emisión de
+comprobantes, historial, reportes, configuración e importación de datos.
+
+1.3 Convenciones
+
+-   Base URL: https://api.holbill.holzelconsulting.com/v1
+
+-   Formato: JSON (Content-Type: application/json)
+
+-   Autenticación: Bearer Token (JWT)
+
+-   Fechas: ISO 8601 (YYYY-MM-DD o YYYY-MM-DDTHH:mm:ssZ)
+
+-   Montos: Decimal con punto como separador (ej: 1234.56)
+
+2\. Información General
+
+2.1 Autenticación
+
+Todos los endpoints (excepto los de autenticación pública) requieren un
+token JWT en el header Authorization:
+
+> Authorization: Bearer \<access_token\>
+
+El token incluye claims de userId, tenantId y role que determinan los
+permisos del usuario.
+
+2.2 Códigos de estado HTTP
+
+  -----------------------------------------------------------------------
+  **Código**              **Significado**         **Uso**
+  ----------------------- ----------------------- -----------------------
+  200                     OK                      Operación exitosa (GET,
+                                                  PUT, PATCH)
+
+  201                     Created                 Recurso creado
+                                                  exitosamente (POST)
+
+  204                     No Content              Operación exitosa sin
+                                                  contenido (DELETE)
+
+  400                     Bad Request             Error de validación o
+                                                  datos inválidos
+
+  401                     Unauthorized            Token inválido,
+                                                  expirado o ausente
+
+  403                     Forbidden               Sin permisos para la
+                                                  operación
+
+  404                     Not Found               Recurso no encontrado
+
+  409                     Conflict                Conflicto (ej:
+                                                  duplicado)
+
+  422                     Unprocessable Entity    Error de negocio (ej:
+                                                  límite de plan)
+
+  500                     Internal Server Error   Error interno del
+                                                  servidor
+  -----------------------------------------------------------------------
+
+2.3 Formato de errores
+
+Todas las respuestas de error siguen el siguiente formato:
+
+> {
+>
+> \"error\": {
+>
+> \"code\": \"VALIDATION_ERROR\",
+>
+> \"message\": \"El CUIT ingresado no es válido\",
+>
+> \"details\": \[
+>
+> { \"field\": \"cuit\", \"message\": \"Dígito verificador incorrecto\"
+> }
+>
+> \]
+>
+> }
+>
+> }
+
+2.4 Paginación
+
+Los endpoints de listado soportan paginación mediante query parameters:
+
+  -----------------------------------------------------------------------
+  **Parámetro**     **Tipo**          **Default**       **Descripción**
+  ----------------- ----------------- ----------------- -----------------
+  page              integer           1                 Número de página
+                                                        (desde 1)
+
+  pageSize          integer           20                Cantidad de
+                                                        registros por
+                                                        página (máx 100)
+
+  sortBy            string            \-                Campo por el cual
+                                                        ordenar
+
+  sortOrder         string            asc               Orden: asc o desc
+  -----------------------------------------------------------------------
+
+Respuesta paginada:
+
+> {
+>
+> \"data\": \[\...\],
+>
+> \"pagination\": {
+>
+> \"page\": 1,
+>
+> \"pageSize\": 20,
+>
+> \"totalPages\": 5,
+>
+> \"totalCount\": 95
+>
+> }
+>
+> }
+
+3\. Módulo de Autenticación
+
+Endpoints para registro, login, verificación de email y gestión de
+contraseñas. Estos endpoints son públicos (no requieren autenticación)
+excepto donde se indique.
+
+3.1 Registro de usuario
+
+  ------------------- -------------------------------------------------------
+  **Método**          POST
+
+  **URL**             /auth/register
+
+  **Autenticación**   No requerida
+
+  **Descripción**     Registra un nuevo usuario y tenant. Envía email de
+                      verificación.
+  ------------------- -------------------------------------------------------
+
+Request Body
+
+> {
+>
+> \"email\": \"usuario@ejemplo.com\",
+>
+> \"password\": \"MiPassword123\",
+>
+> \"nombre\": \"Juan Pérez\",
+>
+> \"tenant\": {
+>
+> \"cuit\": \"20123456789\",
+>
+> \"razonSocial\": \"Juan Pérez\",
+>
+> \"condicionIva\": \"MO\",
+>
+> \"domicilio\": \"Av. Corrientes 1234, CABA\",
+>
+> \"fechaInicioActividades\": \"2020-01-15\"
+>
+> }
+>
+> }
+
+Response 201 Created
+
+> {
+>
+> \"id\": \"550e8400-e29b-41d4-a716-446655440000\",
+>
+> \"email\": \"usuario@ejemplo.com\",
+>
+> \"nombre\": \"Juan Pérez\",
+>
+> \"tenantId\": \"660e8400-e29b-41d4-a716-446655440001\",
+>
+> \"message\": \"Se ha enviado un email de verificación\"
+>
+> }
+
+Errores posibles
+
+  -----------------------------------------------------------------------
+  **Código**              **Error Code**          **Descripción**
+  ----------------------- ----------------------- -----------------------
+  400                     VALIDATION_ERROR        Datos inválidos
+                                                  (password débil, email
+                                                  inválido, etc.)
+
+  409                     EMAIL_EXISTS            El email ya está
+                                                  registrado
+
+  409                     CUIT_EXISTS             El CUIT ya está
+                                                  registrado
+  -----------------------------------------------------------------------
+
+3.2 Login
+
+  ------------------- -------------------------------------------------------
+  **Método**          POST
+
+  **URL**             /auth/login
+
+  **Autenticación**   No requerida
+
+  **Descripción**     Autentica un usuario y retorna tokens de acceso.
+  ------------------- -------------------------------------------------------
+
+Request Body
+
+> {
+>
+> \"email\": \"usuario@ejemplo.com\",
+>
+> \"password\": \"MiPassword123\"
+>
+> }
+
+Response 200 OK
+
+> {
+>
+> \"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\...\",
+>
+> \"refreshToken\": \"dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4\...\",
+>
+> \"expiresIn\": 3600,
+>
+> \"user\": {
+>
+> \"id\": \"550e8400-e29b-41d4-a716-446655440000\",
+>
+> \"email\": \"usuario@ejemplo.com\",
+>
+> \"nombre\": \"Juan Pérez\",
+>
+> \"rol\": \"OWNER\"
+>
+> },
+>
+> \"tenant\": {
+>
+> \"id\": \"660e8400-e29b-41d4-a716-446655440001\",
+>
+> \"razonSocial\": \"Juan Pérez\",
+>
+> \"condicionIva\": \"MO\",
+>
+> \"plan\": \"FREE\"
+>
+> }
+>
+> }
+
+Errores posibles
+
+  -----------------------------------------------------------------------
+  **Código**              **Error Code**          **Descripción**
+  ----------------------- ----------------------- -----------------------
+  400                     VALIDATION_ERROR        Email o password vacíos
+
+  401                     INVALID_CREDENTIALS     Email o contraseña
+                                                  incorrectos
+
+  401                     EMAIL_NOT_VERIFIED      El email no ha sido
+                                                  verificado
+
+  401                     ACCOUNT_DISABLED        La cuenta está
+                                                  deshabilitada
+  -----------------------------------------------------------------------
+
+3.3 Refresh Token
+
+  ------------------- -------------------------------------------------------
+  **Método**          POST
+
+  **URL**             /auth/refresh
+
+  **Autenticación**   No requerida
+
+  **Descripción**     Obtiene un nuevo access token usando el refresh token.
+  ------------------- -------------------------------------------------------
+
+Request Body
+
+> {
+>
+> \"refreshToken\": \"dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4\...\"
+>
+> }
+
+Response 200 OK
+
+> {
+>
+> \"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\...\",
+>
+> \"refreshToken\": \"bmV3IHJlZnJlc2ggdG9rZW4\...\",
+>
+> \"expiresIn\": 3600
+>
+> }
+
+3.4 Verificar Email
+
+  ------------------- -------------------------------------------------------
+  **Método**          POST
+
+  **URL**             /auth/verify-email
+
+  **Autenticación**   No requerida
+
+  **Descripción**     Verifica el email del usuario usando el token enviado
+                      por email.
+  ------------------- -------------------------------------------------------
+
+Request Body
+
+> {
+>
+> \"token\": \"abc123def456\...\"
+>
+> }
+
+Response 200 OK
+
+> {
+>
+> \"message\": \"Email verificado correctamente\"
+>
+> }
+
+3.5 Solicitar recuperación de contraseña
+
+  ------------------- -------------------------------------------------------
+  **Método**          POST
+
+  **URL**             /auth/forgot-password
+
+  **Autenticación**   No requerida
+
+  **Descripción**     Envía un email con enlace para restablecer la
+                      contraseña.
+  ------------------- -------------------------------------------------------
+
+Request Body
+
+> {
+>
+> \"email\": \"usuario@ejemplo.com\"
+>
+> }
+
+Response 200 OK
+
+> {
+>
+> \"message\": \"Si el email existe, recibirás instrucciones para
+> restablecer tu contraseña\"
+>
+> }
+
+3.6 Restablecer contraseña
+
+  ------------------- -------------------------------------------------------
+  **Método**          POST
+
+  **URL**             /auth/reset-password
+
+  **Autenticación**   No requerida
+
+  **Descripción**     Restablece la contraseña usando el token de
+                      recuperación.
+  ------------------- -------------------------------------------------------
+
+Request Body
+
+> {
+>
+> \"token\": \"abc123def456\...\",
+>
+> \"password\": \"NuevaPassword123\",
+>
+> \"confirmPassword\": \"NuevaPassword123\"
+>
+> }
+
+Response 200 OK
+
+> {
+>
+> \"message\": \"Contraseña restablecida correctamente\"
+>
+> }
+
+4\. Módulo de Clientes
+
+Endpoints para gestión del catálogo de clientes. Todos requieren
+autenticación.
+
+4.1 Listar clientes
+
+  ------------------- -------------------------------------------------------
+  **Método**          GET
+
+  **URL**             /clientes
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER, READONLY
+
+  **Descripción**     Obtiene el listado paginado de clientes del tenant.
+  ------------------- -------------------------------------------------------
+
+Query Parameters
+
+  -----------------------------------------------------------------------
+  **Parámetro**     **Tipo**          **Requerido**     **Descripción**
+  ----------------- ----------------- ----------------- -----------------
+  search            string            No                Busca en razón
+                                                        social, CUIT o
+                                                        email
+
+  condicionIva      string            No                Filtra por
+                                                        condición IVA
+                                                        (RI, MO, CF, EX,
+                                                        NR)
+
+  isActive          boolean           No                Filtra por estado
+                                                        activo/inactivo
+
+  page              integer           No                Número de página
+                                                        (default: 1)
+
+  pageSize          integer           No                Registros por
+                                                        página (default:
+                                                        20, máx: 100)
+  -----------------------------------------------------------------------
+
+Response 200 OK
+
+> {
+>
+> \"data\": \[
+>
+> {
+>
+> \"id\": \"770e8400-e29b-41d4-a716-446655440002\",
+>
+> \"tipoDocumento\": \"CUIT\",
+>
+> \"numeroDocumento\": \"30123456789\",
+>
+> \"razonSocial\": \"Tech Solutions SRL\",
+>
+> \"condicionIva\": \"RI\",
+>
+> \"email\": \"info@techsolutions.com\",
+>
+> \"telefono\": \"11-4567-8900\",
+>
+> \"descuentoPct\": 10.00,
+>
+> \"isActive\": true
+>
+> }
+>
+> \],
+>
+> \"pagination\": { \"page\": 1, \"pageSize\": 20, \"totalPages\": 3,
+> \"totalCount\": 45 }
+>
+> }
+
+4.2 Obtener cliente
+
+  ------------------- -------------------------------------------------------
+  **Método**          GET
+
+  **URL**             /clientes/{id}
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER, READONLY
+
+  **Descripción**     Obtiene los datos completos de un cliente.
+  ------------------- -------------------------------------------------------
+
+Response 200 OK
+
+> {
+>
+> \"id\": \"770e8400-e29b-41d4-a716-446655440002\",
+>
+> \"tipoDocumento\": \"CUIT\",
+>
+> \"numeroDocumento\": \"30123456789\",
+>
+> \"razonSocial\": \"Tech Solutions SRL\",
+>
+> \"condicionIva\": \"RI\",
+>
+> \"domicilio\": \"Av. Libertador 1234, CABA\",
+>
+> \"localidad\": \"CABA\",
+>
+> \"provincia\": \"Buenos Aires\",
+>
+> \"codigoPostal\": \"1425\",
+>
+> \"email\": \"info@techsolutions.com\",
+>
+> \"telefono\": \"11-4567-8900\",
+>
+> \"descuentoPct\": 10.00,
+>
+> \"notas\": \"Cliente desde 2020\",
+>
+> \"isActive\": true,
+>
+> \"createdAt\": \"2024-01-15T10:30:00Z\",
+>
+> \"updatedAt\": \"2024-06-20T14:15:00Z\"
+>
+> }
+
+4.3 Crear cliente
+
+  ------------------- -------------------------------------------------------
+  **Método**          POST
+
+  **URL**             /clientes
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER
+
+  **Descripción**     Crea un nuevo cliente en el catálogo.
+  ------------------- -------------------------------------------------------
+
+Request Body
+
+> {
+>
+> \"tipoDocumento\": \"CUIT\",
+>
+> \"numeroDocumento\": \"30123456789\",
+>
+> \"razonSocial\": \"Tech Solutions SRL\",
+>
+> \"condicionIva\": \"RI\",
+>
+> \"domicilio\": \"Av. Libertador 1234, CABA\",
+>
+> \"localidad\": \"CABA\",
+>
+> \"provincia\": \"Buenos Aires\",
+>
+> \"codigoPostal\": \"1425\",
+>
+> \"email\": \"info@techsolutions.com\",
+>
+> \"telefono\": \"11-4567-8900\",
+>
+> \"descuentoPct\": 10.00,
+>
+> \"notas\": \"Cliente desde 2020\"
+>
+> }
+
+Campos requeridos
+
+  ------------------------------------------------------------------------
+  **Campo**         **Tipo**          **Requerido**     **Validaciones**
+  ----------------- ----------------- ----------------- ------------------
+  tipoDocumento     string            Sí                CUIT, CUIL o DNI
+
+  numeroDocumento   string            Sí                Formato válido
+                                                        según tipo
+
+  razonSocial       string            Sí                Máximo 150
+                                                        caracteres
+
+  condicionIva      string            Sí                RI, MO, CF, EX o
+                                                        NR
+
+  domicilio         string            No                Máximo 200
+                                                        caracteres
+
+  email             string            No                Formato email
+                                                        válido
+
+  descuentoPct      decimal           No                Entre 0 y 100
+                                                        (solo planes
+                                                        pagos)
+  ------------------------------------------------------------------------
+
+Errores posibles
+
+  -----------------------------------------------------------------------
+  **Código**              **Error Code**          **Descripción**
+  ----------------------- ----------------------- -----------------------
+  400                     VALIDATION_ERROR        Datos inválidos
+
+  409                     DUPLICATE_DOCUMENT      Ya existe un cliente
+                                                  con ese documento
+
+  422                     PLAN_LIMIT_REACHED      Se alcanzó el límite de
+                                                  clientes del plan
+  -----------------------------------------------------------------------
+
+4.4 Actualizar cliente
+
+  ------------------- -------------------------------------------------------
+  **Método**          PUT
+
+  **URL**             /clientes/{id}
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER
+
+  **Descripción**     Actualiza los datos de un cliente existente.
+  ------------------- -------------------------------------------------------
+
+El request body es igual al de creación. Todos los campos se
+sobrescriben.
+
+4.5 Activar/Desactivar cliente
+
+  ------------------- -------------------------------------------------------
+  **Método**          PATCH
+
+  **URL**             /clientes/{id}/toggle-active
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER
+
+  **Descripción**     Cambia el estado activo/inactivo del cliente.
+  ------------------- -------------------------------------------------------
+
+Response 200 OK
+
+> {
+>
+> \"id\": \"770e8400-e29b-41d4-a716-446655440002\",
+>
+> \"isActive\": false
+>
+> }
+
+4.6 Eliminar cliente
+
+  ------------------- -------------------------------------------------------
+  **Método**          DELETE
+
+  **URL**             /clientes/{id}
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN
+
+  **Descripción**     Elimina un cliente. Si tiene comprobantes asociados, se
+                      marca como eliminado (soft delete).
+  ------------------- -------------------------------------------------------
+
+Response 204 No Content
+
+Sin cuerpo de respuesta.
+
+Errores posibles
+
+  -----------------------------------------------------------------------
+  **Código**              **Error Code**          **Descripción**
+  ----------------------- ----------------------- -----------------------
+  404                     NOT_FOUND               Cliente no encontrado
+
+  403                     FORBIDDEN               Sin permisos para
+                                                  eliminar
+  -----------------------------------------------------------------------
+
+5\. Módulo de Productos/Servicios
+
+Endpoints para gestión del catálogo de productos y servicios. Todos
+requieren autenticación.
+
+5.1 Listar productos
+
+  ------------------- -------------------------------------------------------
+  **Método**          GET
+
+  **URL**             /productos
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER, READONLY
+
+  **Descripción**     Obtiene el listado paginado de productos/servicios del
+                      tenant.
+  ------------------- -------------------------------------------------------
+
+Query Parameters
+
+  -----------------------------------------------------------------------
+  **Parámetro**     **Tipo**          **Requerido**     **Descripción**
+  ----------------- ----------------- ----------------- -----------------
+  search            string            No                Busca en código o
+                                                        descripción
+
+  tipo              string            No                Filtra por tipo:
+                                                        P (Producto) o S
+                                                        (Servicio)
+
+  isActive          boolean           No                Filtra por estado
+                                                        activo/inactivo
+
+  page              integer           No                Número de página
+                                                        (default: 1)
+
+  pageSize          integer           No                Registros por
+                                                        página (default:
+                                                        20)
+  -----------------------------------------------------------------------
+
+Response 200 OK
+
+> {
+>
+> \"data\": \[
+>
+> {
+>
+> \"id\": \"880e8400-e29b-41d4-a716-446655440003\",
+>
+> \"codigo\": \"CONS-01\",
+>
+> \"descripcion\": \"Consultoría IT por hora\",
+>
+> \"tipo\": \"S\",
+>
+> \"precioUnitario\": 25000.00,
+>
+> \"monedaCodigo\": \"ARS\",
+>
+> \"unidadMedida\": \"HS\",
+>
+> \"alicuotaIva\": 21.00,
+>
+> \"descuentoPct\": 5.00,
+>
+> \"isActive\": true
+>
+> }
+>
+> \],
+>
+> \"pagination\": { \"page\": 1, \"pageSize\": 20, \"totalPages\": 2,
+> \"totalCount\": 32 }
+>
+> }
+
+5.2 Crear producto
+
+  ------------------- -------------------------------------------------------
+  **Método**          POST
+
+  **URL**             /productos
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER
+
+  **Descripción**     Crea un nuevo producto o servicio en el catálogo.
+  ------------------- -------------------------------------------------------
+
+Request Body
+
+> {
+>
+> \"codigo\": \"CONS-01\",
+>
+> \"descripcion\": \"Consultoría IT por hora\",
+>
+> \"tipo\": \"S\",
+>
+> \"precioUnitario\": 25000.00,
+>
+> \"monedaId\": \"990e8400-e29b-41d4-a716-446655440010\",
+>
+> \"unidadMedida\": \"HS\",
+>
+> \"alicuotaIva\": 21.00,
+>
+> \"descuentoPct\": 5.00
+>
+> }
+
+Campos
+
+  ------------------------------------------------------------------------
+  **Campo**         **Tipo**          **Requerido**     **Validaciones**
+  ----------------- ----------------- ----------------- ------------------
+  codigo            string            No                Único por tenant
+                                                        (si se provee).
+                                                        Máx 30 caracteres
+
+  descripcion       string            Sí                Máximo 200
+                                                        caracteres
+
+  tipo              string            Sí                P (Producto) o S
+                                                        (Servicio)
+
+  precioUnitario    decimal           Sí                Mayor a 0. Hasta 4
+                                                        decimales
+
+  monedaId          uuid              No                ID de moneda.
+                                                        Default: ARS
+
+  unidadMedida      string            Sí                UN, HS, MES, KG,
+                                                        LT, MT, M2, SRV
+
+  alicuotaIva       decimal           Sí                21, 10.5, 27, 0
+
+  descuentoPct      decimal           No                Entre 0 y 100
+                                                        (solo planes
+                                                        pagos)
+  ------------------------------------------------------------------------
+
+5.3 Gestión de descuentos por cantidad
+
+Los descuentos por cantidad están disponibles solo en planes de
+suscripción.
+
+GET /productos/{id}/descuentos
+
+Obtiene los descuentos por cantidad configurados para un producto.
+
+> {
+>
+> \"data\": \[
+>
+> { \"id\": \"\...\", \"cantidadMinima\": 5, \"descuentoPct\": 5.00 },
+>
+> { \"id\": \"\...\", \"cantidadMinima\": 10, \"descuentoPct\": 10.00 },
+>
+> { \"id\": \"\...\", \"cantidadMinima\": 20, \"descuentoPct\": 15.00 }
+>
+> \]
+>
+> }
+
+POST /productos/{id}/descuentos
+
+Agrega un nuevo nivel de descuento por cantidad.
+
+> // Request
+>
+> { \"cantidadMinima\": 50, \"descuentoPct\": 20.00 }
+>
+> // Response 201
+>
+> { \"id\": \"\...\", \"cantidadMinima\": 50, \"descuentoPct\": 20.00 }
+
+DELETE /productos/{productoId}/descuentos/{descuentoId}
+
+Elimina un nivel de descuento por cantidad. Response: 204 No Content.
+
+6\. Módulo de Comprobantes
+
+Endpoints para emisión y gestión de comprobantes fiscales. Todos
+requieren autenticación.
+
+6.1 Listar comprobantes
+
+  ------------------- -------------------------------------------------------
+  **Método**          GET
+
+  **URL**             /comprobantes
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER, READONLY
+
+  **Descripción**     Obtiene el historial paginado de comprobantes emitidos.
+  ------------------- -------------------------------------------------------
+
+Query Parameters
+
+  -----------------------------------------------------------------------
+  **Parámetro**     **Tipo**          **Requerido**     **Descripción**
+  ----------------- ----------------- ----------------- -----------------
+  clienteId         uuid              No                Filtra por
+                                                        cliente
+
+  tipo              string            No                Tipo: FA, FB, FC,
+                                                        NCA, NCB, NCC,
+                                                        NDA, NDB, NDC, RX
+
+  estado            string            No                Estado: BORRADOR,
+                                                        ERROR, EMITIDA,
+                                                        ENVIADA
+
+  fechaDesde        date              No                Fecha de emisión
+                                                        desde
+                                                        (YYYY-MM-DD)
+
+  fechaHasta        date              No                Fecha de emisión
+                                                        hasta
+                                                        (YYYY-MM-DD)
+
+  page              integer           No                Número de página
+
+  pageSize          integer           No                Registros por
+                                                        página
+  -----------------------------------------------------------------------
+
+Response 200 OK
+
+> {
+>
+> \"data\": \[
+>
+> {
+>
+> \"id\": \"aa0e8400-e29b-41d4-a716-446655440004\",
+>
+> \"tipoComprobante\": \"FC\",
+>
+> \"numeroComprobante\": 123,
+>
+> \"numeroFormateado\": \"C 0001-00000123\",
+>
+> \"fecha\": \"2025-12-27\",
+>
+> \"clienteRazonSocial\": \"Juan Pérez\",
+>
+> \"total\": 50000.00,
+>
+> \"estado\": \"ENVIADA\",
+>
+> \"cae\": \"12345678901234\"
+>
+> }
+>
+> \],
+>
+> \"pagination\": { \"page\": 1, \"pageSize\": 20, \"totalPages\": 8,
+> \"totalCount\": 156 }
+>
+> }
+
+6.2 Obtener comprobante
+
+  ------------------- -------------------------------------------------------
+  **Método**          GET
+
+  **URL**             /comprobantes/{id}
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER, READONLY
+
+  **Descripción**     Obtiene el detalle completo de un comprobante.
+  ------------------- -------------------------------------------------------
+
+Response 200 OK
+
+> {
+>
+> \"id\": \"aa0e8400-e29b-41d4-a716-446655440004\",
+>
+> \"tipoComprobante\": \"FC\",
+>
+> \"numeroComprobante\": 123,
+>
+> \"numeroFormateado\": \"C 0001-00000123\",
+>
+> \"fecha\": \"2025-12-27\",
+>
+> \"puntoVenta\": { \"id\": \"\...\", \"numero\": 1 },
+>
+> \"cliente\": {
+>
+> \"tipoDocumento\": \"DNI\",
+>
+> \"numeroDocumento\": \"12345678\",
+>
+> \"razonSocial\": \"Juan Pérez\",
+>
+> \"condicionIva\": \"CF\",
+>
+> \"domicilio\": \"\...\"
+>
+> },
+>
+> \"detalles\": \[
+>
+> {
+>
+> \"orden\": 1,
+>
+> \"codigo\": \"CONS-01\",
+>
+> \"descripcion\": \"Consultoría IT\",
+>
+> \"cantidad\": 5,
+>
+> \"unidadMedida\": \"HS\",
+>
+> \"precioUnitario\": 25000.00,
+>
+> \"descuentoPct\": 10.00,
+>
+> \"descuentoOrigen\": \"C\",
+>
+> \"subtotal\": 112500.00,
+>
+> \"alicuotaIva\": 21.00,
+>
+> \"montoIva\": 0,
+>
+> \"total\": 112500.00
+>
+> }
+>
+> \],
+>
+> \"subtotal\": 112500.00,
+>
+> \"totalIva\": 0,
+>
+> \"total\": 112500.00,
+>
+> \"moneda\": { \"codigo\": \"ARS\", \"simbolo\": \"\$\" },
+>
+> \"tipoCambio\": 1,
+>
+> \"cae\": \"12345678901234\",
+>
+> \"caeVencimiento\": \"2026-01-06\",
+>
+> \"estado\": \"ENVIADA\",
+>
+> \"pdfUrl\": \"/comprobantes/aa0e\.../pdf\",
+>
+> \"observaciones\": null,
+>
+> \"createdAt\": \"2025-12-27T10:30:00Z\"
+>
+> }
+
+6.3 Emitir comprobante
+
+  ------------------- -------------------------------------------------------
+  **Método**          POST
+
+  **URL**             /comprobantes
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER
+
+  **Descripción**     Emite un nuevo comprobante fiscal. Conecta con ARCA
+                      para obtener CAE.
+  ------------------- -------------------------------------------------------
+
+Request Body
+
+> {
+>
+> \"puntoVentaId\": \"bb0e8400-e29b-41d4-a716-446655440005\",
+>
+> \"clienteId\": \"770e8400-e29b-41d4-a716-446655440002\",
+>
+> \"clienteOcasional\": null,
+>
+> \"fecha\": \"2025-12-27\",
+>
+> \"monedaId\": \"990e8400-e29b-41d4-a716-446655440010\",
+>
+> \"tipoCambio\": 1,
+>
+> \"observaciones\": \"Consultoría mes de diciembre\",
+>
+> \"detalles\": \[
+>
+> {
+>
+> \"productoId\": \"880e8400-e29b-41d4-a716-446655440003\",
+>
+> \"cantidad\": 5,
+>
+> \"precioUnitario\": 25000.00,
+>
+> \"descuentoPct\": 10.00
+>
+> },
+>
+> {
+>
+> \"productoId\": null,
+>
+> \"descripcion\": \"Servicio adicional\",
+>
+> \"cantidad\": 1,
+>
+> \"precioUnitario\": 15000.00,
+>
+> \"unidadMedida\": \"SRV\",
+>
+> \"alicuotaIva\": 21.00,
+>
+> \"descuentoPct\": 0
+>
+> }
+>
+> \]
+>
+> }
+
+Cliente ocasional (si clienteId es null)
+
+> {
+>
+> \"clienteOcasional\": {
+>
+> \"tipoDocumento\": \"DNI\",
+>
+> \"numeroDocumento\": \"12345678\",
+>
+> \"razonSocial\": \"Consumidor Final\",
+>
+> \"condicionIva\": \"CF\",
+>
+> \"domicilio\": \"\...\",
+>
+> \"guardarCliente\": true
+>
+> }
+>
+> }
+
+Response 201 Created
+
+> {
+>
+> \"id\": \"aa0e8400-e29b-41d4-a716-446655440004\",
+>
+> \"tipoComprobante\": \"FC\",
+>
+> \"numeroComprobante\": 123,
+>
+> \"numeroFormateado\": \"C 0001-00000123\",
+>
+> \"fecha\": \"2025-12-27\",
+>
+> \"total\": 127500.00,
+>
+> \"cae\": \"12345678901234\",
+>
+> \"caeVencimiento\": \"2026-01-06\",
+>
+> \"estado\": \"EMITIDA\",
+>
+> \"pdfUrl\": \"/comprobantes/aa0e\.../pdf\"
+>
+> }
+
+Errores posibles
+
+  -----------------------------------------------------------------------
+  **Código**              **Error Code**          **Descripción**
+  ----------------------- ----------------------- -----------------------
+  400                     VALIDATION_ERROR        Datos inválidos o
+                                                  incompletos
+
+  422                     PLAN_LIMIT_REACHED      Límite de facturas
+                                                  mensuales alcanzado
+
+  422                     ARCA_ERROR              Error al conectar con
+                                                  ARCA (detalle en
+                                                  mensaje)
+
+  422                     INVALID_INVOICE_TYPE    Tipo de comprobante
+                                                  inválido para las
+                                                  condiciones fiscales
+  -----------------------------------------------------------------------
+
+6.4 Emitir Nota de Crédito/Débito
+
+  ----------------- -------------------------------------------------------
+  **Método**        POST
+
+  **URL**           /comprobantes
+
+  **Descripción**   Para NC/ND, incluir referencia al comprobante original.
+  ----------------- -------------------------------------------------------
+
+Request adicional para NC/ND
+
+> {
+>
+> \"tipoComprobante\": \"NCC\",
+>
+> \"comprobanteRelId\": \"aa0e8400-e29b-41d4-a716-446655440004\",
+>
+> \"\...\": \"resto de campos igual que factura\"
+>
+> }
+
+6.5 Acciones sobre comprobantes
+
+GET /comprobantes/{id}/pdf
+
+Descarga el PDF del comprobante. Response: application/pdf (binary).
+
+POST /comprobantes/{id}/enviar-email
+
+Envía el comprobante por email al cliente.
+
+> // Request (opcional - usa email del cliente si no se provee)
+>
+> { \"email\": \"otro@email.com\", \"mensaje\": \"Adjunto factura\...\"
+> }
+>
+> // Response 200
+>
+> { \"message\": \"Email enviado correctamente\", \"estado\":
+> \"ENVIADA\" }
+
+DELETE /comprobantes/{id}
+
+Elimina un comprobante. Solo permitido para estado BORRADOR o ERROR.
+
+7\. Módulo de Reportes
+
+Endpoints para consulta de reportes y estadísticas.
+
+7.1 Facturación mensual
+
+  ------------------- -------------------------------------------------------
+  **Método**          GET
+
+  **URL**             /reportes/facturacion-mensual
+
+  **Autenticación**   Requerida
+
+  **Permisos**        OWNER, ADMIN, USER, READONLY
+
+  **Descripción**     Obtiene el resumen de facturación por mes para un año.
+  ------------------- -------------------------------------------------------
+
+Query Parameters
+
+  -----------------------------------------------------------------------
+  **Parámetro**     **Tipo**          **Requerido**     **Descripción**
+  ----------------- ----------------- ----------------- -----------------
+  anio              integer           No                Año a consultar
+                                                        (default: año
+                                                        actual)
+
+  -----------------------------------------------------------------------
+
+Response 200 OK
+
+> {
+>
+> \"anio\": 2025,
+>
+> \"meses\": \[
+>
+> { \"mes\": 1, \"nombreMes\": \"Enero\", \"cantidadFacturas\": 15,
+> \"totalFacturado\": 875000.00 },
+>
+> { \"mes\": 2, \"nombreMes\": \"Febrero\", \"cantidadFacturas\": 18,
+> \"totalFacturado\": 920000.00 },
+>
+> \"\...\"
+>
+> \],
+>
+> \"totalAnual\": {
+>
+> \"cantidadFacturas\": 187,
+>
+> \"totalFacturado\": 9450000.00
+>
+> }
+>
+> }
+
+7.2 Dashboard
+
+  ------------------- -------------------------------------------------------
+  **Método**          GET
+
+  **URL**             /reportes/dashboard
+
+  **Autenticación**   Requerida
+
+  **Descripción**     Obtiene los datos para el dashboard principal.
+  ------------------- -------------------------------------------------------
+
+Response 200 OK
+
+> {
+>
+> \"mesActual\": {
+>
+> \"mes\": \"Diciembre 2025\",
+>
+> \"cantidadFacturas\": 23,
+>
+> \"totalFacturado\": 1250000.00
+>
+> },
+>
+> \"pendientesEnvio\": 3,
+>
+> \"ultimasFacturas\": \[
+>
+> {
+>
+> \"id\": \"\...\",
+>
+> \"fecha\": \"2025-12-27\",
+>
+> \"clienteRazonSocial\": \"Juan Pérez\",
+>
+> \"total\": 50000.00,
+>
+> \"estado\": \"ENVIADA\"
+>
+> }
+>
+> \],
+>
+> \"limitesPlan\": {
+>
+> \"clientesUsados\": 25,
+>
+> \"clientesMax\": 30,
+>
+> \"productosUsados\": 18,
+>
+> \"productosMax\": 50,
+>
+> \"facturasUsadas\": 23,
+>
+> \"facturasMax\": 30
+>
+> }
+>
+> }
+
+8\. Módulo de Configuración
+
+Endpoints para configuración de cuenta y datos fiscales.
+
+8.1 Perfil de usuario
+
+GET /me
+
+Obtiene los datos del usuario autenticado.
+
+> {
+>
+> \"id\": \"550e8400-e29b-41d4-a716-446655440000\",
+>
+> \"email\": \"usuario@ejemplo.com\",
+>
+> \"nombre\": \"Juan Pérez\",
+>
+> \"rol\": \"OWNER\",
+>
+> \"emailVerificado\": true,
+>
+> \"ultimoLogin\": \"2025-12-27T08:30:00Z\"
+>
+> }
+
+PUT /me
+
+Actualiza los datos del usuario.
+
+> // Request
+>
+> { \"nombre\": \"Juan Pablo Pérez\" }
+>
+> // Response 200
+>
+> { \"id\": \"\...\", \"nombre\": \"Juan Pablo Pérez\", \"\...\" }
+
+PUT /me/password
+
+Cambia la contraseña del usuario.
+
+> // Request
+>
+> {
+>
+> \"currentPassword\": \"PasswordActual123\",
+>
+> \"newPassword\": \"NuevaPassword456\",
+>
+> \"confirmPassword\": \"NuevaPassword456\"
+>
+> }
+
+8.2 Datos fiscales (Tenant)
+
+GET /tenant
+
+Obtiene los datos fiscales del tenant. Requiere rol OWNER.
+
+> {
+>
+> \"id\": \"660e8400-e29b-41d4-a716-446655440001\",
+>
+> \"cuit\": \"20123456789\",
+>
+> \"razonSocial\": \"Juan Pérez\",
+>
+> \"nombreFantasia\": null,
+>
+> \"condicionIva\": \"MO\",
+>
+> \"domicilio\": \"Av. Corrientes 1234, CABA\",
+>
+> \"localidad\": \"CABA\",
+>
+> \"provincia\": \"Buenos Aires\",
+>
+> \"codigoPostal\": \"1043\",
+>
+> \"email\": \"contacto@ejemplo.com\",
+>
+> \"telefono\": \"11-1234-5678\",
+>
+> \"fechaInicioActividades\": \"2020-01-15\",
+>
+> \"logo\": null,
+>
+> \"plan\": {
+>
+> \"codigo\": \"FREE\",
+>
+> \"nombre\": \"Gratuito\",
+>
+> \"maxClientes\": 30,
+>
+> \"maxProductos\": 50,
+>
+> \"maxFacturasMes\": 30
+>
+> }
+>
+> }
+
+PUT /tenant
+
+Actualiza los datos fiscales. Requiere rol OWNER. El CUIT y condición
+IVA no son modificables.
+
+8.3 Puntos de venta
+
+GET /puntos-venta
+
+Lista los puntos de venta del tenant.
+
+> {
+>
+> \"data\": \[
+>
+> {
+>
+> \"id\": \"bb0e8400-e29b-41d4-a716-446655440005\",
+>
+> \"numero\": 1,
+>
+> \"nombre\": \"Casa central\",
+>
+> \"domicilio\": \"Av. Corrientes 1234\",
+>
+> \"isDefault\": true,
+>
+> \"isActive\": true
+>
+> }
+>
+> \]
+>
+> }
+
+POST /puntos-venta
+
+Crea un nuevo punto de venta. Disponible solo en planes pagos.
+
+9\. Módulo de Importación
+
+Endpoints para importación masiva de datos desde archivos CSV/Excel.
+
+9.1 Importar clientes
+
+POST /import/clientes/preview
+
+Sube un archivo y retorna una previsualización con validaciones.
+
+  ------------------ -------------------------------------------------------
+  **Content-Type**   multipart/form-data
+
+  **Campo**          file (archivo CSV o Excel)
+  ------------------ -------------------------------------------------------
+
+Response 200 OK
+
+> {
+>
+> \"totalRegistros\": 50,
+>
+> \"validos\": 48,
+>
+> \"conErrores\": 2,
+>
+> \"preview\": \[
+>
+> {
+>
+> \"fila\": 1,
+>
+> \"tipoDocumento\": \"CUIT\",
+>
+> \"numeroDocumento\": \"20123456789\",
+>
+> \"razonSocial\": \"Cliente Uno\",
+>
+> \"condicionIva\": \"RI\",
+>
+> \"estado\": \"VALIDO\",
+>
+> \"errores\": \[\]
+>
+> },
+>
+> {
+>
+> \"fila\": 2,
+>
+> \"tipoDocumento\": \"CUIT\",
+>
+> \"numeroDocumento\": \"301234567\",
+>
+> \"razonSocial\": \"Cliente Dos\",
+>
+> \"condicionIva\": \"RI\",
+>
+> \"estado\": \"ERROR\",
+>
+> \"errores\": \[\"CUIT inválido: dígito verificador incorrecto\"\]
+>
+> }
+>
+> \],
+>
+> \"importToken\": \"temp_abc123\...\"
+>
+> }
+
+POST /import/clientes/confirm
+
+Confirma la importación de los registros válidos.
+
+> // Request
+>
+> { \"importToken\": \"temp_abc123\...\" }
+>
+> // Response 200
+>
+> {
+>
+> \"importados\": 48,
+>
+> \"omitidos\": 2,
+>
+> \"message\": \"Se importaron 48 clientes correctamente\"
+>
+> }
+
+9.2 Importar productos
+
+Mismo flujo que clientes: POST /import/productos/preview y POST
+/import/productos/confirm.
+
+9.3 Descargar plantillas
+
+GET /import/plantillas/clientes
+
+Descarga la plantilla CSV para importación de clientes.
+
+  -----------------------------------------------------------------------
+  **Query Param**         **Valores**             **Descripción**
+  ----------------------- ----------------------- -----------------------
+  formato                 csv, xlsx               Formato del archivo
+                                                  (default: csv)
+
+  -----------------------------------------------------------------------
+
+GET /import/plantillas/productos
+
+Descarga la plantilla CSV para importación de productos.
+
+10\. Catálogos y Referencias
+
+Endpoints para obtener datos de referencia del sistema.
+
+10.1 Monedas
+
+GET /catalogos/monedas
+
+> \[
+>
+> { \"id\": \"\...\", \"codigo\": \"ARS\", \"nombre\": \"Peso
+> Argentino\", \"simbolo\": \"\$\", \"isDefault\": true },
+>
+> { \"id\": \"\...\", \"codigo\": \"USD\", \"nombre\": \"Dólar
+> Estadounidense\", \"simbolo\": \"US\$\", \"isDefault\": false }
+>
+> \]
+
+10.2 Condiciones IVA
+
+GET /catalogos/condiciones-iva
+
+> \[
+>
+> { \"codigo\": \"RI\", \"descripcion\": \"Responsable Inscripto\" },
+>
+> { \"codigo\": \"MO\", \"descripcion\": \"Monotributista\" },
+>
+> { \"codigo\": \"CF\", \"descripcion\": \"Consumidor Final\" },
+>
+> { \"codigo\": \"EX\", \"descripcion\": \"Exento\" },
+>
+> { \"codigo\": \"NR\", \"descripcion\": \"No Responsable\" }
+>
+> \]
+
+10.3 Tipos de documento
+
+GET /catalogos/tipos-documento
+
+> \[
+>
+> { \"codigo\": \"CUIT\", \"descripcion\": \"CUIT\", \"longitud\": 11 },
+>
+> { \"codigo\": \"CUIL\", \"descripcion\": \"CUIL\", \"longitud\": 11 },
+>
+> { \"codigo\": \"DNI\", \"descripcion\": \"DNI\", \"longitud\": 8 }
+>
+> \]
+
+10.4 Unidades de medida
+
+GET /catalogos/unidades-medida
+
+> \[
+>
+> { \"codigo\": \"UN\", \"descripcion\": \"Unidad\" },
+>
+> { \"codigo\": \"HS\", \"descripcion\": \"Hora\" },
+>
+> { \"codigo\": \"MES\", \"descripcion\": \"Mes\" },
+>
+> { \"codigo\": \"KG\", \"descripcion\": \"Kilogramo\" },
+>
+> { \"codigo\": \"LT\", \"descripcion\": \"Litro\" },
+>
+> { \"codigo\": \"MT\", \"descripcion\": \"Metro\" },
+>
+> { \"codigo\": \"M2\", \"descripcion\": \"Metro cuadrado\" },
+>
+> { \"codigo\": \"SRV\", \"descripcion\": \"Servicio\" }
+>
+> \]
+
+10.5 Alícuotas IVA
+
+GET /catalogos/alicuotas-iva
+
+> \[
+>
+> { \"valor\": 21.00, \"descripcion\": \"21%\" },
+>
+> { \"valor\": 10.50, \"descripcion\": \"10.5%\" },
+>
+> { \"valor\": 27.00, \"descripcion\": \"27%\" },
+>
+> { \"valor\": 0, \"descripcion\": \"0% - Exento\" }
+>
+> \]
+
+Apéndice A: Resumen de Endpoints
+
+  ----------------------------------------------------------------------------------
+  **Método**              **Endpoint**                       **Descripción**
+  ----------------------- ---------------------------------- -----------------------
+  POST                    /auth/register                     Registro de usuario
+
+  POST                    /auth/login                        Login
+
+  POST                    /auth/refresh                      Refresh token
+
+  POST                    /auth/verify-email                 Verificar email
+
+  POST                    /auth/forgot-password              Solicitar recuperación
+
+  POST                    /auth/reset-password               Restablecer contraseña
+
+                                                             
+
+  GET                     /clientes                          Listar clientes
+
+  GET                     /clientes/{id}                     Obtener cliente
+
+  POST                    /clientes                          Crear cliente
+
+  PUT                     /clientes/{id}                     Actualizar cliente
+
+  PATCH                   /clientes/{id}/toggle-active       Activar/Desactivar
+
+  DELETE                  /clientes/{id}                     Eliminar cliente
+
+                                                             
+
+  GET                     /productos                         Listar productos
+
+  GET                     /productos/{id}                    Obtener producto
+
+  POST                    /productos                         Crear producto
+
+  PUT                     /productos/{id}                    Actualizar producto
+
+  DELETE                  /productos/{id}                    Eliminar producto
+
+  GET                     /productos/{id}/descuentos         Listar descuentos
+                                                             cantidad
+
+  POST                    /productos/{id}/descuentos         Crear descuento
+                                                             cantidad
+
+  DELETE                  /productos/{id}/descuentos/{did}   Eliminar descuento
+
+                                                             
+
+  GET                     /comprobantes                      Listar comprobantes
+
+  GET                     /comprobantes/{id}                 Obtener comprobante
+
+  POST                    /comprobantes                      Emitir comprobante
+
+  GET                     /comprobantes/{id}/pdf             Descargar PDF
+
+  POST                    /comprobantes/{id}/enviar-email    Enviar por email
+
+  DELETE                  /comprobantes/{id}                 Eliminar borrador
+
+                                                             
+
+  GET                     /reportes/dashboard                Dashboard
+
+  GET                     /reportes/facturacion-mensual      Facturación mensual
+
+                                                             
+
+  GET                     /me                                Perfil usuario
+
+  PUT                     /me                                Actualizar perfil
+
+  PUT                     /me/password                       Cambiar contraseña
+
+  GET                     /tenant                            Datos fiscales
+
+  PUT                     /tenant                            Actualizar tenant
+
+  GET                     /puntos-venta                      Listar puntos venta
+
+  POST                    /puntos-venta                      Crear punto venta
+
+                                                             
+
+  POST                    /import/clientes/preview           Preview importación
+
+  POST                    /import/clientes/confirm           Confirmar importación
+
+  GET                     /import/plantillas/clientes        Descargar plantilla
+
+                                                             
+
+  GET                     /catalogos/monedas                 Catálogo monedas
+
+  GET                     /catalogos/condiciones-iva         Catálogo condiciones
+                                                             IVA
+
+  GET                     /catalogos/tipos-documento         Catálogo tipos
+                                                             documento
+
+  GET                     /catalogos/unidades-medida         Catálogo unidades
+
+  GET                     /catalogos/alicuotas-iva           Catálogo alícuotas
+  ----------------------------------------------------------------------------------
+
+Historial de Revisiones
+
+  -----------------------------------------------------------------------
+  **Versión**       **Fecha**         **Autor**         **Descripción**
+  ----------------- ----------------- ----------------- -----------------
+  1.0               Diciembre 2025    Pablo / Claude    Versión inicial
+
+  -----------------------------------------------------------------------

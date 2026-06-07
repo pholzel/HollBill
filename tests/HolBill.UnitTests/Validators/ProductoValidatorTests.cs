@@ -453,30 +453,32 @@ public class ProductoValidatorTests
 
     private static CreateProductoRequest CreateValidCreateRequest()
     {
-        return new CreateProductoRequest(
-            Codigo: "PROD-001",
-            Descripcion: "Producto de prueba",
-            Tipo: "P",
-            PrecioUnitario: 1000.00m,
-            MonedaId: null,
-            UnidadMedida: "UN",
-            AlicuotaIva: 21,
-            DescuentoPct: null
-        );
+        return new CreateProductoRequest
+        {
+            Codigo = "PROD-001",
+            Descripcion = "Producto de prueba",
+            Tipo = "P",
+            PrecioUnitario = 1000.00m,
+            MonedaId = null,
+            UnidadMedida = "UN",
+            AlicuotaIva = 21,
+            DescuentoPct = null
+        };
     }
 
     private static UpdateProductoRequest CreateValidUpdateRequest()
     {
-        return new UpdateProductoRequest(
-            Codigo: "PROD-001",
-            Descripcion: "Producto actualizado",
-            Tipo: "P",
-            PrecioUnitario: 1500.00m,
-            MonedaId: null,
-            UnidadMedida: "UN",
-            AlicuotaIva: 21,
-            DescuentoPct: 10
-        );
+        return new UpdateProductoRequest
+        {
+            Codigo = "PROD-001",
+            Descripcion = "Producto actualizado",
+            Tipo = "P",
+            PrecioUnitario = 1500.00m,
+            MonedaId = null,
+            UnidadMedida = "UN",
+            AlicuotaIva = 21,
+            DescuentoPct = 10
+        };
     }
 
     #endregion

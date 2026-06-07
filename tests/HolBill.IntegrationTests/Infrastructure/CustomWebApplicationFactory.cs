@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -16,7 +18,7 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.ConfigureServices(services =>
+        builder.ConfigureTestServices(services =>
         {
             // Remover el DbContext existente
             var descriptor = services.SingleOrDefault(
@@ -34,8 +36,12 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
             services.AddDbContext<HolBillDbContext>((container, options) =>
             {
                 var currentUserService = container.GetService<ICurrentUserService>();
-                options.UseInMemoryDatabase(_databaseName);
+                options.UseInMemoryDatabase(_databaseName)
+                    .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning));
             });
+
+            // Deshabilitar autorización en tests - permite todos los requests
+            services.AddSingleton<IAuthorizationHandler, AllowAnonymousHandler>();
 
             // Reemplazar ICurrentUserService con una versión de test
             services.RemoveAll<ICurrentUserService>();
@@ -57,6 +63,13 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
 
     private static void SeedTestData(HolBillDbContext context)
     {
+        // Verificar si ya existen datos de test
+        if (context.PlanLimits.Any(p => p.Id == TestConstants.PlanGratuitoId))
+            return; // Ya se hizo seed
+
+        // Instanciar PasswordHasher para hashear el password de test
+        var passwordHasher = new HolBill.Infrastructure.Identity.PasswordHasher();
+
         // Plan gratuito
         var planGratuito = new HolBill.Domain.Entities.PlanLimit
         {
@@ -120,7 +133,8 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
             RazonSocial = "Test Company SRL",
             CondicionIva = CondicionIva.RI,
             Domicilio = "Av. Test 123",
-            FechaInicioAct = new DateOnly(2020, 1, 1),
+            Email = "test@example.com",
+            FechaInicioActividades = new DateOnly(2020, 1, 1),
             IsActive = true,
             IsDeleted = false,
             CreatedAt = DateTime.UtcNow
@@ -128,13 +142,13 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
 
         context.Tenants.Add(tenant);
 
-        // Usuario de test
+        // Usuario de test con password "Test123!"
         var user = new HolBill.Domain.Entities.User
         {
             Id = TestConstants.UserId,
             TenantId = tenant.Id,
             Email = "test@example.com",
-            PasswordHash = "$argon2id$v=19$m=65536,t=3,p=4$dGVzdHNhbHQ$dGVzdGhhc2g", // Hash de prueba
+            PasswordHash = passwordHasher.Hash("Test123!"), // Hash del password "Test123!"
             Nombre = "Usuario Test",
             Rol = RolUsuario.OWNER,
             EmailVerificado = true,
@@ -161,6 +175,45 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
 
         context.PuntosVenta.Add(puntoVenta);
 
+        // Producto de prueba
+        var producto = new HolBill.Domain.Entities.Producto
+        {
+            Id = TestConstants.ProductoId,
+            TenantId = tenant.Id,
+            Codigo = "PROD-001",
+            Descripcion = "Producto de Prueba",
+            Tipo = HolBill.Domain.Enums.TipoProducto.P,
+            PrecioUnitario = 100.00m,
+            MonedaId = monedaArs.Id,
+            UnidadMedida = HolBill.Domain.Enums.UnidadMedida.UN,
+            AlicuotaIva = 21.00m,
+            IsActive = true,
+            IsDeleted = false,
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = user.Id
+        };
+
+        context.Productos.Add(producto);
+
+        // Cliente de prueba
+        var cliente = new HolBill.Domain.Entities.Cliente
+        {
+            Id = TestConstants.ClienteId,
+            TenantId = tenant.Id,
+            TipoDocumento = HolBill.Domain.Enums.TipoDocumento.CUIT,
+            NumeroDocumento = "20123456780",
+            RazonSocial = "Cliente de Prueba SA",
+            CondicionIva = CondicionIva.RI,
+            Domicilio = "Av. Prueba 123",
+            Email = "cliente@test.com",
+            IsActive = true,
+            IsDeleted = false,
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = user.Id
+        };
+
+        context.Clientes.Add(cliente);
+
         context.SaveChanges();
     }
 }
@@ -169,7 +222,8 @@ public class TestCurrentUserService : ICurrentUserService
 {
     public Guid UserId => TestConstants.UserId;
     public Guid TenantId => TestConstants.TenantId;
-    public RolUsuario Rol => RolUsuario.OWNER;
+    public string Email => "test@test.com";
+    public string Rol => "OWNER";
     public bool IsAuthenticated => true;
 }
 
@@ -181,4 +235,22 @@ public static class TestConstants
     public static readonly Guid PlanProfesionalId = Guid.Parse("44444444-4444-4444-4444-444444444444");
     public static readonly Guid MonedaArsId = Guid.Parse("55555555-5555-5555-5555-555555555555");
     public static readonly Guid PuntoVentaId = Guid.Parse("66666666-6666-6666-6666-666666666666");
+    public static readonly Guid ProductoId = Guid.Parse("77777777-7777-7777-7777-777777777777");
+    public static readonly Guid ClienteId = Guid.Parse("88888888-8888-8888-8888-888888888888");
+}
+
+/// <summary>
+/// Handler de autorización que permite todos los requests en tests
+/// </summary>
+public class AllowAnonymousHandler : IAuthorizationHandler
+{
+    public Task HandleAsync(AuthorizationHandlerContext context)
+    {
+        foreach (var requirement in context.PendingRequirements.ToList())
+        {
+            context.Succeed(requirement);
+        }
+
+        return Task.CompletedTask;
+    }
 }

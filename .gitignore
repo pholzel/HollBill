@@ -1,0 +1,100 @@
+# Build results
+**/bin/
+**/obj/
+**/out/
+
+# Publish outputs (en cualquier nivel)
+publish/
+# También en raíz
+/publish/
+
+# User-specific files
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+
+# IDE settings
+/.vs
+/.vscode
+/.idea
+/.history
+
+# Logs
+*.log
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+*.nuget.props
+*.nuget.targets
+
+# Node
+node_modules/
+
+# Dotnet tools
+/.dotnet-tools
+
+# Configuración local sensible
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.json
+
+# Test results
+/TestResults
+*.trx
+*.coverage
+*.coveragexml
+
+# Backup & temp files
+*.bak
+*.tmp
+*.temp
+*.swp
+
+# Coverage tools
+/coverage
+/.coverage
+.coverageinfo
+lcov.info
+
+# Publish profiles
+/Properties/PublishProfiles
+
+# Docker
+docker-compose.override.yml
+
+# Rider
+*.iml
+.idea/
+*.ipr
+*.iws
+
+# Resharper
+/_ReSharper*
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# Others
+*.dbmdl
+*.jfm
+
+# Customs
+/files
+
+# Claude Code temp files
+tmpclaude-*
+nul
+
+# Test output files
+test-full-output.txt
+test-results.txt
+final-test-output.txt
+reporte-tests-integration.md
+REPORTE_TESTS_INTEGRATION.md
+tests/**/*test-output.txt
+
+# Dev storage
+**/storage-dev/

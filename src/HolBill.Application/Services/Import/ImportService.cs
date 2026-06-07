@@ -112,9 +112,30 @@ public class ImportService : IImportService
         {
             foreach (var row in validRows)
             {
+                // Validar enums
+                TipoDocumento tipoDocumento;
+                try
+                {
+                    tipoDocumento = row.TipoDocumento!.FromDescription<TipoDocumento>();
+                }
+                catch (ArgumentException ex)
+                {
+                    throw new ValidationException("TIPO_DOCUMENTO_INVALIDO", $"Error en fila {row.NumeroDocumento}: {ex.Message}");
+                }
+
+                CondicionIva condicionIva;
+                try
+                {
+                    condicionIva = Enum.Parse<CondicionIva>(row.CondicionIva!);
+                }
+                catch (ArgumentException ex)
+                {
+                    throw new ValidationException("CONDICION_IVA_INVALIDA", $"Error en fila {row.NumeroDocumento}: {ex.Message}");
+                }
+
                 // Verificar duplicado nuevamente
                 if (await _unitOfWork.Clientes.ExisteDocumentoAsync(
-                    _currentUser.TenantId, row.TipoDocumento!.FromDescription<TipoDocumento>(), row.NumeroDocumento!, null, ct))
+                    _currentUser.TenantId, tipoDocumento, row.NumeroDocumento!, null, ct))
                 {
                     omitidos++;
                     continue;
@@ -124,10 +145,10 @@ public class ImportService : IImportService
                 {
                     Id = Guid.NewGuid(),
                     TenantId = _currentUser.TenantId,
-                    TipoDocumento = row.TipoDocumento!.FromDescription<TipoDocumento>(),
+                    TipoDocumento = tipoDocumento,
                     NumeroDocumento = row.NumeroDocumento!,
                     RazonSocial = row.RazonSocial!,
-                    CondicionIva = Enum.Parse<CondicionIva>(row.CondicionIva!),
+                    CondicionIva = condicionIva,
                     Email = row.Email,
                     Telefono = row.Telefono,
                     Domicilio = row.Domicilio,
@@ -256,16 +277,37 @@ public class ImportService : IImportService
                     }
                 }
 
+                // Validar enums
+                TipoProducto tipo;
+                try
+                {
+                    tipo = row.Tipo!.FromDescription<TipoProducto>();
+                }
+                catch (ArgumentException ex)
+                {
+                    throw new ValidationException("TIPO_INVALIDO", $"Error en fila {row.Codigo}: {ex.Message}");
+                }
+
+                UnidadMedida unidadMedida;
+                try
+                {
+                    unidadMedida = row.UnidadMedida!.FromDescription<UnidadMedida>();
+                }
+                catch (ArgumentException ex)
+                {
+                    throw new ValidationException("UNIDAD_MEDIDA_INVALIDA", $"Error en fila {row.Codigo}: {ex.Message}");
+                }
+
                 var producto = new Producto
                 {
                     Id = Guid.NewGuid(),
                     TenantId = _currentUser.TenantId,
                     Codigo = row.Codigo,
                     Descripcion = row.Descripcion!,
-                    Tipo = row.Tipo!.FromDescription<TipoProducto>(),
+                    Tipo = tipo,
                     PrecioUnitario = row.PrecioUnitario!.Value,
                     MonedaId = monedaDefault.Id,
-                    UnidadMedida = row.UnidadMedida!.FromDescription<UnidadMedida>(),
+                    UnidadMedida = unidadMedida,
                     AlicuotaIva = row.AlicuotaIva!.Value,
                     IsActive = true,
                     IsDeleted = false,

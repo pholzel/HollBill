@@ -66,13 +66,13 @@ public class ClienteRepository : Repository<Cliente>, IClienteRepository
 
     /// <inheritdoc />
     public async Task<IEnumerable<Cliente>> SearchAsync(
-        Guid tenantId, 
-        string? search, 
-        CondicionIva? condicion, 
-        bool? isActive, 
+        Guid tenantId,
+        string? search,
+        CondicionIva? condicion,
+        bool? isActive,
         CancellationToken ct = default)
     {
-        var query = _dbSet.Where(c => c.TenantId == tenantId);
+        var query = _dbSet.Where(c => c.TenantId == tenantId && !c.IsDeleted);
 
         if (!string.IsNullOrWhiteSpace(search))
         {

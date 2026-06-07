@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using HolBill.IntegrationTests.Infrastructure;
+using Xunit;
 
 namespace HolBill.IntegrationTests.Controllers;
 
@@ -18,14 +19,15 @@ public class ClientesControllerTests : IntegrationTestBase
     public async Task GetAll_ReturnsEmptyList_WhenNoClientes()
     {
         // Act
-        var response = await GetResponseAsync("/v1/clientes");
+        var response = await GetResponseAsync("/api/v1/clientes");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var result = await response.Content.ReadFromJsonAsync<PaginatedResponse<ClienteDto>>(JsonOptions);
         result.Should().NotBeNull();
-        result!.Data.Should().BeEmpty();
-        result.Pagination.TotalCount.Should().Be(0);
+        // El seed crea 1 cliente de prueba
+        result!.Data.Should().HaveCount(1);
+        result.Pagination.TotalCount.Should().Be(1);
     }
 
     [Fact]
@@ -33,10 +35,10 @@ public class ClientesControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidClienteRequest();
-        await PostResponseAsync("/v1/clientes", createRequest);
+        await PostResponseAsync("/api/v1/clientes", createRequest);
 
         // Act
-        var response = await GetResponseAsync("/v1/clientes");
+        var response = await GetResponseAsync("/api/v1/clientes");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -50,10 +52,10 @@ public class ClientesControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidClienteRequest("Empresa Única Test");
-        await PostResponseAsync("/v1/clientes", createRequest);
+        await PostResponseAsync("/api/v1/clientes", createRequest);
 
         // Act
-        var response = await GetResponseAsync("/v1/clientes?search=Única");
+        var response = await GetResponseAsync("/api/v1/clientes?search=Única");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -68,10 +70,10 @@ public class ClientesControllerTests : IntegrationTestBase
         // Arrange
         var createRequest = CreateValidClienteRequest();
         createRequest.CondicionIva = "MO";
-        await PostResponseAsync("/v1/clientes", createRequest);
+        await PostResponseAsync("/api/v1/clientes", createRequest);
 
         // Act
-        var response = await GetResponseAsync("/v1/clientes?condicionIva=MO");
+        var response = await GetResponseAsync("/api/v1/clientes?condicionIva=MO");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -89,11 +91,11 @@ public class ClientesControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidClienteRequest();
-        var createResponse = await PostResponseAsync("/v1/clientes", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/clientes", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ClienteDto>(JsonOptions);
 
         // Act
-        var response = await GetResponseAsync($"/v1/clientes/{created!.Id}");
+        var response = await GetResponseAsync($"/api/v1/clientes/{created!.Id}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -107,7 +109,7 @@ public class ClientesControllerTests : IntegrationTestBase
     public async Task GetById_ReturnsNotFound_WhenNotExists()
     {
         // Act
-        var response = await GetResponseAsync($"/v1/clientes/{Guid.NewGuid()}");
+        var response = await GetResponseAsync($"/api/v1/clientes/{Guid.NewGuid()}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -124,7 +126,7 @@ public class ClientesControllerTests : IntegrationTestBase
         var request = CreateValidClienteRequest();
 
         // Act
-        var response = await PostResponseAsync("/v1/clientes", request);
+        var response = await PostResponseAsync("/api/v1/clientes", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -143,7 +145,7 @@ public class ClientesControllerTests : IntegrationTestBase
         request.NumeroDocumento = "12345678901"; // CUIT inválido
 
         // Act
-        var response = await PostResponseAsync("/v1/clientes", request);
+        var response = await PostResponseAsync("/api/v1/clientes", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -162,7 +164,7 @@ public class ClientesControllerTests : IntegrationTestBase
         };
 
         // Act
-        var response = await PostResponseAsync("/v1/clientes", request);
+        var response = await PostResponseAsync("/api/v1/clientes", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -173,10 +175,10 @@ public class ClientesControllerTests : IntegrationTestBase
     {
         // Arrange
         var request = CreateValidClienteRequest();
-        await PostResponseAsync("/v1/clientes", request);
+        await PostResponseAsync("/api/v1/clientes", request);
 
         // Act - intentar crear con el mismo documento
-        var response = await PostResponseAsync("/v1/clientes", request);
+        var response = await PostResponseAsync("/api/v1/clientes", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -191,14 +193,14 @@ public class ClientesControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidClienteRequest();
-        var createResponse = await PostResponseAsync("/v1/clientes", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/clientes", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ClienteDto>(JsonOptions);
 
         var updateRequest = CreateValidClienteRequest("Razón Social Actualizada");
         updateRequest.NumeroDocumento = createRequest.NumeroDocumento; // Mantener el mismo documento
 
         // Act
-        var response = await PutResponseAsync($"/v1/clientes/{created!.Id}", updateRequest);
+        var response = await PutResponseAsync($"/api/v1/clientes/{created!.Id}", updateRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -214,7 +216,7 @@ public class ClientesControllerTests : IntegrationTestBase
         var updateRequest = CreateValidClienteRequest();
 
         // Act
-        var response = await PutResponseAsync($"/v1/clientes/{Guid.NewGuid()}", updateRequest);
+        var response = await PutResponseAsync($"/api/v1/clientes/{Guid.NewGuid()}", updateRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -229,11 +231,11 @@ public class ClientesControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidClienteRequest();
-        var createResponse = await PostResponseAsync("/v1/clientes", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/clientes", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ClienteDto>(JsonOptions);
 
         // Act
-        var response = await PatchResponseAsync($"/v1/clientes/{created!.Id}/toggle-active");
+        var response = await PatchResponseAsync($"/api/v1/clientes/{created!.Id}/toggle-active");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -251,17 +253,17 @@ public class ClientesControllerTests : IntegrationTestBase
     {
         // Arrange
         var createRequest = CreateValidClienteRequest();
-        var createResponse = await PostResponseAsync("/v1/clientes", createRequest);
+        var createResponse = await PostResponseAsync("/api/v1/clientes", createRequest);
         var created = await createResponse.Content.ReadFromJsonAsync<ClienteDto>(JsonOptions);
 
         // Act
-        var response = await DeleteResponseAsync($"/v1/clientes/{created!.Id}");
+        var response = await DeleteResponseAsync($"/api/v1/clientes/{created!.Id}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         // Verificar que fue eliminado
-        var getResponse = await GetResponseAsync($"/v1/clientes/{created.Id}");
+        var getResponse = await GetResponseAsync($"/api/v1/clientes/{created.Id}");
         getResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -269,7 +271,7 @@ public class ClientesControllerTests : IntegrationTestBase
     public async Task Delete_ReturnsNotFound_WhenNotExists()
     {
         // Act
-        var response = await DeleteResponseAsync($"/v1/clientes/{Guid.NewGuid()}");
+        var response = await DeleteResponseAsync($"/api/v1/clientes/{Guid.NewGuid()}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -284,12 +286,13 @@ public class ClientesControllerTests : IntegrationTestBase
         var random = new Random();
         var cuitBase = $"20{random.Next(10000000, 99999999)}";
         var cuit = cuitBase + CalcularDigitoVerificador(cuitBase);
+        var defaultRazonSocial = $"Cliente Test {Guid.NewGuid():N}";
 
         return new CreateClienteRequest
         {
             TipoDocumento = "CUIT",
             NumeroDocumento = cuit,
-            RazonSocial = razonSocial ?? $"Cliente Test {Guid.NewGuid():N}".Substring(0, 50),
+            RazonSocial = razonSocial ?? (defaultRazonSocial.Length > 50 ? defaultRazonSocial.Substring(0, 50) : defaultRazonSocial),
             CondicionIva = "RI",
             Domicilio = "Av. Test 123",
             Email = $"test{random.Next(1000, 9999)}@example.com",

@@ -17,6 +17,7 @@ public record TenantDto
     public string? Telefono { get; init; }
     public DateOnly FechaInicioActividades { get; init; }
     public string? Logo { get; init; }
+    public Guid? MonedaDefaultId { get; init; }
     public PlanInfoDto? Plan { get; set; }
 }
 
@@ -29,7 +30,9 @@ public record UpdateTenantRequest(
     string? CodigoPostal,
     string? Email,
     string? Telefono,
-    string? Logo
+    DateOnly FechaInicioActividades,
+    string? Logo,
+    Guid? MonedaDefaultId
 );
 
 // ========== PLAN ==========

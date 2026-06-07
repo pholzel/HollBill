@@ -80,10 +80,10 @@ public class CreateClienteRequestValidatorTests
     public void NumeroDocumento_ShouldNotHaveError_WhenValidCuit()
     {
         // Arrange - CUIT con dígito verificador correcto
-        var request = CreateValidRequest() with 
-        { 
-            TipoDocumento = "CUIT", 
-            NumeroDocumento = "20123456780" 
+        var request = CreateValidRequest() with
+        {
+            TipoDocumento = "CUIT",
+            NumeroDocumento = "20123456786"  // CUIT válido
         };
 
         // Act
@@ -97,10 +97,10 @@ public class CreateClienteRequestValidatorTests
     public void NumeroDocumento_ShouldHaveError_WhenInvalidCuitCheckDigit()
     {
         // Arrange - CUIT con dígito verificador incorrecto
-        var request = CreateValidRequest() with 
-        { 
-            TipoDocumento = "CUIT", 
-            NumeroDocumento = "20123456789" 
+        var request = CreateValidRequest() with
+        {
+            TipoDocumento = "CUIT",
+            NumeroDocumento = "20123456789"
         };
 
         // Act
@@ -108,7 +108,7 @@ public class CreateClienteRequestValidatorTests
 
         // Assert
         result.ShouldHaveValidationErrorFor(x => x.NumeroDocumento)
-            .WithErrorMessage("*dígito verificador*");
+            .WithErrorMessage("Número de documento inválido");  // Mensaje genérico
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public class CreateClienteRequestValidatorTests
 
         // Assert
         result.ShouldHaveValidationErrorFor(x => x.RazonSocial)
-            .WithErrorMessage("*150*");
+            .WithErrorMessage("La razón social no puede exceder 150 caracteres");
     }
 
     [Fact]
@@ -365,8 +365,8 @@ public class CreateClienteRequestValidatorTests
     [Fact]
     public void Domicilio_ShouldHaveError_WhenTooLong()
     {
-        // Arrange
-        var request = CreateValidRequest() with { Domicilio = new string('A', 201) };
+        // Arrange - El límite es 300 caracteres
+        var request = CreateValidRequest() with { Domicilio = new string('A', 301) };
 
         // Act
         var result = _validator.TestValidate(request);
@@ -381,20 +381,22 @@ public class CreateClienteRequestValidatorTests
 
     private CreateClienteRequest CreateValidRequest()
     {
-        return new CreateClienteRequest(
-            TipoDocumento: "CUIT",
-            NumeroDocumento: "20123456780",
-            RazonSocial: "Cliente Test",
-            CondicionIva: "RI",
-            Domicilio: "Av. Test 123",
-            Localidad: "CABA",
-            Provincia: "Buenos Aires",
-            CodigoPostal: "1425",
-            Email: "test@test.com",
-            Telefono: "11-1234-5678",
-            DescuentoPct: null,
-            Notas: null
-        );
+        return new CreateClienteRequest
+        {
+            TipoDocumento = "CUIT",
+            NumeroDocumento = "20123456786",  // CUIT válido con dígito verificador correcto
+            RazonSocial = "Cliente Test",
+            NombreFantasia = null,
+            CondicionIva = "RI",
+            Domicilio = "Av. Test 123",
+            Localidad = "CABA",
+            Provincia = "Buenos Aires",
+            CodigoPostal = "1425",
+            Email = "test@test.com",
+            Telefono = "11-1234-5678",
+            DescuentoPct = null,
+            Notas = null
+        };
     }
 
     #endregion

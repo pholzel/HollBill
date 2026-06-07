@@ -1,0 +1,34 @@
+Arreglos
+
+1. En la busqueda de clientes para la emisión de comprobantes se puede elegir un cliente inactivo.
+
+2. En la emisión de comprobantes, cuando se elige cliente temporal y se indica para registrarlo, esto no se hace.
+
+3. En la edición de producto, la caja de edición del precio unitario, el simbolo de la moneda no está alineado con el resto de cajas de edición, esta como muy pegado a la izquierda.
+
+4. En la edición del producto está tirando un error. "Error no controlado: 'P' no es un valor válido para TipoProducto"
+
+5. Error cuando se quiere eliminar un producto.
+
+6. En el menú principal, cuando estamos parados en Nuevo Remito, y cambiamos a Nueva Factura no podemos pasar, tenemos que pasar a otra opción, por ejemplo historial y luego si pasarnos a Nueva Factura.
+
+7. Sobre remitos
+	a. El remito no es un presupuesto, no tiene mucho sentido mostrar importes, quizás mostrarlos como referencia, pero cuando se emite y se genera un pdf no tiene sentido. Un remito no es un presupuesto.
+	b. Los remitos no tienen CAE, no necesitan ser autorizados por ARCA.
+        c. No debería quedar como Borrador.
+        d. Tienen que tener su propia numeración.
+        d. Se pueden eliminar salvo que ya haya alguna factura que haga referencia al remito.
+        e. Desde el propio remito debe tener la opción se realizar la factura del remito.
+
+Mejoras
+
+1. Se debe configurar la moneda por defecto, tanto para los comprobantes como cuando se definen los productos.
+
+2. Analizar si vale la pena permitir hacer un presupuesto.
+
+3. Como esto es un servicio hay que crear una página httl muy llamativa comercialmente y que tenga la forma de registrarse o de abrir sesión para los ya registrados.
+
+
+
+
+

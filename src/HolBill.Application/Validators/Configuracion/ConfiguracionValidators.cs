@@ -55,7 +55,66 @@ public class UpdateTenantRequestValidator : AbstractValidator<UpdateTenantReques
         RuleFor(x => x.Telefono)
             .MaximumLength(30).WithMessage("El teléfono no puede exceder 30 caracteres")
             .When(x => !string.IsNullOrEmpty(x.Telefono));
+
+        RuleFor(x => x.FechaInicioActividades)
+                    .NotEmpty().WithMessage("La fecha de inicio de actividades es requerida")
+                    .Must(fecha => fecha <= DateOnly.FromDateTime(DateTime.Today))
+                    .WithMessage("La fecha no puede ser futura");            
+
+        // ✅ Validar logo (opcional)
+        When(x => !string.IsNullOrWhiteSpace(x.Logo), () =>
+        {
+            RuleFor(x => x.Logo)
+                .Must(BeValidLogoFormat)
+                .WithMessage("El logo debe ser Base64 válido (data:image/...) o una URL")
+                .Must(NotExceedMaxSize)
+                .WithMessage("El logo en Base64 no puede superar 3MB aproximadamente (4MB en Base64)");
+        });
     }
+
+    private bool BeValidLogoFormat(string? logo)
+    {
+        if (string.IsNullOrWhiteSpace(logo)) return true;
+
+        // Permitir Base64
+        if (logo.StartsWith("data:image/")) return true;
+
+        // Permitir URLs
+        if (logo.StartsWith("http://") || logo.StartsWith("https://") || logo.StartsWith("/"))
+            return true;
+
+        return false;
+    }
+
+    /// <summary>
+    /// Valida que el logo Base64 no exceda el tamaño máximo
+    /// </summary>
+    private bool NotExceedMaxSize(string? logo)
+    {
+        if (string.IsNullOrWhiteSpace(logo))
+            return true;
+
+        // Solo aplicar a Base64
+        if (!logo.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        try
+        {
+            var commaIndex = logo.IndexOf(',');
+            if (commaIndex == -1) return false;
+
+            var base64Data = logo.Substring(commaIndex + 1);
+            var bytes = Convert.FromBase64String(base64Data);
+
+            // Máximo 2MB en bytes (Base64 es ~33% más grande, así que ~2.7MB en Base64)
+            const int maxSizeBytes = 2 * 1024 * 1024;
+            return bytes.Length <= maxSizeBytes;
+        }
+        catch
+        {
+            return false;
+        }
+    }        
 }
 
 /// <summary>

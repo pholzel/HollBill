@@ -3,7 +3,9 @@
 // IMPLEMENTACIÓN REAL para integración con AFIP/ARCA
 // ============================================
 
-using System.ServiceModel;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Xml;
 using HolBill.Application.Interfaces;
 using HolBill.Domain.Repositories;
@@ -51,28 +53,55 @@ public class ArcaService : IArcaService
             // 1. Obtener ticket de acceso (WSAA)
             var ticket = await ObtenerTicketAccesoAsync(tenantId, ct);
 
-            // 2. Obtener siguiente número de comprobante
-            var ultimoNumero = await ObtenerUltimoNumeroAsync(
-                tenantId, 
-                comprobante.PuntoVenta, 
-                comprobante.Tipo, 
-                ct);
-            
-            var numeroComprobante = ultimoNumero + 1;
+            // 2. Mapear tipo de comprobante y obtener punto de venta
+            var tipo = MapearCodigoArcaATipoComprobante(comprobante.Tipo);
+            if (!tipo.HasValue)
+            {
+                return new ResultadoEmisionArca(
+                    Exitoso: false,
+                    CAE: null,
+                    CAEVencimiento: null,
+                    NumeroComprobante: null,
+                    ErrorCodigo: "INVALID_TYPE",
+                    ErrorMensaje: $"Tipo de comprobante no válido: {comprobante.Tipo}",
+                    Observaciones: null
+                );
+            }
 
-            // 3. Armar request de facturación electrónica (WSFE)
+            var pv = await _unitOfWork.PuntosVenta.GetByNumeroAsync(tenantId, comprobante.PuntoVenta, ct);
+            if (pv == null)
+            {
+                return new ResultadoEmisionArca(
+                    Exitoso: false,
+                    CAE: null,
+                    CAEVencimiento: null,
+                    NumeroComprobante: null,
+                    ErrorCodigo: "INVALID_PV",
+                    ErrorMensaje: $"Punto de venta no encontrado: {comprobante.PuntoVenta}",
+                    Observaciones: null
+                );
+            }
+
+            // 3. Obtener siguiente número de comprobante de forma atómica (incrementa la secuencia)
+            var numeroComprobante = await _unitOfWork.SecuenciasComprobante
+                .GetNextNumeroAsync(pv.Id, tipo.Value, ct);
+
+            // Guardar el incremento de la secuencia inmediatamente
+            await _unitOfWork.SaveChangesAsync(ct);
+
+            // 4. Armar request de facturación electrónica (WSFE)
             var request = ConstruirRequestEmision(comprobante, numeroComprobante, ticket);
 
-            // 4. Llamar al web service de AFIP
+            // 5. Llamar al web service de AFIP
             var response = await LlamarWsfeAsync(request, ticket, ct);
 
-            // 5. Procesar respuesta
+            // 6. Procesar respuesta
             return ProcesarRespuestaEmision(response, numeroComprobante);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error al emitir comprobante en ARCA");
-            
+
             return new ResultadoEmisionArca(
                 Exitoso: false,
                 CAE: null,
@@ -96,14 +125,26 @@ public class ArcaService : IArcaService
         {
             var ticket = await ObtenerTicketAccesoAsync(tenantId, ct);
 
-            // Mapear tipo de comprobante string a código numérico AFIP
-//            var tipoCodigoAfip = MapearTipoComprobanteACodigoAfip(tipoComprobante);
-            var tipoCodigoAfip = tipoComprobante;
+            // Mapear código AFIP a enum TipoComprobante
+            var tipo = MapearCodigoArcaATipoComprobante(tipoComprobante);
+            if (!tipo.HasValue)
+            {
+                _logger.LogWarning("Tipo de comprobante no válido: {Tipo}", tipoComprobante);
+                return 0;
+            }
+
+            // Obtener el punto de venta por número
+            var pv = await _unitOfWork.PuntosVenta.GetByNumeroAsync(tenantId, puntoVenta, ct);
+            if (pv == null)
+            {
+                _logger.LogWarning("Punto de venta no encontrado: {PuntoVenta}", puntoVenta);
+                return 0;
+            }
 
             // TODO: Implementar llamada real a FECompUltimoAutorizado
-            // Por ahora, buscar en la BD local
-            var ultimoLocal = await _unitOfWork.Comprobantes
-                .GetUltimoNumeroAsync(tenantId, puntoVenta, tipoCodigoAfip, ct);
+            // Por ahora, usar la tabla SecuenciasComprobante que es atómica
+            var ultimoLocal = await _unitOfWork.SecuenciasComprobante
+                .GetUltimoNumeroAsync(pv.Id, tipo.Value, ct);
 
             _logger.LogInformation(
                 "Último número obtenido - Tenant: {TenantId}, PtoVta: {PuntoVenta}, Tipo: {Tipo}, Numero: {Numero}",
@@ -116,6 +157,26 @@ public class ArcaService : IArcaService
             _logger.LogError(ex, "Error al obtener último número de comprobante");
             throw;
         }
+    }
+
+    /// <summary>
+    /// Mapea código ARCA (int) a enum TipoComprobante
+    /// </summary>
+    private static Domain.Enums.TipoComprobante? MapearCodigoArcaATipoComprobante(int codigoArca)
+    {
+        return codigoArca switch
+        {
+            1 => Domain.Enums.TipoComprobante.FA,    // Factura A
+            6 => Domain.Enums.TipoComprobante.FB,    // Factura B
+            11 => Domain.Enums.TipoComprobante.FC,   // Factura C
+            2 => Domain.Enums.TipoComprobante.NDA,   // Nota de Débito A
+            7 => Domain.Enums.TipoComprobante.NDB,   // Nota de Débito B
+            12 => Domain.Enums.TipoComprobante.NDC,  // Nota de Débito C
+            3 => Domain.Enums.TipoComprobante.NCA,   // Nota de Crédito A
+            8 => Domain.Enums.TipoComprobante.NCB,   // Nota de Crédito B
+            13 => Domain.Enums.TipoComprobante.NCC,  // Nota de Crédito C
+            _ => null
+        };
     }
 
     /// <inheritdoc />
@@ -195,6 +256,86 @@ public class ArcaService : IArcaService
         }
     }
 
+    #region Métodos Privados - Resolución de Certificado
+
+    /// <summary>
+    /// Resuelve el certificado a usar según la jerarquía:
+    /// 1. Certificado propio del tenant (si ArcaConfigurado = true)
+    /// 2. Certificado global de HolSoft (fallback)
+    /// </summary>
+    private async Task<CertificadoResuelto> ResolverCertificadoAsync(Guid tenantId, CancellationToken ct)
+    {
+        var tenant = await _unitOfWork.Tenants.GetByIdAsync(tenantId, ct)
+            ?? throw new InvalidOperationException($"Tenant no encontrado: {tenantId}");
+
+        if (tenant.ArcaConfigurado && !string.IsNullOrEmpty(tenant.ArcaCertificadoPath))
+        {
+            _logger.LogDebug("Usando certificado propio del tenant {TenantId}", tenantId);
+
+            if (!File.Exists(tenant.ArcaCertificadoPath))
+                throw new InvalidOperationException(
+                    $"El certificado del tenant no se encontró en: {tenant.ArcaCertificadoPath}");
+
+            var password = DesencriptarPassword(tenant.ArcaCertificadoPasswordEncriptado);
+            return new CertificadoResuelto(
+                Path: tenant.ArcaCertificadoPath,
+                Password: password,
+                Cuit: tenant.Cuit,
+                EsPropio: true
+            );
+        }
+
+        // Fallback: certificado global de HolSoft
+        _logger.LogDebug("Usando certificado global HolSoft para tenant {TenantId}", tenantId);
+
+        if (string.IsNullOrEmpty(_settings.CertificadoGlobalPath))
+            throw new InvalidOperationException(
+                "No hay certificado global configurado en HolBill. Configure Arca:CertificadoGlobalPath.");
+
+        if (!File.Exists(_settings.CertificadoGlobalPath))
+            throw new InvalidOperationException(
+                $"El certificado global no se encontró en: {_settings.CertificadoGlobalPath}");
+
+        return new CertificadoResuelto(
+            Path: _settings.CertificadoGlobalPath,
+            Password: _settings.CertificadoGlobalPassword,
+            Cuit: tenant.Cuit,
+            EsPropio: false
+        );
+    }
+
+    /// <summary>
+    /// Carga el certificado X.509 desde el path resuelto.
+    /// </summary>
+    private static X509Certificate2 CargarCertificado(CertificadoResuelto cert)
+    {
+        return new X509Certificate2(cert.Path, cert.Password, X509KeyStorageFlags.Exportable);
+    }
+
+    /// <summary>
+    /// Desencripta el password del certificado almacenado en BD.
+    /// TODO: Implementar con clave maestra de la aplicación (ej. Azure Key Vault / DPAPI).
+    /// </summary>
+    private static string DesencriptarPassword(string? passwordEncriptado)
+    {
+        if (string.IsNullOrEmpty(passwordEncriptado))
+            return string.Empty;
+
+        // Por ahora, almacenamiento en Base64 simple (reemplazar con encriptación real)
+        return Encoding.UTF8.GetString(Convert.FromBase64String(passwordEncriptado));
+    }
+
+    /// <summary>
+    /// Encripta el password del certificado para almacenar en BD.
+    /// TODO: Implementar con clave maestra de la aplicación.
+    /// </summary>
+    public static string EncriptarPassword(string password)
+    {
+        return Convert.ToBase64String(Encoding.UTF8.GetBytes(password));
+    }
+
+    #endregion
+
     #region Métodos Privados - WSAA (Autenticación)
 
     /// <summary>
@@ -212,38 +353,33 @@ public class ArcaService : IArcaService
             }
         }
 
-        // Obtener datos del tenant
-        var tenant = await _unitOfWork.Tenants.GetByIdAsync(tenantId, ct)
-            ?? throw new InvalidOperationException($"Tenant no encontrado: {tenantId}");
+        // Resolver certificado según jerarquía (propio del tenant o global HolSoft)
+        var certResuelto = await ResolverCertificadoAsync(tenantId, ct);
 
-        // TODO: Implementar autenticación WSAA real
-        // 1. Generar TRA (Ticket Request Access) firmado con certificado
-        // 2. Enviar a WSAA y obtener TA (Ticket Access)
-        // 3. Parsear respuesta y extraer Token y Sign
+        // TODO: Implementar autenticación WSAA real con el certificado resuelto
+        // 1. Cargar certificado: var cert = CargarCertificado(certResuelto);
+        // 2. Generar TRA (Ticket Request Access) firmado con cert.GetRSAPrivateKey()
+        // 3. Enviar a _settings.WsaaUrl y obtener TA (Ticket Access)
+        // 4. Parsear respuesta XML y extraer Token y Sign
 
-        // Por ahora, generar ticket mock para desarrollo
         var nuevoTicket = new TicketAcceso(
             Token: GenerarTokenMock(),
             Sign: GenerarSignMock(),
             Expiracion: DateTime.UtcNow.AddMinutes(_settings.TicketCacheMinutes),
-            Cuit: tenant.Cuit
+            Cuit: certResuelto.Cuit
         );
 
         _ticketCache[tenantId] = nuevoTicket;
 
-        _logger.LogInformation("Ticket de acceso obtenido para Tenant: {TenantId}", tenantId);
+        _logger.LogInformation(
+            "Ticket de acceso obtenido para Tenant: {TenantId} (certificado {Tipo})",
+            tenantId, certResuelto.EsPropio ? "propio" : "global HolSoft");
+
         return nuevoTicket;
     }
 
-    private string GenerarTokenMock()
-    {
-        return Convert.ToBase64String(Guid.NewGuid().ToByteArray());
-    }
-
-    private string GenerarSignMock()
-    {
-        return Convert.ToBase64String(Guid.NewGuid().ToByteArray());
-    }
+    private string GenerarTokenMock() => Convert.ToBase64String(Guid.NewGuid().ToByteArray());
+    private string GenerarSignMock() => Convert.ToBase64String(Guid.NewGuid().ToByteArray());
 
     #endregion
 
@@ -428,3 +564,13 @@ public class ArcaService : IArcaService
 */
     #endregion
 }
+
+/// <summary>
+/// Resultado de la resolución jerárquica de certificado ARCA.
+/// </summary>
+internal record CertificadoResuelto(
+    string Path,
+    string Password,
+    string Cuit,
+    bool EsPropio
+);

@@ -101,6 +101,16 @@ public class ComprobanteConfiguration : IEntityTypeConfiguration<Comprobante>
         builder.Property(e => e.PdfUrl)
             .HasMaxLength(255);
 
+        // Situación Fiscal
+        builder.Property(e => e.SaldoPendiente)
+            .IsRequired()
+            .HasPrecision(15, 2)
+            .HasDefaultValue(0m);
+
+        builder.Property(e => e.IsArchivado)
+            .IsRequired()
+            .HasDefaultValue(false);
+
         builder.Property(e => e.CreatedAt)
             .IsRequired();
 
@@ -136,6 +146,12 @@ public class ComprobanteConfiguration : IEntityTypeConfiguration<Comprobante>
             .HasForeignKey(e => e.ComprobanteRelId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        // Relación Remito -> Factura (un remito puede tener una factura asociada)
+        builder.HasOne(e => e.Factura)
+            .WithMany(c => c.RemitosFacturados)
+            .HasForeignKey(e => e.FacturaId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         // Índices
         builder.HasIndex(e => new { e.PuntoVentaId, e.TipoComprobante, e.NumeroComprobante })
             .IsUnique()
@@ -158,5 +174,22 @@ public class ComprobanteConfiguration : IEntityTypeConfiguration<Comprobante>
         builder.HasIndex(e => e.ComprobanteRelId)
             .HasDatabaseName("IX_Comprobantes_ComprobanteRelId")
             .HasFilter("\"ComprobanteRelId\" IS NOT NULL");
+
+        // Índices para situación fiscal
+        builder.HasIndex(e => new { e.TenantId, e.SaldoPendiente })
+            .HasDatabaseName("IX_Comprobantes_SaldoPendiente");
+
+        builder.HasIndex(e => new { e.TenantId, e.IsArchivado, e.Estado })
+            .HasDatabaseName("IX_Comprobantes_IsArchivado");
+
+        // Índice para remitos facturados
+        builder.HasIndex(e => e.FacturaId)
+            .HasDatabaseName("IX_Comprobantes_FacturaId")
+            .HasFilter("\"FacturaId\" IS NOT NULL");
+
+        // Índice para buscar remitos pendientes de facturar por cliente
+        builder.HasIndex(e => new { e.TenantId, e.ClienteId, e.TipoComprobante, e.FacturaId })
+            .HasDatabaseName("IX_Comprobantes_RemitosPendientes")
+            .HasFilter("\"TipoComprobante\" = 'RX' AND \"FacturaId\" IS NULL");
     }
 }

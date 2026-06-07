@@ -91,4 +91,42 @@ public interface IComprobanteRepository : IRepository<Comprobante>
         int puntoVenta,
         int tipoComprobante,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Obtiene un comprobante con sus notas de crédito/débito relacionadas
+    /// </summary>
+    Task<Comprobante?> GetWithNotasRelacionadasAsync(
+        Guid comprobanteId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Obtiene los totales de NC/ND para una lista de comprobantes (proyección eficiente)
+    /// </summary>
+    /// <returns>Diccionario con Id del comprobante y tupla (TotalNC, TotalND)</returns>
+    Task<Dictionary<Guid, (decimal TotalNC, decimal TotalND)>> GetTotalesNotasAsync(
+        IEnumerable<Guid> comprobanteIds,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Obtiene los remitos emitidos pendientes de facturar para un cliente
+    /// </summary>
+    Task<IEnumerable<Comprobante>> GetRemitosPendientesAsync(
+        Guid tenantId,
+        Guid clienteId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Obtiene los remitos asociados a una factura
+    /// </summary>
+    Task<IEnumerable<Comprobante>> GetRemitosPorFacturaAsync(
+        Guid facturaId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Actualiza el FacturaId de múltiples remitos de manera batch
+    /// </summary>
+    Task ActualizarFacturaIdAsync(
+        IEnumerable<Guid> remitoIds,
+        Guid facturaId,
+        CancellationToken ct = default);
 }

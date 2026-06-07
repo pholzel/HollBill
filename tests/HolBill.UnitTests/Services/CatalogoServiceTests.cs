@@ -2,6 +2,7 @@ using FluentAssertions;
 using HolBill.Application.Services.Catalogos;
 using HolBill.Domain.Entities;
 using HolBill.Domain.Repositories;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
@@ -11,16 +12,18 @@ public class CatalogoServiceTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IMonedaRepository> _monedaRepositoryMock;
+    private readonly Mock<ILogger<CatalogoService>> _loggerMock;
     private readonly CatalogoService _sut;
 
     public CatalogoServiceTests()
     {
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _monedaRepositoryMock = new Mock<IMonedaRepository>();
+        _loggerMock = new Mock<ILogger<CatalogoService>>();
 
         _unitOfWorkMock.Setup(u => u.Monedas).Returns(_monedaRepositoryMock.Object);
 
-        _sut = new CatalogoService(_unitOfWorkMock.Object);
+        _sut = new CatalogoService(_unitOfWorkMock.Object, _loggerMock.Object);
     }
 
     #region GetMonedasAsync Tests
@@ -36,7 +39,7 @@ public class CatalogoServiceTests
             CreateMoneda("EUR", "Euro", "€", false)
         };
 
-        _monedaRepositoryMock.Setup(r => r.GetAllActiveAsync(It.IsAny<CancellationToken>()))
+        _monedaRepositoryMock.Setup(r => r.GetActivasAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(monedas);
 
         // Act
@@ -52,7 +55,7 @@ public class CatalogoServiceTests
     public async Task GetMonedasAsync_ReturnsEmptyList_WhenNoMonedas()
     {
         // Arrange
-        _monedaRepositoryMock.Setup(r => r.GetAllActiveAsync(It.IsAny<CancellationToken>()))
+        _monedaRepositoryMock.Setup(r => r.GetActivasAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Moneda>());
 
         // Act

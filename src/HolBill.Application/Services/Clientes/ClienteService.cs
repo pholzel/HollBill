@@ -62,9 +62,14 @@ public class ClienteService : IClienteService
             }
         }
 
+        // Por defecto solo mostrar activos, a menos que explícitamente se pidan inactivos
         if (request.IsActive.HasValue)
         {
             query = query.Where(c => c.IsActive == request.IsActive.Value);
+        }
+        else
+        {
+            query = query.Where(c => c.IsActive);
         }
 
         // Contar total
@@ -121,6 +126,12 @@ public class ClienteService : IClienteService
         if (await _unitOfWork.Clientes.ExisteDocumentoAsync(tenantId, request.TipoDocumento.FromDescription<TipoDocumento>(), request.NumeroDocumento, null, ct))
         {
             throw new ValidationException("DUPLICATE_DOCUMENT", "Ya existe un cliente con ese documento");
+        }
+
+        // Validar CondicionIva
+        if (string.IsNullOrWhiteSpace(request.CondicionIva))
+        {
+            throw new ValidationException("CONDICION_IVA_REQUIRED", "La condición de IVA es requerida");
         }
 
         var cliente = new Cliente
@@ -256,7 +267,8 @@ public class ClienteService : IClienteService
     {
         var tenantId = _currentUser.TenantId;
 
-        var clientes = await _unitOfWork.Clientes.SearchAsync(tenantId, term, null, null, ct);
+        // Solo devolver clientes activos en la búsqueda
+        var clientes = await _unitOfWork.Clientes.SearchAsync(tenantId, term, null, true, ct);
 
         return _mapper.Map<IEnumerable<ClienteListDto>>(clientes.Take(10));
     }

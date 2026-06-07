@@ -78,10 +78,14 @@ public class MappingProfile : Profile
 
         // ===== Producto Mappings =====
         CreateMap<Producto, ProductoDto>()
-            .ForMember(dest => dest.MonedaCodigo, opt => opt.MapFrom(src => src.Moneda.Codigo));
+            .ForMember(dest => dest.MonedaCodigo, opt => opt.MapFrom(src => src.Moneda.Codigo))
+            .ForMember(dest => dest.Tipo, opt => opt.MapFrom(src => src.Tipo.ToString()))
+            .ForMember(dest => dest.UnidadMedida, opt => opt.MapFrom(src => src.UnidadMedida.ToString()));
 
         CreateMap<Producto, ProductoListDto>()
-            .ForMember(dest => dest.MonedaCodigo, opt => opt.MapFrom(src => src.Moneda.Codigo));
+            .ForMember(dest => dest.MonedaCodigo, opt => opt.MapFrom(src => src.Moneda.Codigo))
+            .ForMember(dest => dest.Tipo, opt => opt.MapFrom(src => src.Tipo.ToString()))
+            .ForMember(dest => dest.UnidadMedida, opt => opt.MapFrom(src => src.UnidadMedida.ToString()));
 
         CreateMap<CreateProductoRequest, Producto>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
@@ -130,6 +134,7 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.PuntoVenta, opt => opt.MapFrom(src => src.PuntoVenta))
             .ForMember(dest => dest.Cliente, opt => opt.MapFrom(src => new ClienteComprobanteDto
             {
+                Id = src.ClienteId ?? Guid.Empty,                   // ✅ FIX: Incluir el ID del cliente
                 TipoDocumento = src.ClienteTipoDoc.ToString(),      // Convertir enum a string
                 NumeroDocumento = src.ClienteNumeroDoc,
                 RazonSocial = src.ClienteRazonSocial,

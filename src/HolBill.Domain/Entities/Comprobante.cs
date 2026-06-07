@@ -132,6 +132,25 @@ public class Comprobante : BaseEntity, IAuditableEntity, ITenantEntity
     /// </summary>
     public string? PdfUrl { get; set; }
 
+    /// <summary>
+    /// Saldo pendiente después de aplicar NC/ND.
+    /// Inicialmente igual a Total, se reduce con NC y aumenta con ND.
+    /// </summary>
+    public decimal SaldoPendiente { get; set; }
+
+    /// <summary>
+    /// Indica si el comprobante en estado ERROR está archivado (oculto de lista principal).
+    /// Solo aplica a comprobantes con Estado = ERROR.
+    /// </summary>
+    public bool IsArchivado { get; set; } = false;
+
+    /// <summary>
+    /// FK → Comprobantes. Referencia a la factura generada desde este remito.
+    /// Solo aplica a remitos (TipoComprobante = RX).
+    /// </summary>
+    public Guid? FacturaId { get; set; }
+    public Comprobante? Factura { get; set; }
+
     // Auditoría
     public Guid? CreatedBy { get; set; }
     public Guid? UpdatedBy { get; set; }
@@ -139,6 +158,7 @@ public class Comprobante : BaseEntity, IAuditableEntity, ITenantEntity
     // Navegación
     public ICollection<ComprobanteDetalle> Detalles { get; set; } = new List<ComprobanteDetalle>();
     public ICollection<Comprobante> ComprobantesRelacionados { get; set; } = new List<Comprobante>();
+    public ICollection<Comprobante> RemitosFacturados { get; set; } = new List<Comprobante>();
 
     #region Métodos de dominio
 

@@ -1,0 +1,1494 @@
+HolBill
+
+Sistema de Facturación Electrónica
+
+**Diseño Técnico Backend**
+
+*Ecosistema HolSoft*
+
+  ---------------------- ------------------------------------------------
+  **Versión:**           1.0
+
+  **Fecha:**             Diciembre 2025
+
+  **Estado:**            Borrador inicial
+
+  **Documentos           Arquitectura del Sistema v1.0, Modelo de Datos
+  relacionados:**        v1.0, Especificación APIs v1.0
+  ---------------------- ------------------------------------------------
+
+1\. Introducción
+
+1.1 Propósito
+
+Este documento detalla el diseño técnico del backend de HolBill,
+especificando la estructura de clases, interfaces, servicios y patrones
+de implementación. Sirve como guía para el desarrollo del backend en
+.NET 8 / C#.
+
+1.2 Stack tecnológico
+
+  -----------------------------------------------------------------------
+  **Componente**          **Tecnología**          **Versión**
+  ----------------------- ----------------------- -----------------------
+  Framework               .NET                    8.0 LTS
+
+  Lenguaje                C#                      12
+
+  ORM                     Entity Framework Core   8.x
+
+  Base de datos           PostgreSQL              15+
+
+  Autenticación           JWT Bearer              \-
+
+  Validación              FluentValidation        11.x
+
+  Logging                 Serilog                 3.x
+
+  Documentación API       Swagger / Swashbuckle   6.x
+
+  Testing                 xUnit + Moq             \-
+  -----------------------------------------------------------------------
+
+2\. Estructura de Proyectos
+
+2.1 Solución y proyectos
+
+La solución sigue una arquitectura en capas (Clean Architecture
+simplificada):
+
+> HolBill/
+>
+> ├── src/
+>
+> │ ├── HolBill.Api/ \# Capa de presentación (Controllers, Middlewares)
+>
+> │ ├── HolBill.Application/ \# Capa de aplicación (Services, DTOs,
+> Validators)
+>
+> │ ├── HolBill.Domain/ \# Capa de dominio (Entities, Enums, Exceptions)
+>
+> │ └── HolBill.Infrastructure/ \# Capa de infraestructura (EF,
+> Repositories, External)
+>
+> ├── tests/
+>
+> │ ├── HolBill.UnitTests/
+>
+> │ └── HolBill.IntegrationTests/
+>
+> └── HolBill.sln
+
+2.2 Dependencias entre proyectos
+
+  ------------------------------------------------------------------------
+  **Proyecto**             **Depende de**          **Responsabilidad**
+  ------------------------ ----------------------- -----------------------
+  HolBill.Api              Application             Controllers,
+                                                   Middlewares,
+                                                   Configuración DI,
+                                                   Program.cs
+
+  HolBill.Application      Domain                  Servicios de
+                                                   aplicación, DTOs,
+                                                   Validators, Mappings
+
+  HolBill.Domain           (ninguno)               Entidades, Value
+                                                   Objects, Interfaces de
+                                                   repositorio,
+                                                   Excepciones
+
+  HolBill.Infrastructure   Application, Domain     Implementación de
+                                                   repositorios,
+                                                   DbContext, Servicios
+                                                   externos
+  ------------------------------------------------------------------------
+
+2.3 Estructura detallada por proyecto
+
+HolBill.Api
+
+> HolBill.Api/
+>
+> ├── Controllers/
+>
+> │ ├── AuthController.cs
+>
+> │ ├── ClientesController.cs
+>
+> │ ├── ProductosController.cs
+>
+> │ ├── ComprobantesController.cs
+>
+> │ ├── ReportesController.cs
+>
+> │ ├── ConfiguracionController.cs
+>
+> │ ├── ImportController.cs
+>
+> │ └── CatalogosController.cs
+>
+> ├── Middlewares/
+>
+> │ ├── ExceptionHandlingMiddleware.cs
+>
+> │ ├── TenantResolutionMiddleware.cs
+>
+> │ └── RequestLoggingMiddleware.cs
+>
+> ├── Filters/
+>
+> │ └── ValidationFilter.cs
+>
+> ├── Extensions/
+>
+> │ ├── ServiceCollectionExtensions.cs
+>
+> │ └── ApplicationBuilderExtensions.cs
+>
+> ├── appsettings.json
+>
+> ├── appsettings.Development.json
+>
+> └── Program.cs
+
+HolBill.Application
+
+> HolBill.Application/
+>
+> ├── Services/
+>
+> │ ├── Auth/
+>
+> │ │ ├── IAuthService.cs
+>
+> │ │ └── AuthService.cs
+>
+> │ ├── Clientes/
+>
+> │ │ ├── IClienteService.cs
+>
+> │ │ └── ClienteService.cs
+>
+> │ ├── Productos/
+>
+> │ ├── Comprobantes/
+>
+> │ ├── Reportes/
+>
+> │ └── Import/
+>
+> ├── DTOs/
+>
+> │ ├── Auth/
+>
+> │ ├── Clientes/
+>
+> │ ├── Productos/
+>
+> │ ├── Comprobantes/
+>
+> │ └── Common/
+>
+> │ ├── PaginatedRequest.cs
+>
+> │ └── PaginatedResponse.cs
+>
+> ├── Validators/
+>
+> │ ├── Auth/
+>
+> │ ├── Clientes/
+>
+> │ └── Productos/
+>
+> ├── Mappings/
+>
+> │ └── MappingProfile.cs
+>
+> └── Interfaces/
+>
+> ├── ICurrentUserService.cs
+>
+> └── ITenantService.cs
+
+HolBill.Domain
+
+> HolBill.Domain/
+>
+> ├── Entities/
+>
+> │ ├── Base/
+>
+> │ │ ├── BaseEntity.cs
+>
+> │ │ ├── IAuditableEntity.cs
+>
+> │ │ └── ITenantEntity.cs
+>
+> │ ├── PlanLimit.cs
+>
+> │ ├── Tenant.cs
+>
+> │ ├── User.cs
+>
+> │ ├── Cliente.cs
+>
+> │ ├── Producto.cs
+>
+> │ ├── DescuentoCantidad.cs
+>
+> │ ├── PuntoVenta.cs
+>
+> │ ├── SecuenciaComprobante.cs
+>
+> │ ├── Comprobante.cs
+>
+> │ ├── ComprobanteDetalle.cs
+>
+> │ └── Moneda.cs
+>
+> ├── Enums/
+>
+> │ ├── CondicionIva.cs
+>
+> │ ├── TipoComprobante.cs
+>
+> │ ├── EstadoComprobante.cs
+>
+> │ ├── RolUsuario.cs
+>
+> │ └── UnidadMedida.cs
+>
+> ├── Exceptions/
+>
+> │ ├── DomainException.cs
+>
+> │ ├── NotFoundException.cs
+>
+> │ ├── ValidationException.cs
+>
+> │ ├── UnauthorizedException.cs
+>
+> │ └── PlanLimitException.cs
+>
+> └── Repositories/
+>
+> ├── IRepository.cs
+>
+> ├── IClienteRepository.cs
+>
+> ├── IProductoRepository.cs
+>
+> ├── IComprobanteRepository.cs
+>
+> └── IUnitOfWork.cs
+
+HolBill.Infrastructure
+
+> HolBill.Infrastructure/
+>
+> ├── Data/
+>
+> │ ├── Context/
+>
+> │ │ └── HolBillDbContext.cs
+>
+> │ ├── Configurations/
+>
+> │ │ ├── TenantConfiguration.cs
+>
+> │ │ ├── UserConfiguration.cs
+>
+> │ │ ├── ClienteConfiguration.cs
+>
+> │ │ └── \... (una por entidad)
+>
+> │ ├── Repositories/
+>
+> │ │ ├── Repository.cs
+>
+> │ │ ├── ClienteRepository.cs
+>
+> │ │ └── \...
+>
+> │ ├── Migrations/
+>
+> │ └── UnitOfWork.cs
+>
+> ├── Services/
+>
+> │ ├── Arca/
+>
+> │ │ ├── IArcaService.cs
+>
+> │ │ ├── ArcaAuthService.cs
+>
+> │ │ └── ArcaFacturacionService.cs
+>
+> │ ├── Email/
+>
+> │ │ ├── IEmailService.cs
+>
+> │ │ └── EmailService.cs
+>
+> │ ├── Pdf/
+>
+> │ │ ├── IPdfService.cs
+>
+> │ │ └── PdfService.cs
+>
+> │ └── Storage/
+>
+> │ ├── IStorageService.cs
+>
+> │ └── StorageService.cs
+>
+> ├── Identity/
+>
+> │ ├── JwtService.cs
+>
+> │ ├── PasswordHasher.cs
+>
+> │ └── CurrentUserService.cs
+>
+> └── Configuration/
+>
+> ├── JwtSettings.cs
+>
+> ├── ArcaSettings.cs
+>
+> └── EmailSettings.cs
+
+3\. Entidades de Dominio
+
+3.1 Clases base
+
+BaseEntity
+
+> public abstract class BaseEntity
+>
+> {
+>
+> public Guid Id { get; set; }
+>
+> public DateTime CreatedAt { get; set; }
+>
+> public DateTime? UpdatedAt { get; set; }
+>
+> }
+
+IAuditableEntity
+
+> public interface IAuditableEntity
+>
+> {
+>
+> Guid? CreatedBy { get; set; }
+>
+> Guid? UpdatedBy { get; set; }
+>
+> }
+
+ITenantEntity
+
+> public interface ITenantEntity
+>
+> {
+>
+> Guid TenantId { get; set; }
+>
+> Tenant Tenant { get; set; }
+>
+> }
+
+3.2 Ejemplo de entidad: Cliente
+
+> public class Cliente : BaseEntity, IAuditableEntity, ITenantEntity
+>
+> {
+>
+> public Guid TenantId { get; set; }
+>
+> public Tenant Tenant { get; set; } = null!;
+>
+> public string TipoDocumento { get; set; } = null!;
+>
+> public string NumeroDocumento { get; set; } = null!;
+>
+> public string RazonSocial { get; set; } = null!;
+>
+> public CondicionIva CondicionIva { get; set; }
+>
+> public string? Domicilio { get; set; }
+>
+> public string? Localidad { get; set; }
+>
+> public string? Provincia { get; set; }
+>
+> public string? CodigoPostal { get; set; }
+>
+> public string? Email { get; set; }
+>
+> public string? Telefono { get; set; }
+>
+> public decimal? DescuentoPct { get; set; }
+>
+> public string? Notas { get; set; }
+>
+> public bool IsActive { get; set; } = true;
+>
+> public bool IsDeleted { get; set; } = false;
+>
+> public Guid? CreatedBy { get; set; }
+>
+> public Guid? UpdatedBy { get; set; }
+>
+> // Navegación
+>
+> public ICollection\<Comprobante\> Comprobantes { get; set; } = new
+> List\<Comprobante\>();
+>
+> }
+
+3.3 Enumeraciones
+
+> public enum CondicionIva
+>
+> {
+>
+> \[Description(\"Responsable Inscripto\")\]
+>
+> RI,
+>
+> \[Description(\"Monotributista\")\]
+>
+> MO,
+>
+> \[Description(\"Consumidor Final\")\]
+>
+> CF,
+>
+> \[Description(\"Exento\")\]
+>
+> EX,
+>
+> \[Description(\"No Responsable\")\]
+>
+> NR
+>
+> }
+>
+> public enum TipoComprobante
+>
+> {
+>
+> FA, FB, FC, // Facturas
+>
+> NCA, NCB, NCC, // Notas de Crédito
+>
+> NDA, NDB, NDC, // Notas de Débito
+>
+> RX // Remito
+>
+> }
+>
+> public enum EstadoComprobante
+>
+> {
+>
+> BORRADOR,
+>
+> ERROR,
+>
+> EMITIDA,
+>
+> ENVIADA
+>
+> }
+>
+> public enum RolUsuario
+>
+> {
+>
+> OWNER,
+>
+> ADMIN,
+>
+> USER,
+>
+> READONLY
+>
+> }
+
+4\. Repositorios
+
+4.1 Interfaz base IRepository
+
+> public interface IRepository\<T\> where T : BaseEntity
+>
+> {
+>
+> Task\<T?\> GetByIdAsync(Guid id, CancellationToken ct = default);
+>
+> Task\<IEnumerable\<T\>\> GetAllAsync(CancellationToken ct = default);
+>
+> Task\<T\> AddAsync(T entity, CancellationToken ct = default);
+>
+> Task UpdateAsync(T entity, CancellationToken ct = default);
+>
+> Task DeleteAsync(T entity, CancellationToken ct = default);
+>
+> Task\<bool\> ExistsAsync(Guid id, CancellationToken ct = default);
+>
+> IQueryable\<T\> Query();
+>
+> }
+
+4.2 Interfaz específica: IClienteRepository
+
+> public interface IClienteRepository : IRepository\<Cliente\>
+>
+> {
+>
+> Task\<Cliente?\> GetByDocumentoAsync(Guid tenantId, string tipoDoc,
+> string numDoc, CancellationToken ct = default);
+>
+> Task\<bool\> ExisteDocumentoAsync(Guid tenantId, string tipoDoc,
+> string numDoc, Guid? excludeId = null, CancellationToken ct =
+> default);
+>
+> Task\<int\> CountByTenantAsync(Guid tenantId, CancellationToken ct =
+> default);
+>
+> Task\<IEnumerable\<Cliente\>\> SearchAsync(Guid tenantId, string?
+> search, CondicionIva? condicion, bool? isActive, CancellationToken ct
+> = default);
+>
+> }
+
+4.3 Unit of Work
+
+> public interface IUnitOfWork : IDisposable
+>
+> {
+>
+> IClienteRepository Clientes { get; }
+>
+> IProductoRepository Productos { get; }
+>
+> IComprobanteRepository Comprobantes { get; }
+>
+> IPuntoVentaRepository PuntosVenta { get; }
+>
+> IUserRepository Users { get; }
+>
+> ITenantRepository Tenants { get; }
+>
+> Task\<int\> SaveChangesAsync(CancellationToken ct = default);
+>
+> Task BeginTransactionAsync(CancellationToken ct = default);
+>
+> Task CommitTransactionAsync(CancellationToken ct = default);
+>
+> Task RollbackTransactionAsync(CancellationToken ct = default);
+>
+> }
+
+4.4 Implementación base Repository
+
+> public class Repository\<T\> : IRepository\<T\> where T : BaseEntity
+>
+> {
+>
+> protected readonly HolBillDbContext \_context;
+>
+> protected readonly DbSet\<T\> \_dbSet;
+>
+> public Repository(HolBillDbContext context)
+>
+> {
+>
+> \_context = context;
+>
+> \_dbSet = context.Set\<T\>();
+>
+> }
+>
+> public virtual async Task\<T?\> GetByIdAsync(Guid id,
+> CancellationToken ct = default)
+>
+> =\> await \_dbSet.FindAsync(new object\[\] { id }, ct);
+>
+> public virtual async Task\<T\> AddAsync(T entity, CancellationToken ct
+> = default)
+>
+> {
+>
+> await \_dbSet.AddAsync(entity, ct);
+>
+> return entity;
+>
+> }
+>
+> public virtual Task UpdateAsync(T entity, CancellationToken ct =
+> default)
+>
+> {
+>
+> \_dbSet.Update(entity);
+>
+> return Task.CompletedTask;
+>
+> }
+>
+> public IQueryable\<T\> Query() =\> \_dbSet.AsQueryable();
+>
+> }
+
+5\. Servicios de Aplicación
+
+5.1 Estructura de un servicio
+
+Cada módulo tiene su interfaz y su implementación. Los servicios
+orquestan la lógica de negocio.
+
+> public interface IClienteService
+>
+> {
+>
+> Task\<PaginatedResponse\<ClienteDto\>\>
+> GetAllAsync(ClienteFilterRequest request, CancellationToken ct =
+> default);
+>
+> Task\<ClienteDto\> GetByIdAsync(Guid id, CancellationToken ct =
+> default);
+>
+> Task\<ClienteDto\> CreateAsync(CreateClienteRequest request,
+> CancellationToken ct = default);
+>
+> Task\<ClienteDto\> UpdateAsync(Guid id, UpdateClienteRequest request,
+> CancellationToken ct = default);
+>
+> Task\<ClienteDto\> ToggleActiveAsync(Guid id, CancellationToken ct =
+> default);
+>
+> Task DeleteAsync(Guid id, CancellationToken ct = default);
+>
+> }
+
+5.2 Implementación de ClienteService
+
+> public class ClienteService : IClienteService
+>
+> {
+>
+> private readonly IUnitOfWork \_unitOfWork;
+>
+> private readonly ICurrentUserService \_currentUser;
+>
+> private readonly ITenantService \_tenantService;
+>
+> private readonly IMapper \_mapper;
+>
+> public ClienteService(
+>
+> IUnitOfWork unitOfWork,
+>
+> ICurrentUserService currentUser,
+>
+> ITenantService tenantService,
+>
+> IMapper mapper)
+>
+> {
+>
+> \_unitOfWork = unitOfWork;
+>
+> \_currentUser = currentUser;
+>
+> \_tenantService = tenantService;
+>
+> \_mapper = mapper;
+>
+> }
+>
+> public async Task\<ClienteDto\> CreateAsync(CreateClienteRequest
+> request, CancellationToken ct)
+>
+> {
+>
+> var tenantId = \_currentUser.TenantId;
+>
+> // Verificar límite del plan
+>
+> var count = await \_unitOfWork.Clientes.CountByTenantAsync(tenantId,
+> ct);
+>
+> var plan = await \_tenantService.GetPlanAsync(tenantId, ct);
+>
+> if (count \>= plan.MaxClientes)
+>
+> throw new PlanLimitException(\"Se alcanzó el límite de clientes del
+> plan\");
+>
+> // Verificar duplicado
+>
+> if (await \_unitOfWork.Clientes.ExisteDocumentoAsync(
+>
+> tenantId, request.TipoDocumento, request.NumeroDocumento, null, ct))
+>
+> throw new ValidationException(\"DUPLICATE_DOCUMENT\", \"Ya existe un
+> cliente con ese documento\");
+>
+> // Crear entidad
+>
+> var cliente = \_mapper.Map\<Cliente\>(request);
+>
+> cliente.TenantId = tenantId;
+>
+> cliente.CreatedBy = \_currentUser.UserId;
+>
+> await \_unitOfWork.Clientes.AddAsync(cliente, ct);
+>
+> await \_unitOfWork.SaveChangesAsync(ct);
+>
+> return \_mapper.Map\<ClienteDto\>(cliente);
+>
+> }
+>
+> }
+
+5.3 Servicios principales
+
+  -----------------------------------------------------------------------
+  **Servicio**                        **Responsabilidad**
+  ----------------------------------- -----------------------------------
+  IAuthService                        Registro, login, refresh token,
+                                      verificación email, recuperación
+                                      contraseña
+
+  IClienteService                     CRUD de clientes, validación de
+                                      duplicados, control de límites
+
+  IProductoService                    CRUD de productos, gestión de
+                                      descuentos por cantidad
+
+  IComprobanteService                 Emisión de comprobantes,
+                                      integración ARCA, generación PDF,
+                                      envío email
+
+  IReporteService                     Dashboard, facturación mensual,
+                                      estadísticas
+
+  IImportService                      Importación de clientes y productos
+                                      desde CSV/Excel
+
+  ITenantService                      Gestión de datos fiscales,
+                                      validación de plan
+
+  IPuntoVentaService                  CRUD de puntos de venta, numeración
+                                      de comprobantes
+  -----------------------------------------------------------------------
+
+6\. DTOs (Data Transfer Objects)
+
+6.1 Convenciones de nomenclatura
+
+  ----------------------------------------------------------------------------------
+  **Tipo**                **Sufijo**               **Ejemplo**
+  ----------------------- ------------------------ ---------------------------------
+  Request de creación     CreateXxxRequest         CreateClienteRequest
+
+  Request de              UpdateXxxRequest         UpdateClienteRequest
+  actualización                                    
+
+  Request con filtros     XxxFilterRequest         ClienteFilterRequest
+
+  Response de entidad     XxxDto                   ClienteDto
+
+  Response paginado       PaginatedResponse\<T\>   PaginatedResponse\<ClienteDto\>
+  ----------------------------------------------------------------------------------
+
+6.2 Ejemplo de DTOs para Cliente
+
+> // Request para crear
+>
+> public record CreateClienteRequest(
+>
+> string TipoDocumento,
+>
+> string NumeroDocumento,
+>
+> string RazonSocial,
+>
+> string CondicionIva,
+>
+> string? Domicilio,
+>
+> string? Localidad,
+>
+> string? Provincia,
+>
+> string? CodigoPostal,
+>
+> string? Email,
+>
+> string? Telefono,
+>
+> decimal? DescuentoPct,
+>
+> string? Notas
+>
+> );
+>
+> // Request con filtros
+>
+> public record ClienteFilterRequest(
+>
+> string? Search,
+>
+> string? CondicionIva,
+>
+> bool? IsActive,
+>
+> int Page = 1,
+>
+> int PageSize = 20
+>
+> ) : PaginatedRequest(Page, PageSize);
+>
+> // Response
+>
+> public record ClienteDto(
+>
+> Guid Id,
+>
+> string TipoDocumento,
+>
+> string NumeroDocumento,
+>
+> string RazonSocial,
+>
+> string CondicionIva,
+>
+> string? Domicilio,
+>
+> string? Email,
+>
+> string? Telefono,
+>
+> decimal? DescuentoPct,
+>
+> bool IsActive,
+>
+> DateTime CreatedAt,
+>
+> DateTime? UpdatedAt
+>
+> );
+
+6.3 DTOs comunes
+
+> // Paginación
+>
+> public record PaginatedRequest(int Page = 1, int PageSize = 20);
+>
+> public record PaginatedResponse\<T\>(
+>
+> IEnumerable\<T\> Data,
+>
+> PaginationInfo Pagination
+>
+> );
+>
+> public record PaginationInfo(
+>
+> int Page,
+>
+> int PageSize,
+>
+> int TotalPages,
+>
+> int TotalCount
+>
+> );
+>
+> // Errores
+>
+> public record ErrorResponse(
+>
+> ErrorDetail Error
+>
+> );
+>
+> public record ErrorDetail(
+>
+> string Code,
+>
+> string Message,
+>
+> IEnumerable\<FieldError\>? Details = null
+>
+> );
+>
+> public record FieldError(string Field, string Message);
+
+7\. Validaciones con FluentValidation
+
+7.1 Ejemplo de Validator
+
+> public class CreateClienteRequestValidator :
+> AbstractValidator\<CreateClienteRequest\>
+>
+> {
+>
+> public CreateClienteRequestValidator()
+>
+> {
+>
+> RuleFor(x =\> x.TipoDocumento)
+>
+> .NotEmpty().WithMessage(\"El tipo de documento es requerido\")
+>
+> .Must(BeValidTipoDocumento).WithMessage(\"Tipo de documento
+> inválido\");
+>
+> RuleFor(x =\> x.NumeroDocumento)
+>
+> .NotEmpty().WithMessage(\"El número de documento es requerido\")
+>
+> .Must((req, num) =\> BeValidDocumento(req.TipoDocumento, num))
+>
+> .WithMessage(\"Número de documento inválido\");
+>
+> RuleFor(x =\> x.RazonSocial)
+>
+> .NotEmpty().WithMessage(\"La razón social es requerida\")
+>
+> .MaximumLength(150).WithMessage(\"Máximo 150 caracteres\");
+>
+> RuleFor(x =\> x.CondicionIva)
+>
+> .NotEmpty().WithMessage(\"La condición IVA es requerida\")
+>
+> .Must(BeValidCondicionIva).WithMessage(\"Condición IVA inválida\");
+>
+> RuleFor(x =\> x.Email)
+>
+> .EmailAddress().When(x =\> !string.IsNullOrEmpty(x.Email))
+>
+> .WithMessage(\"Formato de email inválido\");
+>
+> RuleFor(x =\> x.DescuentoPct)
+>
+> .InclusiveBetween(0, 100).When(x =\> x.DescuentoPct.HasValue)
+>
+> .WithMessage(\"El descuento debe estar entre 0 y 100\");
+>
+> }
+>
+> private bool BeValidTipoDocumento(string tipo)
+>
+> =\> new\[\] { \"CUIT\", \"CUIL\", \"DNI\" }.Contains(tipo);
+>
+> private bool BeValidCondicionIva(string condicion)
+>
+> =\> Enum.TryParse\<CondicionIva\>(condicion, out \_);
+>
+> private bool BeValidDocumento(string tipo, string numero)
+>
+> {
+>
+> if (string.IsNullOrEmpty(numero)) return false;
+>
+> return tipo switch
+>
+> {
+>
+> \"CUIT\" or \"CUIL\" =\> ValidarCuit(numero),
+>
+> \"DNI\" =\> numero.Length \>= 7 && numero.Length \<= 8 &&
+> numero.All(char.IsDigit),
+>
+> \_ =\> false
+>
+> };
+>
+> }
+>
+> private bool ValidarCuit(string cuit)
+>
+> {
+>
+> if (cuit.Length != 11 \|\| !cuit.All(char.IsDigit)) return false;
+>
+> int\[\] mult = { 5, 4, 3, 2, 7, 6, 5, 4, 3, 2 };
+>
+> int sum = 0;
+>
+> for (int i = 0; i \< 10; i++)
+>
+> sum += int.Parse(cuit\[i\].ToString()) \* mult\[i\];
+>
+> int checkDigit = 11 - (sum % 11);
+>
+> if (checkDigit == 11) checkDigit = 0;
+>
+> if (checkDigit == 10) return false;
+>
+> return checkDigit == int.Parse(cuit\[10\].ToString());
+>
+> }
+>
+> }
+
+7.2 Registro de validadores
+
+> // En Program.cs o ServiceCollectionExtensions.cs
+>
+> services.AddValidatorsFromAssemblyContaining\<CreateClienteRequestValidator\>();
+>
+> // Filter para validación automática
+>
+> services.AddControllers(options =\>
+>
+> {
+>
+> options.Filters.Add\<ValidationFilter\>();
+>
+> });
+
+8\. Manejo de Errores
+
+8.1 Excepciones de dominio
+
+> public class DomainException : Exception
+>
+> {
+>
+> public string Code { get; }
+>
+> public DomainException(string code, string message) : base(message)
+>
+> {
+>
+> Code = code;
+>
+> }
+>
+> }
+>
+> public class NotFoundException : DomainException
+>
+> {
+>
+> public NotFoundException(string entity, Guid id)
+>
+> : base(\"NOT_FOUND\", \$\"{entity} con ID {id} no encontrado\") { }
+>
+> }
+>
+> public class ValidationException : DomainException
+>
+> {
+>
+> public IEnumerable\<FieldError\>? Details { get; }
+>
+> public ValidationException(string code, string message,
+> IEnumerable\<FieldError\>? details = null)
+>
+> : base(code, message)
+>
+> {
+>
+> Details = details;
+>
+> }
+>
+> }
+>
+> public class PlanLimitException : DomainException
+>
+> {
+>
+> public PlanLimitException(string message)
+>
+> : base(\"PLAN_LIMIT_REACHED\", message) { }
+>
+> }
+>
+> public class UnauthorizedException : DomainException
+>
+> {
+>
+> public UnauthorizedException(string message = \"No autorizado\")
+>
+> : base(\"UNAUTHORIZED\", message) { }
+>
+> }
+
+8.2 Middleware de excepciones
+
+> public class ExceptionHandlingMiddleware
+>
+> {
+>
+> private readonly RequestDelegate \_next;
+>
+> private readonly ILogger\<ExceptionHandlingMiddleware\> \_logger;
+>
+> public ExceptionHandlingMiddleware(RequestDelegate next,
+> ILogger\<ExceptionHandlingMiddleware\> logger)
+>
+> {
+>
+> \_next = next;
+>
+> \_logger = logger;
+>
+> }
+>
+> public async Task InvokeAsync(HttpContext context)
+>
+> {
+>
+> try
+>
+> {
+>
+> await \_next(context);
+>
+> }
+>
+> catch (Exception ex)
+>
+> {
+>
+> await HandleExceptionAsync(context, ex);
+>
+> }
+>
+> }
+>
+> private async Task HandleExceptionAsync(HttpContext context, Exception
+> exception)
+>
+> {
+>
+> var (statusCode, response) = exception switch
+>
+> {
+>
+> NotFoundException ex =\> (404, new ErrorResponse(new
+> ErrorDetail(ex.Code, ex.Message))),
+>
+> ValidationException ex =\> (400, new ErrorResponse(new
+> ErrorDetail(ex.Code, ex.Message, ex.Details))),
+>
+> PlanLimitException ex =\> (422, new ErrorResponse(new
+> ErrorDetail(ex.Code, ex.Message))),
+>
+> UnauthorizedException ex =\> (401, new ErrorResponse(new
+> ErrorDetail(ex.Code, ex.Message))),
+>
+> DomainException ex =\> (400, new ErrorResponse(new
+> ErrorDetail(ex.Code, ex.Message))),
+>
+> \_ =\> (500, new ErrorResponse(new ErrorDetail(\"INTERNAL_ERROR\",
+> \"Error interno del servidor\")))
+>
+> };
+>
+> if (statusCode == 500)
+>
+> \_logger.LogError(exception, \"Error no controlado\");
+>
+> context.Response.StatusCode = statusCode;
+>
+> context.Response.ContentType = \"application/json\";
+>
+> await context.Response.WriteAsJsonAsync(response);
+>
+> }
+>
+> }
+
+9\. Multi-Tenancy
+
+9.1 Estrategia
+
+Se implementa multi-tenancy con base de datos compartida y discriminador
+por columna (TenantId). Todas las consultas se filtran automáticamente
+por tenant.
+
+9.2 Filtro global en DbContext
+
+> public class HolBillDbContext : DbContext
+>
+> {
+>
+> private readonly ICurrentUserService \_currentUser;
+>
+> public HolBillDbContext(DbContextOptions\<HolBillDbContext\> options,
+> ICurrentUserService currentUser)
+>
+> : base(options)
+>
+> {
+>
+> \_currentUser = currentUser;
+>
+> }
+>
+> protected override void OnModelCreating(ModelBuilder modelBuilder)
+>
+> {
+>
+> base.OnModelCreating(modelBuilder);
+>
+> // Aplicar filtro global a todas las entidades con ITenantEntity
+>
+> foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+>
+> {
+>
+> if (typeof(ITenantEntity).IsAssignableFrom(entityType.ClrType))
+>
+> {
+>
+> var method = typeof(HolBillDbContext)
+>
+> .GetMethod(nameof(SetTenantFilter), BindingFlags.NonPublic \|
+> BindingFlags.Static)!
+>
+> .MakeGenericMethod(entityType.ClrType);
+>
+> method.Invoke(null, new object\[\] { modelBuilder, \_currentUser });
+>
+> }
+>
+> }
+>
+> }
+>
+> private static void SetTenantFilter\<T\>(ModelBuilder builder,
+> ICurrentUserService currentUser)
+>
+> where T : class, ITenantEntity
+>
+> {
+>
+> builder.Entity\<T\>().HasQueryFilter(e =\> e.TenantId ==
+> currentUser.TenantId);
+>
+> }
+>
+> }
+
+9.3 CurrentUserService
+
+> public interface ICurrentUserService
+>
+> {
+>
+> Guid UserId { get; }
+>
+> Guid TenantId { get; }
+>
+> RolUsuario Rol { get; }
+>
+> bool IsAuthenticated { get; }
+>
+> }
+>
+> public class CurrentUserService : ICurrentUserService
+>
+> {
+>
+> private readonly IHttpContextAccessor \_httpContextAccessor;
+>
+> public CurrentUserService(IHttpContextAccessor httpContextAccessor)
+>
+> {
+>
+> \_httpContextAccessor = httpContextAccessor;
+>
+> }
+>
+> public bool IsAuthenticated =\>
+> \_httpContextAccessor.HttpContext?.User?.Identity?.IsAuthenticated ??
+> false;
+>
+> public Guid UserId =\> Guid.Parse(
+>
+> \_httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+> ?? Guid.Empty.ToString());
+>
+> public Guid TenantId =\> Guid.Parse(
+>
+> \_httpContextAccessor.HttpContext?.User?.FindFirst(\"tenantId\")?.Value
+> ?? Guid.Empty.ToString());
+>
+> public RolUsuario Rol =\> Enum.Parse\<RolUsuario\>(
+>
+> \_httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Role)?.Value
+> ?? \"USER\");
+>
+> }
+
+10\. Configuración e Inyección de Dependencias
+
+10.1 Program.cs
+
+> var builder = WebApplication.CreateBuilder(args);
+>
+> // Configuración
+>
+> builder.Services.Configure\<JwtSettings\>(builder.Configuration.GetSection(\"Jwt\"));
+>
+> builder.Services.Configure\<ArcaSettings\>(builder.Configuration.GetSection(\"Arca\"));
+>
+> builder.Services.Configure\<EmailSettings\>(builder.Configuration.GetSection(\"Email\"));
+>
+> // DbContext
+>
+> builder.Services.AddDbContext\<HolBillDbContext\>(options =\>
+>
+> options.UseNpgsql(builder.Configuration.GetConnectionString(\"DefaultConnection\")));
+>
+> // Repositorios y Unit of Work
+>
+> builder.Services.AddScoped\<IUnitOfWork, UnitOfWork\>();
+>
+> // Servicios de aplicación
+>
+> builder.Services.AddScoped\<IAuthService, AuthService\>();
+>
+> builder.Services.AddScoped\<IClienteService, ClienteService\>();
+>
+> builder.Services.AddScoped\<IProductoService, ProductoService\>();
+>
+> builder.Services.AddScoped\<IComprobanteService,
+> ComprobanteService\>();
+>
+> // \... otros servicios
+>
+> // Servicios de infraestructura
+>
+> builder.Services.AddScoped\<IJwtService, JwtService\>();
+>
+> builder.Services.AddScoped\<IEmailService, EmailService\>();
+>
+> builder.Services.AddScoped\<IPdfService, PdfService\>();
+>
+> builder.Services.AddScoped\<IArcaService, ArcaService\>();
+>
+> // HTTP Context y Current User
+>
+> builder.Services.AddHttpContextAccessor();
+>
+> builder.Services.AddScoped\<ICurrentUserService,
+> CurrentUserService\>();
+>
+> // AutoMapper
+>
+> builder.Services.AddAutoMapper(typeof(MappingProfile));
+>
+> // FluentValidation
+>
+> builder.Services.AddValidatorsFromAssemblyContaining\<CreateClienteRequestValidator\>();
+>
+> // JWT Authentication
+>
+> builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+>
+> .AddJwtBearer(options =\> { /\* configuración JWT \*/ });
+>
+> // Swagger
+>
+> builder.Services.AddEndpointsApiExplorer();
+>
+> builder.Services.AddSwaggerGen();
+>
+> var app = builder.Build();
+>
+> // Middleware pipeline
+>
+> app.UseMiddleware\<ExceptionHandlingMiddleware\>();
+>
+> app.UseMiddleware\<RequestLoggingMiddleware\>();
+>
+> app.UseSwagger();
+>
+> app.UseSwaggerUI();
+>
+> app.UseHttpsRedirection();
+>
+> app.UseAuthentication();
+>
+> app.UseAuthorization();
+>
+> app.MapControllers();
+>
+> app.Run();
+
+10.2 Archivos de configuración
+
+> // appsettings.json
+>
+> {
+>
+> \"ConnectionStrings\": {
+>
+> \"DefaultConnection\":
+> \"Host=localhost;Database=holbill;Username=postgres;Password=xxx\"
+>
+> },
+>
+> \"Jwt\": {
+>
+> \"Secret\": \"super-secret-key-min-32-chars-long\",
+>
+> \"Issuer\": \"HolBill\",
+>
+> \"Audience\": \"HolBillApp\",
+>
+> \"AccessTokenExpirationMinutes\": 60,
+>
+> \"RefreshTokenExpirationDays\": 7
+>
+> },
+>
+> \"Arca\": {
+>
+> \"WsaaUrl\": \"https://wsaahomo.afip.gov.ar/ws/services/LoginCms\",
+>
+> \"WsfeUrl\": \"https://wswhomo.afip.gov.ar/wsfev1/service.asmx\",
+>
+> \"CertificatePath\": \"./certs/\"
+>
+> },
+>
+> \"Email\": {
+>
+> \"SmtpHost\": \"smtp.gmail.com\",
+>
+> \"SmtpPort\": 587,
+>
+> \"FromEmail\": \"noreply@holbill.com\",
+>
+> \"FromName\": \"HolBill\"
+>
+> }
+>
+> }
+
+Historial de Revisiones
+
+  -----------------------------------------------------------------------
+  **Versión**       **Fecha**         **Autor**         **Descripción**
+  ----------------- ----------------- ----------------- -----------------
+  1.0               Diciembre 2025    Pablo / Claude    Versión inicial
+
+  -----------------------------------------------------------------------

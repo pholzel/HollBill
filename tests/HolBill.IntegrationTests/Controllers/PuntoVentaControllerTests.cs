@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using HolBill.IntegrationTests.Infrastructure;
 using HolBill.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -9,7 +10,7 @@ namespace HolBill.IntegrationTests.Controllers;
 
 public class PuntoVentaControllerTests : IntegrationTestBase
 {
-    public PuntoVentaControllerTests(CustomWebApplicationFactory factory) : base(factory) { }
+    public PuntoVentaControllerTests(CustomWebApplicationFactory<Program> factory) : base(factory) { }
 
     #region DTOs
 
@@ -83,7 +84,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         // Arrange - Default punto de venta seeded in factory
 
         // Act
-        var response = await Client.GetAsync("/v1/puntos-venta");
+        var response = await Client.GetAsync("/api/v1/puntos-venta");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -101,7 +102,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         await SeedPuntoVenta(3, "Sucursal Sur");
 
         // Act
-        var response = await Client.GetAsync("/v1/puntos-venta");
+        var response = await Client.GetAsync("/api/v1/puntos-venta");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -121,7 +122,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         await context.SaveChangesAsync();
 
         // Act
-        var response = await Client.GetAsync("/v1/puntos-venta?isActive=true");
+        var response = await Client.GetAsync("/api/v1/puntos-venta?isActive=true");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -141,7 +142,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         var puntoVenta = await SeedPuntoVenta(10, "Test PV");
 
         // Act
-        var response = await Client.GetAsync($"/v1/puntos-venta/{puntoVenta.Id}");
+        var response = await Client.GetAsync($"/api/v1/puntos-venta/{puntoVenta.Id}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -158,7 +159,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         var nonExistentId = Guid.NewGuid();
 
         // Act
-        var response = await Client.GetAsync($"/v1/puntos-venta/{nonExistentId}");
+        var response = await Client.GetAsync($"/api/v1/puntos-venta/{nonExistentId}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -180,7 +181,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PostAsJsonAsync("/v1/puntos-venta", request);
+        var response = await Client.PostAsJsonAsync("/api/v1/puntos-venta", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -202,7 +203,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PostAsJsonAsync("/v1/puntos-venta", request);
+        var response = await Client.PostAsJsonAsync("/api/v1/puntos-venta", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -220,7 +221,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PostAsJsonAsync("/v1/puntos-venta", request);
+        var response = await Client.PostAsJsonAsync("/api/v1/puntos-venta", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -240,7 +241,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PostAsJsonAsync("/v1/puntos-venta", request);
+        var response = await Client.PostAsJsonAsync("/api/v1/puntos-venta", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -258,7 +259,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PostAsJsonAsync("/v1/puntos-venta", request);
+        var response = await Client.PostAsJsonAsync("/api/v1/puntos-venta", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -282,7 +283,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync($"/v1/puntos-venta/{puntoVenta.Id}", request);
+        var response = await Client.PutAsJsonAsync($"/api/v1/puntos-venta/{puntoVenta.Id}", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -304,7 +305,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync($"/v1/puntos-venta/{nonExistentId}", request);
+        var response = await Client.PutAsJsonAsync($"/api/v1/puntos-venta/{nonExistentId}", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -322,7 +323,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync($"/v1/puntos-venta/{puntoVenta.Id}", request);
+        var response = await Client.PutAsJsonAsync($"/api/v1/puntos-venta/{puntoVenta.Id}", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -342,7 +343,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         // Initially active
 
         // Act
-        var response = await Client.PatchAsync($"/v1/puntos-venta/{puntoVenta.Id}/toggle-active", null);
+        var response = await Client.PatchAsync($"/api/v1/puntos-venta/{puntoVenta.Id}/toggle-active", null);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -357,7 +358,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         var nonExistentId = Guid.NewGuid();
 
         // Act
-        var response = await Client.PatchAsync($"/v1/puntos-venta/{nonExistentId}/toggle-active", null);
+        var response = await Client.PatchAsync($"/api/v1/puntos-venta/{nonExistentId}/toggle-active", null);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -374,7 +375,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         var puntoVenta = await SeedPuntoVenta(40, "Para Eliminar");
 
         // Act
-        var response = await Client.DeleteAsync($"/v1/puntos-venta/{puntoVenta.Id}");
+        var response = await Client.DeleteAsync($"/api/v1/puntos-venta/{puntoVenta.Id}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -387,7 +388,7 @@ public class PuntoVentaControllerTests : IntegrationTestBase
         var nonExistentId = Guid.NewGuid();
 
         // Act
-        var response = await Client.DeleteAsync($"/v1/puntos-venta/{nonExistentId}");
+        var response = await Client.DeleteAsync($"/api/v1/puntos-venta/{nonExistentId}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);

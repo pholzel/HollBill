@@ -45,22 +45,32 @@ public class SecuenciaComprobanteRepository : Repository<SecuenciaComprobante>, 
 
     /// <inheritdoc />
     public async Task<long> IncrementarYObtenerAsync(
-        Guid puntoVentaId, 
-        TipoComprobante tipo, 
+        Guid puntoVentaId,
+        TipoComprobante tipo,
         CancellationToken ct = default)
     {
         var secuencia = await GetByPuntoVentaYTipoAsync(puntoVentaId, tipo, ct);
 
         if (secuencia == null)
         {
+            // Buscar el último número usado en la tabla de comprobantes
+            // para sincronizar la secuencia con los datos existentes
+            var ultimoNumeroExistente = await _context.Set<Comprobante>()
+                .Where(c => c.PuntoVentaId == puntoVentaId &&
+                            c.TipoComprobante == tipo &&
+                            c.NumeroComprobante.HasValue)
+                .MaxAsync(c => (long?)c.NumeroComprobante, ct) ?? 0;
+
+            var nuevoNumero = ultimoNumeroExistente + 1;
+
             secuencia = new SecuenciaComprobante
             {
                 PuntoVentaId = puntoVentaId,
                 TipoComprobante = tipo,
-                UltimoNumero = 1
+                UltimoNumero = nuevoNumero
             };
             await AddAsync(secuencia, ct);
-            return 1;
+            return nuevoNumero;
         }
 
         secuencia.UltimoNumero++;

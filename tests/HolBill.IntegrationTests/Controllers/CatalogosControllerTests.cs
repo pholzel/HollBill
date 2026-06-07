@@ -1,13 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using HolBill.IntegrationTests.Infrastructure;
 using Xunit;
 
 namespace HolBill.IntegrationTests.Controllers;
 
 public class CatalogosControllerTests : IntegrationTestBase
 {
-    public CatalogosControllerTests(CustomWebApplicationFactory factory) : base(factory) { }
+    public CatalogosControllerTests(CustomWebApplicationFactory<Program> factory) : base(factory) { }
 
     #region DTOs
 
@@ -57,7 +58,7 @@ public class CatalogosControllerTests : IntegrationTestBase
         // Arrange - Moneda ARS seeded in factory
 
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/monedas");
+        var response = await Client.GetAsync("/api/v1/catalogos/monedas");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -72,7 +73,7 @@ public class CatalogosControllerTests : IntegrationTestBase
         // Arrange - Moneda ARS seeded as default
 
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/monedas");
+        var response = await Client.GetAsync("/api/v1/catalogos/monedas");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -86,7 +87,7 @@ public class CatalogosControllerTests : IntegrationTestBase
         // Arrange - Moneda ARS seeded
 
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/monedas");
+        var response = await Client.GetAsync("/api/v1/catalogos/monedas");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -102,7 +103,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetCondicionesIva_ReturnsOk_WithCondiciones()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/condiciones-iva");
+        var response = await Client.GetAsync("/api/v1/catalogos/condiciones-iva");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -115,7 +116,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetCondicionesIva_ReturnsOk_WithExpectedCondiciones()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/condiciones-iva");
+        var response = await Client.GetAsync("/api/v1/catalogos/condiciones-iva");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -131,7 +132,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetCondicionesIva_ReturnsOk_WithDescriptions()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/condiciones-iva");
+        var response = await Client.GetAsync("/api/v1/catalogos/condiciones-iva");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -147,7 +148,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetTiposDocumento_ReturnsOk_WithTipos()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/tipos-documento");
+        var response = await Client.GetAsync("/api/v1/catalogos/tipos-documento");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -160,7 +161,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetTiposDocumento_ReturnsOk_WithExpectedTipos()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/tipos-documento");
+        var response = await Client.GetAsync("/api/v1/catalogos/tipos-documento");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -174,7 +175,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetTiposDocumento_ReturnsOk_WithCorrectLongitud()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/tipos-documento");
+        var response = await Client.GetAsync("/api/v1/catalogos/tipos-documento");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -193,7 +194,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetUnidadesMedida_ReturnsOk_WithUnidades()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/unidades-medida");
+        var response = await Client.GetAsync("/api/v1/catalogos/unidades-medida");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -206,7 +207,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetUnidadesMedida_ReturnsOk_WithExpectedUnidades()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/unidades-medida");
+        var response = await Client.GetAsync("/api/v1/catalogos/unidades-medida");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -226,7 +227,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetAlicuotasIva_ReturnsOk_WithAlicuotas()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/alicuotas-iva");
+        var response = await Client.GetAsync("/api/v1/catalogos/alicuotas-iva");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -239,7 +240,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetAlicuotasIva_ReturnsOk_WithExpectedAlicuotas()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/alicuotas-iva");
+        var response = await Client.GetAsync("/api/v1/catalogos/alicuotas-iva");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -258,7 +259,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetTiposComprobante_ReturnsOk_WithTipos()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/tipos-comprobante");
+        var response = await Client.GetAsync("/api/v1/catalogos/tipos-comprobante");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -271,7 +272,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetTiposComprobante_ReturnsOk_WithFacturas()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/tipos-comprobante");
+        var response = await Client.GetAsync("/api/v1/catalogos/tipos-comprobante");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -285,7 +286,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetTiposComprobante_ReturnsOk_WithNotasCredito()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/tipos-comprobante");
+        var response = await Client.GetAsync("/api/v1/catalogos/tipos-comprobante");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -299,7 +300,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetTiposComprobante_ReturnsOk_WithNotasDebito()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/tipos-comprobante");
+        var response = await Client.GetAsync("/api/v1/catalogos/tipos-comprobante");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -313,7 +314,7 @@ public class CatalogosControllerTests : IntegrationTestBase
     public async Task GetTiposComprobante_ReturnsOk_WithRemito()
     {
         // Act
-        var response = await Client.GetAsync("/v1/catalogos/tipos-comprobante");
+        var response = await Client.GetAsync("/api/v1/catalogos/tipos-comprobante");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -334,7 +335,7 @@ public class CatalogosControllerTests : IntegrationTestBase
 
         // Act - These endpoints may or may not require auth depending on implementation
         // Testing with auth for consistency
-        var response = await Client.GetAsync("/v1/catalogos/monedas");
+        var response = await Client.GetAsync("/api/v1/catalogos/monedas");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);

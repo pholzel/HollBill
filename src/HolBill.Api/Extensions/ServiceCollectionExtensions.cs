@@ -1,6 +1,7 @@
 using System.Text;
 using System.Threading.RateLimiting;
 using FluentValidation;
+using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -190,6 +191,8 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddValidation(this IServiceCollection services)
     {
+        services.AddFluentValidationAutoValidation();
+        services.AddFluentValidationClientsideAdapters();
         services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();
         return services;
     }

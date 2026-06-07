@@ -79,7 +79,7 @@ public class AuthService : IAuthService
                 Cuit = request.Tenant.Cuit,
                 RazonSocial = request.Tenant.RazonSocial,
                 NombreFantasia = request.Tenant.NombreFantasia,
-                Email = request.Tenant.Email.ToLowerInvariant(),
+                Email = (request.Tenant.Email ?? request.Email).ToLowerInvariant(),
                 Telefono = request.Tenant.Telefono,
                 CondicionIva = Enum.Parse<CondicionIva>(request.Tenant.CondicionIva),
                 Domicilio = request.Tenant.Domicilio,

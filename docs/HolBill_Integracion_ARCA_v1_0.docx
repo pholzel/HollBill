@@ -1,0 +1,898 @@
+HolBill
+
+Sistema de Facturación Electrónica
+
+**Especificación de Integración ARCA**
+
+*Ecosistema HolSoft*
+
+  ---------------------- ------------------------------------------------
+  **Versión:**           1.0
+
+  **Fecha:**             Diciembre 2025
+
+  **Estado:**            Borrador inicial
+
+  **Documentos           Arquitectura del Sistema v1.0, Diseño Técnico
+  relacionados:**        Backend v1.0
+  ---------------------- ------------------------------------------------
+
+1\. Introducción
+
+1.1 Propósito
+
+Este documento especifica la integración de HolBill con los webservices
+de ARCA (Agencia de Recaudación y Control Aduanero, ex AFIP) para la
+emisión de comprobantes electrónicos. Define los servicios utilizados,
+flujos de comunicación, estructuras de datos y manejo de errores.
+
+1.2 Webservices de ARCA utilizados
+
+  -----------------------------------------------------------------------
+  **Servicio**            **Descripción**         **Uso en HolBill**
+  ----------------------- ----------------------- -----------------------
+  WSAA                    Web Service de          Obtener ticket de
+                          Autenticación y         acceso para otros
+                          Autorización            servicios
+
+  WSFEv1                  Web Service de          Emisión de facturas,
+                          Facturación Electrónica NC, ND para
+                          v1                      Monotributistas y RI
+
+  WSFEXv1                 Web Service de          Futuro: facturas de
+                          Facturación Electrónica exportación
+                          de Exportación          
+  -----------------------------------------------------------------------
+
+1.3 URLs de los servicios
+
+  ----------------------------------------------------------------------------------------------------
+  **Servicio**            **Ambiente**            **URL**
+  ----------------------- ----------------------- ----------------------------------------------------
+  WSAA                    Homologación            https://wsaahomo.afip.gov.ar/ws/services/LoginCms
+
+  WSAA                    Producción              https://wsaa.afip.gov.ar/ws/services/LoginCms
+
+  WSFEv1                  Homologación            https://wswhomo.afip.gov.ar/wsfev1/service.asmx
+
+  WSFEv1                  Producción              https://servicios1.afip.gov.ar/wsfev1/service.asmx
+  ----------------------------------------------------------------------------------------------------
+
+2\. Autenticación con WSAA
+
+2.1 Flujo de autenticación
+
+ARCA utiliza un sistema de autenticación basado en tickets temporales.
+El proceso es:
+
+> ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
+>
+> │ HolBill │ │ WSAA │ │ WSFEv1 │
+>
+> └────────┬────────┘ └────────┬────────┘ └────────┬────────┘
+>
+> │ │ │
+>
+> │ 1. LoginCMS (TRA) │ │
+>
+> │──────────────────────\>│ │
+>
+> │ │ │
+>
+> │ 2. TA (Token+Sign) │ │
+>
+> │\<──────────────────────│ │
+>
+> │ │ │
+>
+> │ 3. FECAESolicitar + Auth │
+>
+> │───────────────────────────────────────────────\>│
+>
+> │ │ │
+>
+> │ 4. Respuesta CAE │
+>
+> │\<───────────────────────────────────────────────│
+>
+> │ │ │
+
+2.2 Ticket de Requerimiento de Acceso (TRA)
+
+El TRA es un XML firmado digitalmente que se envía al WSAA:
+
+> \<?xml version=\"1.0\" encoding=\"UTF-8\"?\>
+>
+> \<loginTicketRequest version=\"1.0\"\>
+>
+> \<header\>
+>
+> \<uniqueId\>1234567890\</uniqueId\>
+>
+> \<generationTime\>2025-12-27T10:00:00-03:00\</generationTime\>
+>
+> \<expirationTime\>2025-12-27T10:10:00-03:00\</expirationTime\>
+>
+> \</header\>
+>
+> \<service\>wsfe\</service\>
+>
+> \</loginTicketRequest\>
+
+2.3 Ticket de Acceso (TA)
+
+El WSAA responde con un TA que contiene Token y Sign:
+
+> \<?xml version=\"1.0\" encoding=\"UTF-8\"?\>
+>
+> \<loginTicketResponse version=\"1.0\"\>
+>
+> \<header\>
+>
+> \<source\>CN=wsaahomo, O=AFIP, C=AR\</source\>
+>
+> \<destination\>SERIALNUMBER=CUIT 20123456789,
+> CN=nombre\</destination\>
+>
+> \<uniqueId\>1234567890\</uniqueId\>
+>
+> \<generationTime\>2025-12-27T10:00:05-03:00\</generationTime\>
+>
+> \<expirationTime\>2025-12-27T22:00:05-03:00\</expirationTime\>
+>
+> \</header\>
+>
+> \<credentials\>
+>
+> \<token\>PD94bWwgdmVyc2l\...token largo en base64\...\</token\>
+>
+> \<sign\>ZHNmYXNkZmFz\...firma en base64\...\</sign\>
+>
+> \</credentials\>
+>
+> \</loginTicketResponse\>
+
+2.4 Gestión del certificado digital
+
+Opciones de manejo del certificado del contribuyente:
+
+  -----------------------------------------------------------------------
+  **Opción**        **Descripción**   **Pros**          **Contras**
+  ----------------- ----------------- ----------------- -----------------
+  Certificado       El usuario sube   Control total del Complejidad para
+  propio            su certificado    usuario           el usuario,
+                    .pfx a HolBill                      gestión de
+                                                        renovación
+
+  Delegación ARCA   El usuario delega Más simple para   Requiere tramitar
+                    a HolBill desde   el usuario        autorización ante
+                    ARCA                                ARCA
+
+  Certificado       HolBill opera con Transparente para Requiere ser
+  HolBill           su propio         el usuario        Proveedor de
+                    certificado                         Servicios
+                                                        autorizado
+  -----------------------------------------------------------------------
+
+**Decisión MVP:** Se implementará la opción de certificado propio. El
+usuario deberá subir su certificado .pfx y password. En fases
+posteriores se evaluará la delegación.
+
+3\. Web Service de Facturación (WSFEv1)
+
+3.1 Métodos utilizados
+
+  ------------------------------------------------------------------------
+  **Método**               **Descripción**         **Uso**
+  ------------------------ ----------------------- -----------------------
+  FECAESolicitar           Solicita CAE para       Emisión de facturas,
+                           comprobantes            NC, ND
+
+  FECompUltimoAutorizado   Obtiene último número   Sincronizar numeración
+                           autorizado              
+
+  FECompConsultar          Consulta un comprobante Verificación,
+                           emitido                 reimpresión
+
+  FEParamGetTiposCbte      Obtiene tipos de        Cargar catálogo
+                           comprobante             
+
+  FEParamGetTiposDoc       Obtiene tipos de        Cargar catálogo
+                           documento               
+
+  FEParamGetTiposIva       Obtiene tipos de IVA    Cargar catálogo
+
+  FEParamGetPtosVenta      Obtiene puntos de venta Verificar habilitación
+
+  FEDummy                  Verifica estado del     Health check
+                           servicio                
+  ------------------------------------------------------------------------
+
+3.2 Estructura de FECAESolicitar
+
+Request
+
+> \<FECAESolicitar xmlns=\"http://ar.gov.afip.dif.FEV1/\"\>
+>
+> \<Auth\>
+>
+> \<Token\>\...\</Token\>
+>
+> \<Sign\>\...\</Sign\>
+>
+> \<Cuit\>20123456789\</Cuit\>
+>
+> \</Auth\>
+>
+> \<FeCAEReq\>
+>
+> \<FeCabReq\>
+>
+> \<CantReg\>1\</CantReg\>
+>
+> \<PtoVta\>1\</PtoVta\>
+>
+> \<CbteTipo\>11\</CbteTipo\> \<!\-- 11=FC, 6=FB, 1=FA \--\>
+>
+> \</FeCabReq\>
+>
+> \<FeDetReq\>
+>
+> \<FECAEDetRequest\>
+>
+> \<Concepto\>1\</Concepto\> \<!\-- 1=Productos, 2=Servicios, 3=Ambos
+> \--\>
+>
+> \<DocTipo\>96\</DocTipo\> \<!\-- 96=DNI, 80=CUIT \--\>
+>
+> \<DocNro\>12345678\</DocNro\>
+>
+> \<CbteDesde\>123\</CbteDesde\>
+>
+> \<CbteHasta\>123\</CbteHasta\>
+>
+> \<CbteFch\>20251227\</CbteFch\>
+>
+> \<ImpTotal\>12100.00\</ImpTotal\>
+>
+> \<ImpTotConc\>0\</ImpTotConc\>
+>
+> \<ImpNeto\>10000.00\</ImpNeto\>
+>
+> \<ImpOpEx\>0\</ImpOpEx\>
+>
+> \<ImpIVA\>2100.00\</ImpIVA\>
+>
+> \<ImpTrib\>0\</ImpTrib\>
+>
+> \<MonId\>PES\</MonId\>
+>
+> \<MonCotiz\>1\</MonCotiz\>
+>
+> \<Iva\>
+>
+> \<AlicIva\>
+>
+> \<Id\>5\</Id\> \<!\-- 5=21% \--\>
+>
+> \<BaseImp\>10000.00\</BaseImp\>
+>
+> \<Importe\>2100.00\</Importe\>
+>
+> \</AlicIva\>
+>
+> \</Iva\>
+>
+> \</FECAEDetRequest\>
+>
+> \</FeDetReq\>
+>
+> \</FeCAEReq\>
+>
+> \</FECAESolicitar\>
+
+Response exitoso
+
+> \<FECAESolicitarResponse\>
+>
+> \<FECAESolicitarResult\>
+>
+> \<FeCabResp\>
+>
+> \<Cuit\>20123456789\</Cuit\>
+>
+> \<PtoVta\>1\</PtoVta\>
+>
+> \<CbteTipo\>11\</CbteTipo\>
+>
+> \<Resultado\>A\</Resultado\> \<!\-- A=Aprobado \--\>
+>
+> \<Reproceso\>N\</Reproceso\>
+>
+> \</FeCabResp\>
+>
+> \<FeDetResp\>
+>
+> \<FECAEDetResponse\>
+>
+> \<Concepto\>1\</Concepto\>
+>
+> \<DocTipo\>96\</DocTipo\>
+>
+> \<DocNro\>12345678\</DocNro\>
+>
+> \<CbteDesde\>123\</CbteDesde\>
+>
+> \<CbteHasta\>123\</CbteHasta\>
+>
+> \<CbteFch\>20251227\</CbteFch\>
+>
+> \<Resultado\>A\</Resultado\>
+>
+> \<CAE\>12345678901234\</CAE\>
+>
+> \<CAEFchVto\>20260106\</CAEFchVto\>
+>
+> \</FECAEDetResponse\>
+>
+> \</FeDetResp\>
+>
+> \</FECAESolicitarResult\>
+>
+> \</FECAESolicitarResponse\>
+
+4\. Códigos y Catálogos de ARCA
+
+4.1 Tipos de comprobante
+
+  -----------------------------------------------------------------------
+  **Código ARCA**         **Descripción**         **Código HolBill**
+  ----------------------- ----------------------- -----------------------
+  1                       Factura A               FA
+
+  2                       Nota de Débito A        NDA
+
+  3                       Nota de Crédito A       NCA
+
+  6                       Factura B               FB
+
+  7                       Nota de Débito B        NDB
+
+  8                       Nota de Crédito B       NCB
+
+  11                      Factura C               FC
+
+  12                      Nota de Débito C        NDC
+
+  13                      Nota de Crédito C       NCC
+  -----------------------------------------------------------------------
+
+4.2 Tipos de documento
+
+  -----------------------------------------------------------------------
+  **Código ARCA**         **Descripción**         **Código HolBill**
+  ----------------------- ----------------------- -----------------------
+  80                      CUIT                    CUIT
+
+  86                      CUIL                    CUIL
+
+  96                      DNI                     DNI
+
+  99                      Consumidor Final (sin   \-
+                          identificar)            
+  -----------------------------------------------------------------------
+
+4.3 Alícuotas de IVA
+
+  -----------------------------------------------------------------------
+  **Código ARCA**         **Descripción**         **Porcentaje**
+  ----------------------- ----------------------- -----------------------
+  3                       0%                      0
+
+  4                       10.5%                   10.5
+
+  5                       21%                     21
+
+  6                       27%                     27
+
+  8                       5%                      5
+
+  9                       2.5%                    2.5
+  -----------------------------------------------------------------------
+
+4.4 Códigos de moneda
+
+  -----------------------------------------------------------------------
+  **Código ARCA**                     **Descripción**
+  ----------------------------------- -----------------------------------
+  PES                                 Peso Argentino
+
+  DOL                                 Dólar Estadounidense
+
+  EUR                                 Euro
+  -----------------------------------------------------------------------
+
+5\. Implementación en .NET
+
+5.1 Estructura de clases
+
+> Infrastructure/Services/Arca/
+>
+> ├── IArcaAuthService.cs // Interfaz autenticación
+>
+> ├── ArcaAuthService.cs // Implementación WSAA
+>
+> ├── IArcaFacturacionService.cs // Interfaz facturación
+>
+> ├── ArcaFacturacionService.cs // Implementación WSFEv1
+>
+> ├── Models/
+>
+> │ ├── LoginTicketRequest.cs
+>
+> │ ├── LoginTicketResponse.cs
+>
+> │ ├── FECAERequest.cs
+>
+> │ ├── FECAEResponse.cs
+>
+> │ └── ArcaError.cs
+>
+> ├── Mappers/
+>
+> │ └── ArcaMapper.cs // Mapeo HolBill \<-\> ARCA
+>
+> └── CertificateManager.cs // Gestión de certificados
+
+5.2 Interfaz IArcaFacturacionService
+
+> public interface IArcaFacturacionService
+>
+> {
+>
+> Task\<ResultadoEmision\> EmitirComprobanteAsync(
+>
+> Guid tenantId,
+>
+> ComprobanteParaEmitir comprobante,
+>
+> CancellationToken ct = default);
+>
+> Task\<long\> ObtenerUltimoNumeroAsync(
+>
+> Guid tenantId,
+>
+> int puntoVenta,
+>
+> TipoComprobante tipo,
+>
+> CancellationToken ct = default);
+>
+> Task\<ComprobanteArca?\> ConsultarComprobanteAsync(
+>
+> Guid tenantId,
+>
+> int puntoVenta,
+>
+> TipoComprobante tipo,
+>
+> long numero,
+>
+> CancellationToken ct = default);
+>
+> Task\<bool\> VerificarEstadoServicioAsync(CancellationToken ct =
+> default);
+>
+> }
+>
+> public record ResultadoEmision(
+>
+> bool Exitoso,
+>
+> string? CAE,
+>
+> DateTime? CAEVencimiento,
+>
+> long? NumeroComprobante,
+>
+> string? ErrorCodigo,
+>
+> string? ErrorMensaje
+>
+> );
+>
+> public record ComprobanteParaEmitir(
+>
+> int PuntoVenta,
+>
+> TipoComprobante Tipo,
+>
+> DateTime Fecha,
+>
+> string DocTipoCliente,
+>
+> string DocNumeroCliente,
+>
+> int Concepto, // 1=Prod, 2=Serv, 3=Ambos
+>
+> decimal ImporteTotal,
+>
+> decimal ImporteNeto,
+>
+> decimal ImporteIva,
+>
+> string MonedaCodigo,
+>
+> decimal TipoCambio,
+>
+> List\<DetalleIva\> DetallesIva,
+>
+> ComprobanteAsociado? ComprobanteAsociado // Para NC/ND
+>
+> );
+
+5.3 Implementación del servicio
+
+> public class ArcaFacturacionService : IArcaFacturacionService
+>
+> {
+>
+> private readonly IArcaAuthService \_authService;
+>
+> private readonly ICertificateManager \_certManager;
+>
+> private readonly ILogger\<ArcaFacturacionService\> \_logger;
+>
+> private readonly ArcaSettings \_settings;
+>
+> public async Task\<ResultadoEmision\> EmitirComprobanteAsync(
+>
+> Guid tenantId,
+>
+> ComprobanteParaEmitir comprobante,
+>
+> CancellationToken ct = default)
+>
+> {
+>
+> try
+>
+> {
+>
+> // 1. Obtener ticket de acceso
+>
+> var auth = await \_authService.ObtenerTicketAsync(tenantId, \"wsfe\",
+> ct);
+>
+> // 2. Obtener último número autorizado
+>
+> var ultimoNumero = await ObtenerUltimoNumeroAsync(
+>
+> tenantId, comprobante.PuntoVenta, comprobante.Tipo, ct);
+>
+> var nuevoNumero = ultimoNumero + 1;
+>
+> // 3. Construir request ARCA
+>
+> var request = BuildFECAERequest(auth, comprobante, nuevoNumero);
+>
+> // 4. Invocar servicio
+>
+> var client = CreateWsfeClient();
+>
+> var response = await client.FECAESolicitarAsync(request);
+>
+> // 5. Procesar respuesta
+>
+> return ProcessFECAEResponse(response, nuevoNumero);
+>
+> }
+>
+> catch (Exception ex)
+>
+> {
+>
+> \_logger.LogError(ex, \"Error emitiendo comprobante ARCA\");
+>
+> return new ResultadoEmision(
+>
+> Exitoso: false,
+>
+> CAE: null,
+>
+> CAEVencimiento: null,
+>
+> NumeroComprobante: null,
+>
+> ErrorCodigo: \"ARCA_ERROR\",
+>
+> ErrorMensaje: ex.Message
+>
+> );
+>
+> }
+>
+> }
+>
+> }
+
+6\. Manejo de Errores
+
+6.1 Códigos de error comunes de ARCA
+
+  -----------------------------------------------------------------------
+  **Código**              **Descripción**         **Acción recomendada**
+  ----------------------- ----------------------- -----------------------
+  10013                   Campo CbteFch posterior Usar fecha actual
+                          a la fecha del proceso  
+
+  10015                   El comprobante ya fue   Consultar comprobante
+                          autorizado              existente
+
+  10016                   El punto de venta no    Verificar en ARCA
+                          está habilitado         
+
+  10017                   CUIT del emisor no      Verificar condición IVA
+                          autorizado para este    
+                          tipo                    
+
+  10048                   El número de            Sincronizar numeración
+                          comprobante no es       
+                          consecutivo             
+
+  10063                   El importe total no     Recalcular totales
+                          coincide                
+
+  600                     Error de autenticación  Renovar ticket
+  -----------------------------------------------------------------------
+
+6.2 Estrategia de reintentos
+
+> public class ArcaRetryPolicy
+>
+> {
+>
+> private static readonly int\[\] RetryableCodes = { 600, 10048 };
+>
+> public static AsyncRetryPolicy\<ResultadoEmision\> GetPolicy()
+>
+> {
+>
+> return Policy\<ResultadoEmision\>
+>
+> .HandleResult(r =\> !r.Exitoso && IsRetryable(r.ErrorCodigo))
+>
+> .Or\<HttpRequestException\>()
+>
+> .Or\<TimeoutException\>()
+>
+> .WaitAndRetryAsync(
+>
+> retryCount: 3,
+>
+> sleepDurationProvider: attempt =\> TimeSpan.FromSeconds(Math.Pow(2,
+> attempt)),
+>
+> onRetry: (outcome, timespan, retryAttempt, context) =\>
+>
+> {
+>
+> Log.Warning(\"Reintento {Attempt} después de {Delay}s\", retryAttempt,
+> timespan.TotalSeconds);
+>
+> }
+>
+> );
+>
+> }
+>
+> private static bool IsRetryable(string? code)
+>
+> {
+>
+> if (string.IsNullOrEmpty(code)) return false;
+>
+> if (int.TryParse(code, out var numCode))
+>
+> return RetryableCodes.Contains(numCode);
+>
+> return false;
+>
+> }
+>
+> }
+
+6.3 Logging de transacciones
+
+Todas las transacciones con ARCA se registran para auditoría:
+
+> // Estructura de log
+>
+> {
+>
+> \"timestamp\": \"2025-12-27T10:30:00Z\",
+>
+> \"tenantId\": \"550e8400-\...\",
+>
+> \"operacion\": \"FECAESolicitar\",
+>
+> \"puntoVenta\": 1,
+>
+> \"tipoComprobante\": \"FC\",
+>
+> \"numeroComprobante\": 123,
+>
+> \"resultado\": \"A\",
+>
+> \"cae\": \"12345678901234\",
+>
+> \"duracionMs\": 1250,
+>
+> \"requestHash\": \"abc123\...\", // Hash del request (sin datos
+> sensibles)
+>
+> \"errores\": \[\]
+>
+> }
+
+7\. Generación de PDF y Código QR
+
+7.1 Estructura del código QR
+
+El código QR de la factura electrónica contiene una URL con los datos
+del comprobante codificados en Base64:
+
+> URL formato:
+>
+> https://www.afip.gob.ar/fe/qr/?p={datos_base64}
+>
+> Datos JSON antes de codificar:
+>
+> {
+>
+> \"ver\": 1,
+>
+> \"fecha\": \"2025-12-27\",
+>
+> \"cuit\": 20123456789,
+>
+> \"ptoVta\": 1,
+>
+> \"tipoCmp\": 11,
+>
+> \"nroCmp\": 123,
+>
+> \"importe\": 12100.00,
+>
+> \"moneda\": \"PES\",
+>
+> \"ctz\": 1,
+>
+> \"tipoDocRec\": 96,
+>
+> \"nroDocRec\": 12345678,
+>
+> \"tipoCodAut\": \"E\",
+>
+> \"codAut\": 12345678901234
+>
+> }
+
+7.2 Implementación de generación QR
+
+> public class QrCodeGenerator
+>
+> {
+>
+> public string GenerarUrlQr(Comprobante comprobante)
+>
+> {
+>
+> var datos = new
+>
+> {
+>
+> ver = 1,
+>
+> fecha = comprobante.Fecha.ToString(\"yyyy-MM-dd\"),
+>
+> cuit = long.Parse(comprobante.Tenant.Cuit),
+>
+> ptoVta = comprobante.PuntoVenta.Numero,
+>
+> tipoCmp = MapTipoComprobante(comprobante.TipoComprobante),
+>
+> nroCmp = comprobante.NumeroComprobante,
+>
+> importe = comprobante.Total,
+>
+> moneda = comprobante.Moneda.Codigo == \"ARS\" ? \"PES\" :
+> comprobante.Moneda.Codigo,
+>
+> ctz = comprobante.TipoCambio,
+>
+> tipoDocRec = MapTipoDocumento(comprobante.ClienteTipoDoc),
+>
+> nroDocRec = long.Parse(comprobante.ClienteNumeroDoc),
+>
+> tipoCodAut = \"E\",
+>
+> codAut = long.Parse(comprobante.CAE)
+>
+> };
+>
+> var json = JsonSerializer.Serialize(datos);
+>
+> var base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
+>
+> return \$\"https://www.afip.gob.ar/fe/qr/?p={base64}\";
+>
+> }
+>
+> }
+
+7.3 Librería de PDF
+
+Se utilizará QuestPDF para la generación de facturas en PDF:
+
+  -----------------------------------------------------------------------
+  **Librería**            **Uso**                 **Licencia**
+  ----------------------- ----------------------- -----------------------
+  QuestPDF                Generación de PDF       MIT (community) /
+                                                  Comercial
+
+  QRCoder                 Generación de código QR MIT
+  -----------------------------------------------------------------------
+
+8\. Configuración
+
+8.1 ArcaSettings
+
+> public class ArcaSettings
+>
+> {
+>
+> public string WsaaUrl { get; set; } = \"\";
+>
+> public string WsfeUrl { get; set; } = \"\";
+>
+> public string CertificatePath { get; set; } = \"\";
+>
+> public int TicketCacheMinutes { get; set; } = 720; // 12 horas
+>
+> public int TimeoutSeconds { get; set; } = 30;
+>
+> public bool IsProduction { get; set; } = false;
+>
+> }
+>
+> // appsettings.json
+>
+> {
+>
+> \"Arca\": {
+>
+> \"WsaaUrl\": \"https://wsaahomo.afip.gov.ar/ws/services/LoginCms\",
+>
+> \"WsfeUrl\": \"https://wswhomo.afip.gov.ar/wsfev1/service.asmx\",
+>
+> \"CertificatePath\": \"./certs/\",
+>
+> \"TicketCacheMinutes\": 720,
+>
+> \"TimeoutSeconds\": 30,
+>
+> \"IsProduction\": false
+>
+> }
+>
+> }
+
+Historial de Revisiones
+
+  -----------------------------------------------------------------------
+  **Versión**       **Fecha**         **Autor**         **Descripción**
+  ----------------- ----------------- ----------------- -----------------
+  1.0               Diciembre 2025    Pablo / Claude    Versión inicial
+
+  -----------------------------------------------------------------------

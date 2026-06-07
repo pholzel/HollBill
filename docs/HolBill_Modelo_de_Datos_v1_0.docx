@@ -1,0 +1,800 @@
+HolBill
+
+Sistema de Facturación Electrónica
+
+**Modelo de Datos Detallado**
+
+*Ecosistema HolSoft*
+
+  ---------------------- ------------------------------------------------
+  Versión:               1.0
+
+  Fecha:                 Diciembre 2025
+
+  Estado:                Borrador inicial
+
+  Documentos             Documento de Visión v1.0, Arquitectura del
+  relacionados:          Sistema v1.0, Diseño Funcional v1.0
+  ---------------------- ------------------------------------------------
+
+1\. Introducción
+
+1.1 Propósito del documento
+
+Este documento define el modelo de datos detallado del sistema HolBill,
+especificando todas las entidades, sus atributos, tipos de datos,
+restricciones y relaciones. Sirve como referencia para la implementación
+de la base de datos y la generación de migraciones en Entity Framework
+Core.
+
+1.2 Convenciones
+
+-   **PK:** Primary Key (Clave primaria)
+
+-   **FK:** Foreign Key (Clave foránea)
+
+-   **UK:** Unique Key (Clave única)
+
+-   **IX:** Index (Índice)
+
+-   **Null:** No = NOT NULL, Sí = NULL permitido
+
+1.3 Motor de base de datos
+
+PostgreSQL 15+ con Entity Framework Core 8 como ORM.
+
+2\. Convenciones de Diseño
+
+2.1 Nomenclatura
+
+  ---------------------- ------------------------------------------------
+  **Elemento**           **Convención**
+
+  Tablas                 PascalCase, plural (ej: Tenants, Clientes,
+                         Facturas)
+
+  Columnas               PascalCase (ej: RazonSocial, FechaEmision)
+
+  Primary Keys           Id (GUID)
+
+  Foreign Keys           \[Entidad\]Id (ej: TenantId, ClienteId)
+
+  Índices                IX\_\[Tabla\]\_\[Columnas\] (ej:
+                         IX_Clientes_TenantId)
+
+  Unique                 UK\_\[Tabla\]\_\[Columnas\] (ej: UK_Users_Email)
+  ---------------------- ------------------------------------------------
+
+2.2 Campos de auditoría
+
+Todas las tablas incluyen los siguientes campos de auditoría:
+
+  ------------------ --------------- ------------------------------------
+  **Campo**          **Tipo**        **Descripción**
+
+  CreatedAt          timestamp       Fecha y hora de creación (UTC)
+
+  UpdatedAt          timestamp       Fecha y hora de última modificación
+                                     (UTC)
+
+  CreatedBy          uuid            ID del usuario que creó el registro
+
+  UpdatedBy          uuid            ID del usuario que modificó el
+                                     registro
+  ------------------ --------------- ------------------------------------
+
+2.3 Soft Delete y Estado Activo
+
+Se implementan dos mecanismos diferentes según el caso de uso:
+
+  --------------- --------------- ----------------------------------------
+  **Campo**       **Controlado    **Comportamiento**
+                  por**           
+
+  IsActive        Usuario         El usuario puede activar/inactivar.
+                                  Inactivos no aparecen en selectores pero
+                                  sí en ABM con filtro.
+
+  IsDeleted       Sistema         Se marca al eliminar si tiene registros
+                                  relacionados. No visible para el
+                                  usuario.
+  --------------- --------------- ----------------------------------------
+
+**Regla:** Si un registro no tiene dependencias, se elimina físicamente.
+Si tiene dependencias (ej: cliente con facturas), se marca IsDeleted =
+true.
+
+3\. Diagrama de Entidades
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│ DIAGRAMA DE ENTIDADES │
+└─────────────────────────────────────────────────────────────────────────────────┘
+┌──────────────┐ ┌──────────────┐ ┌───────────────┐ ┌─────────────┐ │
+PlanLimits │◄─────│ Tenants │─────►│ Users │ │ Monedas │
+└──────────────┘ └──────┬───────┘ └───────────────┘ └──────┬──────┘ │ │
+┌────────────────────┼────────────────────┬───────────────────────┤ │ │
+│ │ ▼ ▼ ▼ │ ┌──────────────┐ ┌──────────────┐ ┌───────────────┐ │ │
+Clientes │ │ Productos │ │ PuntosVenta │ │ └──────┬───────┘
+└──────┬───────┘ └───────┬───────┘ │ │ │ │ │ │ ┌──────┴───────┐ │ │ │ │
+│ │ │ │ ▼ │ │ │ │ ┌─────────────────┐ │ │ │ │ │DescuentosCant. │ │ │ │ │
+└─────────────────┘ │ │ │ │ │ │ │ │
+┌───────────────────────┴──────────────┘ │ │ │ │ ▼ ▼ │
+┌──────────────────────┐ ┌──────────────────────┐ │ │ Comprobantes
+│─────►│ ComprobanteDetalles │◄──────────────────┘
+└──────────┬───────────┘ └──────────────────────┘ │ ▼
+┌──────────────────────┐ │ SecuenciasComprobante│
+└──────────────────────┘ Relaciones: ─────────── 1:N (uno a muchos)
+◄────────── N:1 (muchos a uno / FK)
+
+4\. Definición de Entidades
+
+4.1 PlanLimits
+
+Define los límites y funcionalidades habilitadas para cada plan
+(gratuito, pagos).
+
+  -------------------- --------------- ---------- ------------- -----------------------
+  **Campo**            **Tipo**        **Null**   **Default**   **Descripción**
+
+  Id                   uuid            No         gen           PK. Identificador único
+
+  Nombre               varchar(50)     No         \-            Nombre del plan
+                                                                (Gratuito, Profesional,
+                                                                etc.)
+
+  Codigo               varchar(20)     No         \-            UK. Código interno
+                                                                (FREE, PRO, ENTERPRISE)
+
+  MaxClientes          int             No         \-            Máximo de clientes
+                                                                permitidos
+
+  MaxProductos         int             No         \-            Máximo de productos
+                                                                permitidos
+
+  MaxFacturasMes       int             No         \-            Máximo de comprobantes
+                                                                por mes
+
+  MaxPuntosVenta       int             No         1             Máximo de puntos de
+                                                                venta
+
+  MaxUsuarios          int             No         1             Máximo de usuarios por
+                                                                tenant
+
+  PermiteDescuentos    boolean         No         false         Habilita sistema de
+                                                                descuentos
+
+  PermiteRemitos       boolean         No         true          Habilita emisión de
+                                                                remitos
+
+  PermiteImportacion   boolean         No         true          Habilita importación
+                                                                CSV/Excel
+
+  Precio               decimal(10,2)   No         0             Precio mensual del plan
+
+  IsActive             boolean         No         true          Plan disponible para
+                                                                nuevos tenants
+
+  CreatedAt            timestamp       No         now()         Auditoría
+
+  UpdatedAt            timestamp       Sí         \-            Auditoría
+  -------------------- --------------- ---------- ------------- -----------------------
+
+4.2 Tenants
+
+Representa cada cuenta/empresa emisora de comprobantes. Contiene los
+datos fiscales del contribuyente.
+
+  ---------------- -------------- ---------- ------------- -----------------------
+  **Campo**        **Tipo**       **Null**   **Default**   **Descripción**
+
+  Id               uuid           No         gen           PK. Identificador único
+                                                           del tenant
+
+  PlanId           uuid           No         \-            FK → PlanLimits. Plan
+                                                           activo
+
+  Cuit             varchar(11)    No         \-            UK. CUIT del
+                                                           contribuyente (sin
+                                                           guiones)
+
+  RazonSocial      varchar(150)   No         \-            Razón social o nombre
+
+  NombreFantasia   varchar(100)   Sí         \-            Nombre de fantasía
+                                                           (opcional)
+
+  CondicionIva     varchar(3)     No         \-            Condición frente al IVA
+                                                           (enum)
+
+  Domicilio        varchar(200)   No         \-            Domicilio fiscal
+
+  Localidad        varchar(100)   Sí         \-            Localidad
+
+  Provincia        varchar(50)    Sí         \-            Provincia
+
+  CodigoPostal     varchar(10)    Sí         \-            Código postal
+
+  Email            varchar(150)   Sí         \-            Email de contacto del
+                                                           tenant
+
+  Telefono         varchar(30)    Sí         \-            Teléfono de contacto
+
+  FechaInicioAct   date           No         \-            Fecha inicio de
+                                                           actividades
+
+  Logo             varchar(255)   Sí         \-            URL del logo (para PDF)
+
+  IsActive         boolean        No         true          Tenant activo
+
+  IsDeleted        boolean        No         false         Soft delete
+
+  CreatedAt        timestamp      No         now()         Auditoría
+
+  UpdatedAt        timestamp      Sí         \-            Auditoría
+
+  CreatedBy        uuid           Sí         \-            Auditoría
+
+  UpdatedBy        uuid           Sí         \-            Auditoría
+  ---------------- -------------- ---------- ------------- -----------------------
+
+4.3 Users
+
+Usuarios del sistema. Cada usuario pertenece a un tenant. Plan gratuito
+permite 1 usuario.
+
+  ------------------- -------------- ---------- ------------- -----------------------
+  **Campo**           **Tipo**       **Null**   **Default**   **Descripción**
+
+  Id                  uuid           No         gen           PK. Identificador único
+
+  TenantId            uuid           No         \-            FK → Tenants. IX
+
+  Email               varchar(150)   No         \-            UK. Email (login)
+
+  PasswordHash        varchar(255)   No         \-            Hash de contraseña
+                                                              (Argon2)
+
+  Nombre              varchar(100)   No         \-            Nombre completo
+
+  Rol                 varchar(20)    No         USER          Rol: OWNER, ADMIN,
+                                                              USER, READONLY
+
+  EmailVerificado     boolean        No         false         Email verificado
+
+  TokenVerificacion   varchar(100)   Sí         \-            Token para verificar
+                                                              email
+
+  TokenRecuperacion   varchar(100)   Sí         \-            Token para recuperar
+                                                              contraseña
+
+  TokenExpiracion     timestamp      Sí         \-            Expiración del token
+
+  UltimoLogin         timestamp      Sí         \-            Fecha/hora último login
+
+  IsActive            boolean        No         true          Usuario activo
+
+  IsDeleted           boolean        No         false         Soft delete
+
+  CreatedAt           timestamp      No         now()         Auditoría
+
+  UpdatedAt           timestamp      Sí         \-            Auditoría
+
+  CreatedBy           uuid           Sí         \-            Auditoría
+
+  UpdatedBy           uuid           Sí         \-            Auditoría
+  ------------------- -------------- ---------- ------------- -----------------------
+
+4.4 Monedas
+
+Catálogo de monedas. Preparado para multi-moneda. Inicialmente solo ARS.
+
+  ---------------- ------------- ---------- ------------- -----------------------
+  **Campo**        **Tipo**      **Null**   **Default**   **Descripción**
+
+  Id               uuid          No         gen           PK. Identificador único
+
+  Codigo           varchar(3)    No         \-            UK. Código ISO 4217
+                                                          (ARS, USD, EUR)
+
+  Nombre           varchar(50)   No         \-            Nombre (Peso Argentino,
+                                                          Dólar, etc.)
+
+  Simbolo          varchar(5)    No         \-            Símbolo (\$, US\$, €)
+
+  DecimalesStr     int           No         2             Decimales para mostrar
+
+  IsDefault        boolean       No         false         Moneda por defecto del
+                                                          sistema
+
+  IsActive         boolean       No         true          Moneda habilitada
+
+  CreatedAt        timestamp     No         now()         Auditoría
+
+  UpdatedAt        timestamp     Sí         \-            Auditoría
+  ---------------- ------------- ---------- ------------- -----------------------
+
+4.5 Clientes
+
+Clientes/receptores de comprobantes. Cada tenant tiene su propio
+catálogo.
+
+  ----------------- -------------- ---------- ------------- -----------------------
+  **Campo**         **Tipo**       **Null**   **Default**   **Descripción**
+
+  Id                uuid           No         gen           PK. Identificador único
+
+  TenantId          uuid           No         \-            FK → Tenants. IX
+
+  TipoDocumento     varchar(4)     No         \-            CUIT, CUIL, DNI, etc.
+
+  NumeroDocumento   varchar(15)    No         \-            Número de documento
+
+  RazonSocial       varchar(150)   No         \-            Razón social o nombre
+
+  CondicionIva      varchar(3)     No         \-            Condición frente al IVA
+
+  Domicilio         varchar(200)   Sí         \-            Domicilio
+
+  Localidad         varchar(100)   Sí         \-            Localidad
+
+  Provincia         varchar(50)    Sí         \-            Provincia
+
+  CodigoPostal      varchar(10)    Sí         \-            Código postal
+
+  Email             varchar(150)   Sí         \-            Email para envío de
+                                                            comprobantes
+
+  Telefono          varchar(30)    Sí         \-            Teléfono
+
+  DescuentoPct      decimal(5,2)   Sí         \-            \% descuento fijo
+                                                            (suscripción)
+
+  Notas             text           Sí         \-            Notas internas
+
+  IsActive          boolean        No         true          Activo (controlado por
+                                                            usuario)
+
+  IsDeleted         boolean        No         false         Soft delete (si tiene
+                                                            comprobantes)
+
+  CreatedAt         timestamp      No         now()         Auditoría
+
+  UpdatedAt         timestamp      Sí         \-            Auditoría
+
+  CreatedBy         uuid           Sí         \-            Auditoría
+
+  UpdatedBy         uuid           Sí         \-            Auditoría
+  ----------------- -------------- ---------- ------------- -----------------------
+
+**Índice único:** UK_Clientes_Tenant_Documento (TenantId, TipoDocumento,
+NumeroDocumento)
+
+4.6 Productos
+
+Catálogo de productos y servicios. Cada tenant tiene su propio catálogo.
+
+  ---------------- --------------- ---------- ------------- -----------------------
+  **Campo**        **Tipo**        **Null**   **Default**   **Descripción**
+
+  Id               uuid            No         gen           PK. Identificador único
+
+  TenantId         uuid            No         \-            FK → Tenants. IX
+
+  Codigo           varchar(30)     Sí         \-            Código interno
+                                                            (opcional)
+
+  Descripcion      varchar(200)    No         \-            Descripción del
+                                                            producto/servicio
+
+  Tipo             varchar(1)      No         P             P=Producto, S=Servicio
+
+  PrecioUnitario   decimal(15,4)   No         \-            Precio unitario
+
+  MonedaId         uuid            No         \-            FK → Monedas
+
+  UnidadMedida     varchar(10)     No         UN            Código unidad (UN, HS,
+                                                            KG, etc.)
+
+  AlicuotaIva      decimal(5,2)    No         21.00         Alícuota IVA (21, 10.5,
+                                                            27, 0)
+
+  DescuentoPct     decimal(5,2)    Sí         \-            \% descuento fijo
+                                                            (suscripción)
+
+  IsActive         boolean         No         true          Activo (controlado por
+                                                            usuario)
+
+  IsDeleted        boolean         No         false         Soft delete (si tiene
+                                                            comprobantes)
+
+  CreatedAt        timestamp       No         now()         Auditoría
+
+  UpdatedAt        timestamp       Sí         \-            Auditoría
+
+  CreatedBy        uuid            Sí         \-            Auditoría
+
+  UpdatedBy        uuid            Sí         \-            Auditoría
+  ---------------- --------------- ---------- ------------- -----------------------
+
+**Índice único:** UK_Productos_Tenant_Codigo (TenantId, Codigo) - solo
+si Codigo no es null
+
+4.7 DescuentosCantidad
+
+Descuentos escalonados por cantidad para productos. Solo disponible en
+planes de suscripción.
+
+  ---------------- --------------- ---------- ------------- -----------------------
+  **Campo**        **Tipo**        **Null**   **Default**   **Descripción**
+
+  Id               uuid            No         gen           PK. Identificador único
+
+  ProductoId       uuid            No         \-            FK → Productos. IX
+
+  CantidadMinima   decimal(15,4)   No         \-            Cantidad mínima para
+                                                            aplicar
+
+  DescuentoPct     decimal(5,2)    No         \-            \% de descuento
+
+  CreatedAt        timestamp       No         now()         Auditoría
+
+  UpdatedAt        timestamp       Sí         \-            Auditoría
+  ---------------- --------------- ---------- ------------- -----------------------
+
+**Índice único:** UK_DescuentosCant_Prod_Cant (ProductoId,
+CantidadMinima)
+
+4.8 PuntosVenta
+
+Puntos de venta habilitados en ARCA. Plan gratuito permite uno.
+
+  ---------------- -------------- ---------- ------------- -----------------------
+  **Campo**        **Tipo**       **Null**   **Default**   **Descripción**
+
+  Id               uuid           No         gen           PK. Identificador único
+
+  TenantId         uuid           No         \-            FK → Tenants. IX
+
+  Numero           int            No         \-            Número de punto de
+                                                           venta (1-99999)
+
+  Nombre           varchar(50)    Sí         \-            Nombre descriptivo
+
+  Domicilio        varchar(200)   Sí         \-            Domicilio del punto de
+                                                           venta
+
+  IsDefault        boolean        No         false         Punto de venta por
+                                                           defecto
+
+  IsActive         boolean        No         true          Activo (controlado por
+                                                           usuario)
+
+  IsDeleted        boolean        No         false         Soft delete (si tiene
+                                                           comprobantes)
+
+  CreatedAt        timestamp      No         now()         Auditoría
+
+  UpdatedAt        timestamp      Sí         \-            Auditoría
+
+  CreatedBy        uuid           Sí         \-            Auditoría
+
+  UpdatedBy        uuid           Sí         \-            Auditoría
+  ---------------- -------------- ---------- ------------- -----------------------
+
+**Índice único:** UK_PuntosVenta_Tenant_Numero (TenantId, Numero)
+
+4.9 SecuenciasComprobante
+
+Controla la numeración secuencial por punto de venta y tipo de
+comprobante.
+
+  ----------------- ------------- ---------- ------------- -----------------------
+  **Campo**         **Tipo**      **Null**   **Default**   **Descripción**
+
+  Id                uuid          No         gen           PK. Identificador único
+
+  PuntoVentaId      uuid          No         \-            FK → PuntosVenta. IX
+
+  TipoComprobante   varchar(3)    No         \-            Tipo (FA, FB, FC, NCA,
+                                                           etc.)
+
+  UltimoNumero      bigint        No         0             Último número utilizado
+
+  CreatedAt         timestamp     No         now()         Auditoría
+
+  UpdatedAt         timestamp     Sí         \-            Auditoría
+  ----------------- ------------- ---------- ------------- -----------------------
+
+**Índice único:** UK_Secuencias_PV_Tipo (PuntoVentaId, TipoComprobante)
+
+4.10 Comprobantes
+
+Comprobantes emitidos: facturas, notas de crédito, notas de débito y
+remitos.
+
+  --------------------- --------------- ---------- ------------- -----------------------
+  **Campo**             **Tipo**        **Null**   **Default**   **Descripción**
+
+  Id                    uuid            No         gen           PK. Identificador único
+
+  TenantId              uuid            No         \-            FK → Tenants. IX
+
+  PuntoVentaId          uuid            No         \-            FK → PuntosVenta
+
+  ClienteId             uuid            Sí         \-            FK → Clientes (null si
+                                                                 ocasional)
+
+  TipoComprobante       varchar(3)      No         \-            FA, FB, FC, NCA, NCB,
+                                                                 NCC, NDA, NDB, NDC, RX
+
+  NumeroComprobante     bigint          Sí         \-            Número (null si
+                                                                 borrador)
+
+  Fecha                 date            No         \-            Fecha de emisión
+
+  ClienteTipoDoc        varchar(4)      No         \-            Tipo doc cliente
+                                                                 (snapshot)
+
+  ClienteNumeroDoc      varchar(15)     No         \-            Número doc cliente
+                                                                 (snapshot)
+
+  ClienteRazonSocial    varchar(150)    No         \-            Razón social cliente
+                                                                 (snapshot)
+
+  ClienteCondicionIva   varchar(3)      No         \-            Condición IVA cliente
+                                                                 (snapshot)
+
+  ClienteDomicilio      varchar(200)    Sí         \-            Domicilio cliente
+                                                                 (snapshot)
+
+  MonedaId              uuid            No         \-            FK → Monedas
+
+  TipoCambio            decimal(15,6)   No         1             Tipo de cambio a ARS
+
+  Subtotal              decimal(15,2)   No         \-            Subtotal sin IVA
+
+  TotalIva              decimal(15,2)   No         0             Total IVA discriminado
+
+  Total                 decimal(15,2)   No         \-            Total del comprobante
+
+  CAE                   varchar(20)     Sí         \-            Código Autorización
+                                                                 Electrónico
+
+  CAEVencimiento        date            Sí         \-            Fecha vencimiento CAE
+
+  Estado                varchar(10)     No         BORRADOR      BORRADOR, ERROR,
+                                                                 EMITIDA, ENVIADA
+
+  ErrorMensaje          text            Sí         \-            Mensaje de error de
+                                                                 ARCA
+
+  ComprobanteRelId      uuid            Sí         \-            FK → Comprobantes
+                                                                 (NC/ND referencia)
+
+  Observaciones         text            Sí         \-            Observaciones del
+                                                                 comprobante
+
+  PdfUrl                varchar(255)    Sí         \-            URL del PDF generado
+
+  CreatedAt             timestamp       No         now()         Auditoría
+
+  UpdatedAt             timestamp       Sí         \-            Auditoría
+
+  CreatedBy             uuid            Sí         \-            Auditoría
+
+  UpdatedBy             uuid            Sí         \-            Auditoría
+  --------------------- --------------- ---------- ------------- -----------------------
+
+**Índices:**
+
+-   IX_Comprobantes_Tenant_Fecha (TenantId, Fecha DESC)
+
+-   IX_Comprobantes_Tenant_Cliente (TenantId, ClienteId)
+
+-   IX_Comprobantes_Tenant_Estado (TenantId, Estado)
+
+-   UK_Comprobantes_PV_Tipo_Num (PuntoVentaId, TipoComprobante,
+    NumeroComprobante) WHERE NumeroComprobante IS NOT NULL
+
+4.11 ComprobanteDetalles
+
+Líneas de detalle de cada comprobante.
+
+  ----------------- --------------- ---------- ------------- -----------------------
+  **Campo**         **Tipo**        **Null**   **Default**   **Descripción**
+
+  Id                uuid            No         gen           PK. Identificador único
+
+  ComprobanteId     uuid            No         \-            FK → Comprobantes. IX
+
+  ProductoId        uuid            Sí         \-            FK → Productos (null si
+                                                             ocasional)
+
+  Orden             int             No         \-            Orden de la línea
+
+  Codigo            varchar(30)     Sí         \-            Código producto
+                                                             (snapshot)
+
+  Descripcion       varchar(200)    No         \-            Descripción (snapshot)
+
+  Cantidad          decimal(15,4)   No         \-            Cantidad
+
+  UnidadMedida      varchar(10)     No         \-            Unidad de medida
+                                                             (snapshot)
+
+  PrecioUnitario    decimal(15,4)   No         \-            Precio unitario sin IVA
+
+  DescuentoPct      decimal(5,2)    No         0             \% descuento aplicado
+
+  DescuentoOrigen   varchar(1)      Sí         \-            C=Cliente, P=Producto,
+                                                             Q=Cantidad, M=Manual
+
+  Subtotal          decimal(15,2)   No         \-            Subtotal línea (sin
+                                                             IVA)
+
+  AlicuotaIva       decimal(5,2)    No         \-            Alícuota IVA aplicada
+
+  MontoIva          decimal(15,2)   No         0             Monto IVA de la línea
+
+  Total             decimal(15,2)   No         \-            Total línea (con IVA)
+
+  CreatedAt         timestamp       No         now()         Auditoría
+  ----------------- --------------- ---------- ------------- -----------------------
+
+5\. Enumeraciones
+
+5.1 CondicionIva
+
+  --------------- ------------------------------ -------------------------
+  **Código**      **Descripción**                **Factura que recibe**
+
+  RI              Responsable Inscripto          A (de RI), B (de otros)
+
+  MO              Monotributista                 C
+
+  CF              Consumidor Final               B o C
+
+  EX              Exento                         B o C
+
+  NR              No Responsable                 B o C
+  --------------- ------------------------------ -------------------------
+
+5.2 TipoComprobante
+
+  ------------ ------------------------------ -----------------------------
+  **Código**   **Descripción**                **Requiere ARCA**
+
+  FA           Factura A                      Sí
+
+  FB           Factura B                      Sí
+
+  FC           Factura C                      Sí
+
+  NCA          Nota de Crédito A              Sí
+
+  NCB          Nota de Crédito B              Sí
+
+  NCC          Nota de Crédito C              Sí
+
+  NDA          Nota de Débito A               Sí
+
+  NDB          Nota de Débito B               Sí
+
+  NDC          Nota de Débito C               Sí
+
+  RX           Remito X                       No (interno)
+  ------------ ------------------------------ -----------------------------
+
+5.3 EstadoComprobante
+
+  --------------- ------------------------------ -------------------------
+  **Código**      **Descripción**                **¿Eliminable?**
+
+  BORRADOR        Pendiente de enviar a ARCA     Sí (física)
+
+  ERROR           Error al enviar a ARCA         Sí (física)
+
+  EMITIDA         Tiene CAE, no enviada al       No
+                  cliente                        
+
+  ENVIADA         Enviada al cliente por email   No
+  --------------- ------------------------------ -------------------------
+
+5.4 RolUsuario
+
+  --------------- -------------------------------------------------------
+  **Código**      **Descripción / Permisos**
+
+  OWNER           Dueño de cuenta. Todo: facturar, ABM, configuración,
+                  usuarios, datos fiscales
+
+  ADMIN           Administrador. Todo excepto gestionar usuarios y datos
+                  fiscales
+
+  USER            Usuario estándar. Emitir comprobantes, ABM
+                  clientes/productos, ver historial
+
+  READONLY        Solo lectura. Ver historial y reportes, no puede
+                  facturar ni modificar
+  --------------- -------------------------------------------------------
+
+5.5 UnidadMedida
+
+  ------------ ------------------------------ -----------------------------
+  **Código**   **Descripción**                **Uso típico**
+
+  UN           Unidad                         Productos, licencias
+
+  HS           Hora                           Servicios por hora
+
+  MES          Mes                            Suscripciones, abonos
+
+  KG           Kilogramo                      Productos por peso
+
+  LT           Litro                          Líquidos
+
+  MT           Metro                          Telas, cables
+
+  M2           Metro cuadrado                 Superficies
+
+  SRV          Servicio                       Servicios genéricos
+  ------------ ------------------------------ -----------------------------
+
+6\. Reglas de Negocio en Datos
+
+6.1 Determinación de tipo de comprobante
+
+El tipo de comprobante se determina según la condición IVA del emisor
+(tenant) y del receptor (cliente):
+
+  ---------------------- ---------------------- -------------------------
+  **Emisor**             **Receptor**           **Comprobante**
+
+  Responsable Inscripto  Responsable Inscripto  Factura A
+
+  Responsable Inscripto  Monotributista, CF,    Factura B
+                         Exento, NR             
+
+  Monotributista         Cualquiera             Factura C
+
+  Exento                 Cualquiera             Factura C
+  ---------------------- ---------------------- -------------------------
+
+6.2 Cálculo de descuentos
+
+Cuando hay múltiples descuentos aplicables, se aplica el mayor (no
+acumulativo):
+
+-   **Descuento por cliente:** DescuentoPct en tabla Clientes
+
+-   **Descuento por producto:** DescuentoPct en tabla Productos
+
+-   **Descuento por cantidad:** Según tabla DescuentosCantidad (se
+    aplica el mayor que cumpla CantidadMinima)
+
+El usuario puede modificar manualmente el descuento en la línea de
+detalle. El campo DescuentoOrigen indica el origen del descuento
+aplicado.
+
+6.3 Discriminación de IVA
+
+-   **Factura A:** Discrimina IVA. Subtotal + IVA = Total
+
+-   **Factura B y C:** No discrimina IVA. El IVA está incluido en el
+    precio. TotalIva = 0 en la tabla.
+
+-   **Remito X:** No maneja IVA. Subtotal = Total, TotalIva = 0.
+
+6.4 Snapshot de datos del cliente
+
+Los datos del cliente se copian al comprobante al momento de la emisión
+(campos Cliente\*). Esto preserva la información fiscal válida al
+momento de la emisión, independientemente de cambios posteriores en el
+cliente.
+
+7\. Historial de Revisiones
+
+  ------------- ------------------ -------------------- --------------------
+  **Versión**   **Fecha**          **Autor**            **Descripción**
+
+  1.0           Diciembre 2025     Pablo / Claude       Versión inicial
+  ------------- ------------------ -------------------- --------------------

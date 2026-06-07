@@ -29,6 +29,32 @@ public record ComprobanteDto
     public string? PdfUrl { get; init; }
     public string? Observaciones { get; init; }
     public DateTime CreatedAt { get; init; }
+
+    /// <summary>
+    /// Saldo pendiente después de aplicar NC/ND
+    /// </summary>
+    public decimal SaldoPendiente { get; init; }
+
+    /// <summary>
+    /// Indica si el comprobante ERROR está archivado
+    /// </summary>
+    public bool IsArchivado { get; init; }
+
+    /// <summary>
+    /// Información de situación fiscal (NC/ND aplicadas).
+    /// Solo se completa si el comprobante tiene notas asociadas.
+    /// </summary>
+    public SituacionFiscalDto? SituacionFiscal { get; init; }
+
+    /// <summary>
+    /// ID de la factura asociada (solo para remitos que fueron facturados)
+    /// </summary>
+    public Guid? FacturaId { get; init; }
+
+    /// <summary>
+    /// Remitos asociados a esta factura (solo para facturas que incluyen remitos)
+    /// </summary>
+    public IEnumerable<RemitoAsociadoDto>? RemitosAsociados { get; init; }
 }
 
 /// <summary>
@@ -45,6 +71,36 @@ public record ComprobanteListDto
     public decimal Total { get; init; }
     public string Estado { get; init; } = string.Empty;
     public string? CAE { get; init; }
+
+    /// <summary>
+    /// Saldo pendiente después de NC/ND
+    /// </summary>
+    public decimal SaldoPendiente { get; init; }
+
+    /// <summary>
+    /// Indica si está totalmente anulada (SaldoPendiente = 0 y tiene NC)
+    /// </summary>
+    public bool EstaTotalmenteAnulada { get; init; }
+
+    /// <summary>
+    /// Indica si tiene anulación parcial
+    /// </summary>
+    public bool TieneAnulacionParcial { get; init; }
+
+    /// <summary>
+    /// Indica si el comprobante ERROR está archivado
+    /// </summary>
+    public bool IsArchivado { get; init; }
+
+    /// <summary>
+    /// ID de la factura asociada (solo para remitos que fueron facturados)
+    /// </summary>
+    public Guid? FacturaId { get; init; }
+
+    /// <summary>
+    /// Número formateado de la factura asociada (solo para remitos que fueron facturados)
+    /// </summary>
+    public string? FacturaNumeroFormateado { get; init; }
 }
 
 /// <summary>
@@ -52,6 +108,7 @@ public record ComprobanteListDto
 /// </summary>
 public record ClienteComprobanteDto
 {
+    public Guid Id { get; init; }
     public string TipoDocumento { get; init; } = string.Empty;
     public string NumeroDocumento { get; init; } = string.Empty;
     public string RazonSocial { get; init; } = string.Empty;
@@ -66,6 +123,7 @@ public record ComprobanteDetalleDto
 {
     public Guid Id { get; init; }
     public int Orden { get; init; }
+    public Guid? ProductoId { get; init; }  // ← ID del producto (puede ser null si es descripción manual)
     public string? Codigo { get; init; }
     public string Descripcion { get; init; } = string.Empty;
     public decimal Cantidad { get; init; }
@@ -108,6 +166,11 @@ public record EmitirComprobanteRequest
     public IEnumerable<EmitirDetalleRequest> Detalles { get; init; } = Enumerable.Empty<EmitirDetalleRequest>();
     public Guid? ComprobanteRelId { get; init; } // Para NC/ND
     public string? TipoComprobante { get; init; } // Solo para NC/ND
+
+    /// <summary>
+    /// IDs de remitos a asociar con esta factura (opcional)
+    /// </summary>
+    public IEnumerable<Guid>? RemitoIds { get; init; }
 }
 
 /// <summary>
@@ -172,6 +235,21 @@ public record ComprobanteFilterRequest : PaginatedRequest
     public string? Estado { get; init; }
     public DateTime? FechaDesde { get; init; }
     public DateTime? FechaHasta { get; init; }
+
+    /// <summary>
+    /// Incluir comprobantes archivados (ERROR). Por defecto false.
+    /// </summary>
+    public bool IncluirArchivados { get; init; } = false;
+
+    /// <summary>
+    /// Filtrar solo comprobantes totalmente anulados (SaldoPendiente = 0 y tiene NC)
+    /// </summary>
+    public bool? SoloAnuladas { get; init; }
+
+    /// <summary>
+    /// Filtrar solo comprobantes vigentes (SaldoPendiente > 0)
+    /// </summary>
+    public bool? SoloVigentes { get; init; }
 }
 
 /// <summary>
@@ -192,6 +270,7 @@ public record PuntoVentaInfoDto(Guid Id, int Numero);
 /// DTO resumido de cliente para comprobantes
 /// </summary>
 public record ClienteInfoDto(
+    Guid Id,
     TipoDocumento TipoDocumento,
     string NumeroDocumento,
     string RazonSocial,
@@ -233,3 +312,178 @@ public record ComprobanteArcaDto(
     DateTime? FechaAutorizacion,
     string? Observaciones
 );
+
+/// <summary>
+/// Información sobre la situación fiscal del comprobante (NC/ND aplicadas)
+/// </summary>
+public record SituacionFiscalDto
+{
+    /// <summary>
+    /// Total original del comprobante
+    /// </summary>
+    public decimal TotalOriginal { get; init; }
+
+    /// <summary>
+    /// Suma de totales de todas las NC asociadas
+    /// </summary>
+    public decimal TotalNotasCredito { get; init; }
+
+    /// <summary>
+    /// Suma de totales de todas las ND asociadas
+    /// </summary>
+    public decimal TotalNotasDebito { get; init; }
+
+    /// <summary>
+    /// Saldo pendiente: Total - TotalNC + TotalND
+    /// </summary>
+    public decimal SaldoPendiente { get; init; }
+
+    /// <summary>
+    /// Indica si el comprobante está totalmente anulado (saldo = 0 y tiene NC)
+    /// </summary>
+    public bool EstaTotalmenteAnulada => SaldoPendiente == 0 && TotalNotasCredito > 0;
+
+    /// <summary>
+    /// Indica si tiene anulación parcial (saldo > 0 pero menor al original)
+    /// </summary>
+    public bool TieneAnulacionParcial => SaldoPendiente > 0 && SaldoPendiente < TotalOriginal;
+
+    /// <summary>
+    /// Indica si tiene notas asociadas
+    /// </summary>
+    public bool TieneNotasAsociadas => NotasCredito.Count > 0 || NotasDebito.Count > 0;
+
+    /// <summary>
+    /// Lista de notas de crédito asociadas
+    /// </summary>
+    public List<NotaAsociadaDto> NotasCredito { get; init; } = new();
+
+    /// <summary>
+    /// Lista de notas de débito asociadas
+    /// </summary>
+    public List<NotaAsociadaDto> NotasDebito { get; init; } = new();
+}
+
+/// <summary>
+/// DTO resumido de una NC/ND asociada a un comprobante
+/// </summary>
+public record NotaAsociadaDto
+{
+    /// <summary>
+    /// ID del comprobante NC/ND
+    /// </summary>
+    public Guid Id { get; init; }
+
+    /// <summary>
+    /// Tipo de comprobante (NCA, NCB, NCC, NDA, NDB, NDC)
+    /// </summary>
+    public string TipoComprobante { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Número formateado (ej: "A 0001-00000001")
+    /// </summary>
+    public string NumeroFormateado { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Fecha de emisión
+    /// </summary>
+    public DateTime Fecha { get; init; }
+
+    /// <summary>
+    /// Total de la nota
+    /// </summary>
+    public decimal Total { get; init; }
+
+    /// <summary>
+    /// Observaciones de la nota
+    /// </summary>
+    public string? Observaciones { get; init; }
+}
+
+/// <summary>
+/// DTO resumido de un remito asociado a una factura
+/// </summary>
+public record RemitoAsociadoDto
+{
+    /// <summary>
+    /// ID del remito
+    /// </summary>
+    public Guid Id { get; init; }
+
+    /// <summary>
+    /// Número formateado (ej: "X 0001-00000001")
+    /// </summary>
+    public string NumeroFormateado { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Fecha de emisión del remito
+    /// </summary>
+    public DateTime Fecha { get; init; }
+
+    /// <summary>
+    /// Total del remito
+    /// </summary>
+    public decimal Total { get; init; }
+
+    /// <summary>
+    /// Observaciones del remito
+    /// </summary>
+    public string? Observaciones { get; init; }
+}
+
+// ============================================
+// DTOs para Remitos
+// ============================================
+
+/// <summary>
+/// DTO resumido de un remito pendiente de facturar
+/// </summary>
+public record RemitoPendienteDto
+{
+    public Guid Id { get; init; }
+    public string NumeroFormateado { get; init; } = string.Empty;
+    public DateTime Fecha { get; init; }
+    public string ClienteRazonSocial { get; init; } = string.Empty;
+    public decimal Total { get; init; }
+    public string? Observaciones { get; init; }
+    public List<RemitoDetalleDto> Detalles { get; init; } = new();
+}
+
+/// <summary>
+/// DTO de detalle de remito
+/// </summary>
+public record RemitoDetalleDto
+{
+    public Guid? ProductoId { get; init; }
+    public string Descripcion { get; init; } = string.Empty;
+    public decimal Cantidad { get; init; }
+    public string UnidadMedida { get; init; } = string.Empty;
+    public decimal PrecioUnitario { get; init; }
+    public decimal AlicuotaIva { get; init; }
+}
+
+/// <summary>
+/// Request para facturar remitos
+/// </summary>
+public record FacturarRemitosRequest
+{
+    /// <summary>
+    /// IDs de los remitos a facturar
+    /// </summary>
+    public IEnumerable<Guid> RemitoIds { get; init; } = Enumerable.Empty<Guid>();
+
+    /// <summary>
+    /// Punto de venta para la factura
+    /// </summary>
+    public Guid PuntoVentaId { get; init; }
+
+    /// <summary>
+    /// Fecha de la factura (por defecto hoy)
+    /// </summary>
+    public DateTime? Fecha { get; init; }
+
+    /// <summary>
+    /// Observaciones para la factura
+    /// </summary>
+    public string? Observaciones { get; init; }
+}

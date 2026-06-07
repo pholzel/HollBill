@@ -1,10 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using HolBill.Application.DTOs.Auth;
 using HolBill.IntegrationTests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using HolBill.Infrastructure.Data.Context;
 using HolBill.Domain.Entities;
+using Xunit;
 
 namespace HolBill.IntegrationTests.Controllers;
 
@@ -19,21 +21,23 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Register_ReturnsCreated_WithValidData()
     {
         // Arrange
-        var request = new RegisterRequest(
-            Email: $"newuser{Guid.NewGuid():N}@example.com",
-            Password: "Password123!",
-            Nombre: "Nuevo Usuario",
-            Tenant: new TenantRegistrationRequest(
-                Cuit: GenerateValidCuit(),
-                RazonSocial: "Nueva Empresa SRL",
-                CondicionIva: "MO",
-                Domicilio: "Av. Test 123",
-                FechaInicioActividades: DateTime.Today.AddYears(-1)
-            )
-        );
+        var request = new RegisterRequest
+        {
+            Email = $"newuser{Guid.NewGuid():N}@example.com",
+            Password = "Password123!",
+            Nombre = "Nuevo Usuario",
+            Tenant = new TenantRegistroRequest
+            {
+                Cuit = GenerateValidCuit(),
+                RazonSocial = "Nueva Empresa SRL",
+                CondicionIva = "MO",
+                Domicilio = "Av. Test 123",
+                FechaInicioActividades = DateOnly.FromDateTime(DateTime.Today.AddYears(-1))
+            }
+        };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/register", request);
+        var response = await PostResponseAsync("/api/v1/auth/register", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -49,21 +53,20 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Register_ReturnsBadRequest_WithInvalidEmail()
     {
         // Arrange
-        var request = new RegisterRequest(
-            Email: "invalid-email",
-            Password: "Password123!",
-            Nombre: "Test User",
-            Tenant: new TenantRegistrationRequest(
-                Cuit: GenerateValidCuit(),
-                RazonSocial: "Test SRL",
-                CondicionIva: "MO",
-                Domicilio: "Test 123",
-                FechaInicioActividades: DateTime.Today.AddYears(-1)
-            )
-        );
+        var request = new RegisterRequest {
+            Email = "invalid-email",
+            Password = "Password123!",
+            Nombre = "Test User",
+            Tenant = new TenantRegistroRequest {
+                Cuit = GenerateValidCuit(),
+                RazonSocial = "Test SRL",
+                CondicionIva = "MO",
+                Domicilio = "Test 123",
+                FechaInicioActividades = DateOnly.FromDateTime(DateTime.Today.AddYears(-1))
+             } };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/register", request);
+        var response = await PostResponseAsync("/api/v1/auth/register", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -73,21 +76,20 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Register_ReturnsBadRequest_WithWeakPassword()
     {
         // Arrange
-        var request = new RegisterRequest(
-            Email: $"test{Guid.NewGuid():N}@example.com",
-            Password: "123",
-            Nombre: "Test User",
-            Tenant: new TenantRegistrationRequest(
-                Cuit: GenerateValidCuit(),
-                RazonSocial: "Test SRL",
-                CondicionIva: "MO",
-                Domicilio: "Test 123",
-                FechaInicioActividades: DateTime.Today.AddYears(-1)
-            )
-        );
+        var request = new RegisterRequest {
+            Email = $"test{Guid.NewGuid():N}@example.com",
+            Password = "123",
+            Nombre = "Test User",
+            Tenant = new TenantRegistroRequest {
+                Cuit = GenerateValidCuit(),
+                RazonSocial = "Test SRL",
+                CondicionIva = "MO",
+                Domicilio = "Test 123",
+                FechaInicioActividades = DateOnly.FromDateTime(DateTime.Today.AddYears(-1))
+             } };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/register", request);
+        var response = await PostResponseAsync("/api/v1/auth/register", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -97,21 +99,20 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Register_ReturnsBadRequest_WithInvalidCuit()
     {
         // Arrange
-        var request = new RegisterRequest(
-            Email: $"test{Guid.NewGuid():N}@example.com",
-            Password: "Password123!",
-            Nombre: "Test User",
-            Tenant: new TenantRegistrationRequest(
-                Cuit: "12345678901",
-                RazonSocial: "Test SRL",
-                CondicionIva: "MO",
-                Domicilio: "Test 123",
-                FechaInicioActividades: DateTime.Today.AddYears(-1)
-            )
-        );
+        var request = new RegisterRequest {
+            Email = $"test{Guid.NewGuid():N}@example.com",
+            Password = "Password123!",
+            Nombre = "Test User",
+            Tenant = new TenantRegistroRequest {
+                Cuit = "12345678901",
+                RazonSocial = "Test SRL",
+                CondicionIva = "MO",
+                Domicilio = "Test 123",
+                FechaInicioActividades = DateOnly.FromDateTime(DateTime.Today.AddYears(-1))
+             } };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/register", request);
+        var response = await PostResponseAsync("/api/v1/auth/register", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -121,21 +122,20 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Register_ReturnsConflict_WhenEmailExists()
     {
         // Arrange - use the seeded user email
-        var request = new RegisterRequest(
-            Email: "test@example.com",
-            Password: "Password123!",
-            Nombre: "Another User",
-            Tenant: new TenantRegistrationRequest(
-                Cuit: GenerateValidCuit(),
-                RazonSocial: "Another SRL",
-                CondicionIva: "MO",
-                Domicilio: "Test 123",
-                FechaInicioActividades: DateTime.Today.AddYears(-1)
-            )
-        );
+        var request = new RegisterRequest {
+            Email = "test@example.com",
+            Password = "Password123!",
+            Nombre = "Another User",
+            Tenant = new TenantRegistroRequest {
+                Cuit = GenerateValidCuit(),
+                RazonSocial = "Another SRL",
+                CondicionIva = "MO",
+                Domicilio = "Test 123",
+                FechaInicioActividades = DateOnly.FromDateTime(DateTime.Today.AddYears(-1))
+             } };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/register", request);
+        var response = await PostResponseAsync("/api/v1/auth/register", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -145,21 +145,20 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Register_ReturnsConflict_WhenCuitExists()
     {
         // Arrange - use the seeded tenant CUIT
-        var request = new RegisterRequest(
-            Email: $"new{Guid.NewGuid():N}@example.com",
-            Password: "Password123!",
-            Nombre: "New User",
-            Tenant: new TenantRegistrationRequest(
-                Cuit: "20123456789",
-                RazonSocial: "New SRL",
-                CondicionIva: "MO",
-                Domicilio: "Test 123",
-                FechaInicioActividades: DateTime.Today.AddYears(-1)
-            )
-        );
+        var request = new RegisterRequest {
+            Email = $"new{Guid.NewGuid():N}@example.com",
+            Password = "Password123!",
+            Nombre = "New User",
+            Tenant = new TenantRegistroRequest {
+                Cuit = "20123456789",
+                RazonSocial = "New SRL",
+                CondicionIva = "MO",
+                Domicilio = "Test 123",
+                FechaInicioActividades = DateOnly.FromDateTime(DateTime.Today.AddYears(-1))
+             } };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/register", request);
+        var response = await PostResponseAsync("/api/v1/auth/register", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -173,10 +172,10 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Login_ReturnsOk_WithValidCredentials()
     {
         // Arrange
-        var request = new LoginRequest("test@example.com", "Password123!");
+        var request = new LoginRequest { Email = "test@example.com", Password = "Password123!" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/login", request);
+        var response = await PostResponseAsync("/api/v1/auth/login", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -193,10 +192,10 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Login_ReturnsUnauthorized_WithInvalidPassword()
     {
         // Arrange
-        var request = new LoginRequest("test@example.com", "WrongPassword!");
+        var request = new LoginRequest { Email = "test@example.com", Password = "WrongPassword!" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/login", request);
+        var response = await PostResponseAsync("/api/v1/auth/login", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -206,10 +205,10 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Login_ReturnsUnauthorized_WithNonExistentEmail()
     {
         // Arrange
-        var request = new LoginRequest("nonexistent@example.com", "Password123!");
+        var request = new LoginRequest { Email = "nonexistent@example.com", Password = "Password123!" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/login", request);
+        var response = await PostResponseAsync("/api/v1/auth/login", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -219,10 +218,10 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Login_ReturnsBadRequest_WithEmptyEmail()
     {
         // Arrange
-        var request = new LoginRequest("", "Password123!");
+        var request = new LoginRequest { Email = "", Password = "Password123!" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/login", request);
+        var response = await PostResponseAsync("/api/v1/auth/login", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -236,14 +235,14 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Refresh_ReturnsOk_WithValidRefreshToken()
     {
         // Arrange - First login to get tokens
-        var loginRequest = new LoginRequest("test@example.com", "Password123!");
-        var loginResponse = await PostResponseAsync("/v1/auth/login", loginRequest);
+        var loginRequest = new LoginRequest { Email = "test@example.com", Password = "Password123!" };
+        var loginResponse = await PostResponseAsync("/api/v1/auth/login", loginRequest);
         var loginResult = await loginResponse.Content.ReadFromJsonAsync<LoginResponse>(JsonOptions);
 
-        var refreshRequest = new RefreshTokenRequest(loginResult!.RefreshToken);
+        var refreshRequest = new RefreshTokenRequest { RefreshToken = loginResult!.RefreshToken };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/refresh", refreshRequest);
+        var response = await PostResponseAsync("/api/v1/auth/refresh", refreshRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -258,10 +257,10 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task Refresh_ReturnsUnauthorized_WithInvalidRefreshToken()
     {
         // Arrange
-        var request = new RefreshTokenRequest("invalid-refresh-token");
+        var request = new RefreshTokenRequest { RefreshToken = "invalid-refresh-token" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/refresh", request);
+        var response = await PostResponseAsync("/api/v1/auth/refresh", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -276,10 +275,10 @@ public class AuthControllerTests : IntegrationTestBase
     {
         // Arrange
         var verificationToken = await SeedUserWithVerificationToken();
-        var request = new VerifyEmailRequest(verificationToken);
+        var request = new VerifyEmailRequest { Token = verificationToken };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/verify-email", request);
+        var response = await PostResponseAsync("/api/v1/auth/verify-email", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -289,10 +288,10 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task VerifyEmail_ReturnsBadRequest_WithInvalidToken()
     {
         // Arrange
-        var request = new VerifyEmailRequest("invalid-token");
+        var request = new VerifyEmailRequest { Token = "invalid-token" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/verify-email", request);
+        var response = await PostResponseAsync("/api/v1/auth/verify-email", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -306,10 +305,10 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task ForgotPassword_ReturnsOk_WhenEmailExists()
     {
         // Arrange
-        var request = new ForgotPasswordRequest("test@example.com");
+        var request = new ForgotPasswordRequest { Email = "test@example.com" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/forgot-password", request);
+        var response = await PostResponseAsync("/api/v1/auth/forgot-password", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -319,10 +318,10 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task ForgotPassword_ReturnsOk_WhenEmailNotExists()
     {
         // Arrange - Should still return OK to prevent email enumeration
-        var request = new ForgotPasswordRequest("nonexistent@example.com");
+        var request = new ForgotPasswordRequest { Email = "nonexistent@example.com" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/forgot-password", request);
+        var response = await PostResponseAsync("/api/v1/auth/forgot-password", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -337,10 +336,10 @@ public class AuthControllerTests : IntegrationTestBase
     {
         // Arrange
         var recoveryToken = await SeedUserWithRecoveryToken();
-        var request = new ResetPasswordRequest(recoveryToken, "NewPassword123!", "NewPassword123!");
+        var request = new ResetPasswordRequest { Token = recoveryToken, Password = "NewPassword123!", ConfirmPassword = "NewPassword123!" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/reset-password", request);
+        var response = await PostResponseAsync("/api/v1/auth/reset-password", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -350,10 +349,10 @@ public class AuthControllerTests : IntegrationTestBase
     public async Task ResetPassword_ReturnsBadRequest_WithInvalidToken()
     {
         // Arrange
-        var request = new ResetPasswordRequest("invalid-token", "NewPassword123!", "NewPassword123!");
+        var request = new ResetPasswordRequest { Token = "invalid-token", Password = "NewPassword123!", ConfirmPassword = "NewPassword123!" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/reset-password", request);
+        var response = await PostResponseAsync("/api/v1/auth/reset-password", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -364,10 +363,10 @@ public class AuthControllerTests : IntegrationTestBase
     {
         // Arrange
         var recoveryToken = await SeedUserWithRecoveryToken();
-        var request = new ResetPasswordRequest(recoveryToken, "NewPassword123!", "DifferentPassword!");
+        var request = new ResetPasswordRequest { Token = recoveryToken, Password = "NewPassword123!", ConfirmPassword = "DifferentPassword!" };
 
         // Act
-        var response = await PostResponseAsync("/v1/auth/reset-password", request);
+        var response = await PostResponseAsync("/api/v1/auth/reset-password", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -452,72 +451,5 @@ public class AuthControllerTests : IntegrationTestBase
 
     #endregion
 
-    #region DTOs
-
-    private record RegisterRequest(
-        string Email,
-        string Password,
-        string Nombre,
-        TenantRegistrationRequest Tenant
-    );
-
-    private record TenantRegistrationRequest(
-        string Cuit,
-        string RazonSocial,
-        string CondicionIva,
-        string Domicilio,
-        DateTime FechaInicioActividades
-    );
-
-    private record RegisterResponse(
-        Guid Id,
-        string Email,
-        string Nombre,
-        Guid TenantId,
-        string Message
-    );
-
-    private record LoginRequest(string Email, string Password);
-
-    private record LoginResponse(
-        string AccessToken,
-        string RefreshToken,
-        int ExpiresIn,
-        UserDto User,
-        TenantDto Tenant
-    );
-
-    private record UserDto(
-        Guid Id,
-        string Email,
-        string Nombre,
-        string Rol
-    );
-
-    private record TenantDto(
-        Guid Id,
-        string RazonSocial,
-        string CondicionIva,
-        string Plan
-    );
-
-    private record RefreshTokenRequest(string RefreshToken);
-
-    private record RefreshTokenResponse(
-        string AccessToken,
-        string RefreshToken,
-        int ExpiresIn
-    );
-
-    private record VerifyEmailRequest(string Token);
-
-    private record ForgotPasswordRequest(string Email);
-
-    private record ResetPasswordRequest(
-        string Token,
-        string Password,
-        string ConfirmPassword
-    );
-
-    #endregion
+    // DTOs importados desde HolBill.Application.DTOs.Auth
 }

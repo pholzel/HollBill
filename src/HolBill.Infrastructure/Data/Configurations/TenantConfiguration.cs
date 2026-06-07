@@ -69,6 +69,19 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(e => e.Logo)
             .HasMaxLength(255);
 
+        builder.Property(e => e.ArcaConfigurado)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.Property(e => e.ArcaCertificadoPath)
+            .HasMaxLength(500);
+
+        builder.Property(e => e.ArcaCertificadoPasswordEncriptado)
+            .HasMaxLength(1000);
+
+        builder.Property(e => e.ArcaCertificadoVencimiento)
+            .HasColumnType("timestamp");
+
         builder.Property(e => e.IsActive)
             .IsRequired()
             .HasDefaultValue(true);
@@ -94,6 +107,11 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.HasOne(e => e.Plan)
             .WithMany(p => p.Tenants)
             .HasForeignKey(e => e.PlanId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.MonedaDefault)
+            .WithMany()
+            .HasForeignKey(e => e.MonedaDefaultId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // Índices

@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using HolBill.Infrastructure.Data.Context;
 using HolBill.Domain.Entities;
 using HolBill.Domain.Enums;
+using Xunit;
 
 namespace HolBill.IntegrationTests.Controllers;
 
@@ -19,7 +20,7 @@ public class ReportesControllerTests : IntegrationTestBase
     public async Task GetDashboard_ReturnsOk_WithEmptyData()
     {
         // Act
-        var response = await GetAsync<DashboardDto>("/v1/reportes/dashboard");
+        var response = await GetAsync<DashboardDto>("/api/v1/reportes/dashboard");
 
         // Assert
         response.Should().NotBeNull();
@@ -38,7 +39,7 @@ public class ReportesControllerTests : IntegrationTestBase
         await SeedComprobante("FC", 3, EstadoComprobante.ENVIADA, 20000);
 
         // Act
-        var response = await GetAsync<DashboardDto>("/v1/reportes/dashboard");
+        var response = await GetAsync<DashboardDto>("/api/v1/reportes/dashboard");
 
         // Assert
         response.Should().NotBeNull();
@@ -56,7 +57,7 @@ public class ReportesControllerTests : IntegrationTestBase
         await SeedProductos(3);
 
         // Act
-        var response = await GetAsync<DashboardDto>("/v1/reportes/dashboard");
+        var response = await GetAsync<DashboardDto>("/api/v1/reportes/dashboard");
 
         // Assert
         response.Should().NotBeNull();
@@ -75,7 +76,7 @@ public class ReportesControllerTests : IntegrationTestBase
     public async Task GetFacturacionMensual_ReturnsOk_ForCurrentYear()
     {
         // Act
-        var response = await GetAsync<FacturacionMensualDto>("/v1/reportes/facturacion-mensual");
+        var response = await GetAsync<FacturacionMensualDto>("/api/v1/reportes/facturacion-mensual");
 
         // Assert
         response.Should().NotBeNull();
@@ -91,7 +92,7 @@ public class ReportesControllerTests : IntegrationTestBase
         var year = DateTime.Today.Year - 1;
 
         // Act
-        var response = await GetAsync<FacturacionMensualDto>($"/v1/reportes/facturacion-mensual?anio={year}");
+        var response = await GetAsync<FacturacionMensualDto>($"/api/v1/reportes/facturacion-mensual?anio={year}");
 
         // Assert
         response.Should().NotBeNull();
@@ -107,11 +108,12 @@ public class ReportesControllerTests : IntegrationTestBase
         await SeedComprobante("FC", 2, EstadoComprobante.EMITIDA, 20000, DateTime.Today);
 
         // Act
-        var response = await GetAsync<FacturacionMensualDto>("/v1/reportes/facturacion-mensual");
+        var response = await GetAsync<FacturacionMensualDto>("/api/v1/reportes/facturacion-mensual");
 
         // Assert
         response.Should().NotBeNull();
         var currentMonth = response!.Meses.FirstOrDefault(m => m.Mes == DateTime.Today.Month);
+
         currentMonth.Should().NotBeNull();
         currentMonth!.CantidadFacturas.Should().Be(2);
         currentMonth.TotalFacturado.Should().Be(30000);
@@ -135,7 +137,7 @@ public class ReportesControllerTests : IntegrationTestBase
             TipoComprobante = Enum.Parse<TipoComprobante>(tipo),
             NumeroComprobante = numero,
             Fecha = fecha ?? DateTime.Today,
-            ClienteTipoDoc = "DNI",
+            ClienteTipoDoc = TipoDocumento.DNI,
             ClienteNumeroDoc = "12345678",
             ClienteRazonSocial = "Cliente Test",
             ClienteCondicionIva = CondicionIva.CF,
@@ -145,7 +147,7 @@ public class ReportesControllerTests : IntegrationTestBase
             TotalIva = 0,
             Total = total,
             CAE = "12345678901234",
-            CAEVencimiento = DateTime.Today.AddDays(10),
+            CAEVencimiento = DateOnly.FromDateTime(DateTime.Today.AddDays(10)),
             Estado = estado,
             CreatedAt = DateTime.UtcNow,
             CreatedBy = TestConstants.UserId
@@ -166,7 +168,7 @@ public class ReportesControllerTests : IntegrationTestBase
             {
                 Id = Guid.NewGuid(),
                 TenantId = TestConstants.TenantId,
-                TipoDocumento = "DNI",
+                TipoDocumento = TipoDocumento.DNI,
                 NumeroDocumento = (10000000 + i).ToString(),
                 RazonSocial = $"Cliente {i}",
                 CondicionIva = CondicionIva.CF,

@@ -76,6 +76,34 @@ public class Tenant : BaseEntity, IAuditableEntity
     public string? Logo { get; set; }
 
     /// <summary>
+    /// Moneda por defecto del tenant (FK → Monedas)
+    /// </summary>
+    public Guid? MonedaDefaultId { get; set; }
+    public Moneda? MonedaDefault { get; set; }
+
+    /// <summary>
+    /// Indica si el tenant usa su propio certificado ARCA.
+    /// Si es false, se usa el certificado global de HolSoft (Modelo B).
+    /// </summary>
+    public bool ArcaConfigurado { get; set; } = false;
+
+    /// <summary>
+    /// Ruta al certificado propio del tenant en Storage (opcional).
+    /// Solo aplica cuando ArcaConfigurado = true.
+    /// </summary>
+    public string? ArcaCertificadoPath { get; set; }
+
+    /// <summary>
+    /// Password del certificado del tenant, encriptado con AES-256.
+    /// </summary>
+    public string? ArcaCertificadoPasswordEncriptado { get; set; }
+
+    /// <summary>
+    /// Fecha de vencimiento del certificado propio del tenant.
+    /// </summary>
+    public DateTime? ArcaCertificadoVencimiento { get; set; }
+
+    /// <summary>
     /// Tenant activo
     /// </summary>
     public bool IsActive { get; set; } = true;

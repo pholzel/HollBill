@@ -1,0 +1,896 @@
+HolBill
+
+Sistema de Facturación Electrónica
+
+**Diseño de Seguridad**
+
+*Ecosistema HolSoft*
+
+  ---------------------- ------------------------------------------------
+  **Versión:**           1.0
+
+  **Fecha:**             Diciembre 2025
+
+  **Estado:**            Borrador inicial
+
+  **Documentos           Arquitectura del Sistema v1.0, Diseño Técnico
+  relacionados:**        Backend v1.0
+  ---------------------- ------------------------------------------------
+
+1\. Introducción
+
+1.1 Propósito
+
+Este documento define los controles de seguridad implementados en
+HolBill para proteger los datos de los usuarios, garantizar la
+integridad de las transacciones y cumplir con las normativas de
+protección de datos aplicables.
+
+1.2 Datos sensibles manejados
+
+  -----------------------------------------------------------------------
+  **Tipo de dato**        **Ejemplos**            **Nivel de
+                                                  sensibilidad**
+  ----------------------- ----------------------- -----------------------
+  Credenciales            Contraseñas, tokens,    Crítico
+                          refresh tokens          
+
+  Certificados ARCA       Archivos .pfx,          Crítico
+                          passwords de            
+                          certificado             
+
+  Datos fiscales          CUIT, domicilio fiscal, Alto
+                          condición IVA           
+
+  Datos de clientes       Razón social, email,    Medio
+                          teléfono                
+
+  Comprobantes            Facturas, CAE, montos   Alto
+
+  Datos de sesión         JWT, información de     Alto
+                          usuario                 
+  -----------------------------------------------------------------------
+
+2\. Autenticación
+
+2.1 Estrategia de autenticación
+
+HolBill implementa autenticación basada en JWT (JSON Web Tokens) con
+refresh tokens para mantener sesiones seguras.
+
+  -----------------------------------------------------------------------
+  **Componente**          **Configuración**       **Justificación**
+  ----------------------- ----------------------- -----------------------
+  Access Token            Duración: 60 minutos    Limita ventana de
+                                                  exposición si es
+                                                  comprometido
+
+  Refresh Token           Duración: 7 días        Permite renovar sesión
+                                                  sin reautenticar
+
+  Algoritmo               HS256 (HMAC SHA-256)    Balance entre seguridad
+                                                  y rendimiento
+
+  Almacenamiento cliente  localStorage (access),  Protección contra XSS
+                          httpOnly cookie         para refresh token
+                          (refresh)               
+  -----------------------------------------------------------------------
+
+2.2 Estructura del JWT
+
+> // Header
+>
+> {
+>
+> \"alg\": \"HS256\",
+>
+> \"typ\": \"JWT\"
+>
+> }
+>
+> // Payload (Claims)
+>
+> {
+>
+> \"sub\": \"550e8400-e29b-41d4-a716-446655440000\", // User ID
+>
+> \"tenantId\": \"660e8400-e29b-41d4-a716-446655440001\",
+>
+> \"email\": \"usuario@ejemplo.com\",
+>
+> \"role\": \"OWNER\",
+>
+> \"iat\": 1735305600, // Issued at
+>
+> \"exp\": 1735309200, // Expiration (1 hora después)
+>
+> \"iss\": \"HolBill\",
+>
+> \"aud\": \"HolBillApp\"
+>
+> }
+
+2.3 Implementación del JwtService
+
+> public class JwtService : IJwtService
+>
+> {
+>
+> private readonly JwtSettings \_settings;
+>
+> private readonly byte\[\] \_key;
+>
+> public JwtService(IOptions\<JwtSettings\> settings)
+>
+> {
+>
+> \_settings = settings.Value;
+>
+> \_key = Encoding.UTF8.GetBytes(\_settings.Secret);
+>
+> }
+>
+> public string GenerateAccessToken(User user, Tenant tenant)
+>
+> {
+>
+> var claims = new\[\]
+>
+> {
+>
+> new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+>
+> new Claim(\"tenantId\", tenant.Id.ToString()),
+>
+> new Claim(ClaimTypes.Email, user.Email),
+>
+> new Claim(ClaimTypes.Role, user.Rol.ToString())
+>
+> };
+>
+> var credentials = new SigningCredentials(
+>
+> new SymmetricSecurityKey(\_key),
+>
+> SecurityAlgorithms.HmacSha256);
+>
+> var token = new JwtSecurityToken(
+>
+> issuer: \_settings.Issuer,
+>
+> audience: \_settings.Audience,
+>
+> claims: claims,
+>
+> expires:
+> DateTime.UtcNow.AddMinutes(\_settings.AccessTokenExpirationMinutes),
+>
+> signingCredentials: credentials);
+>
+> return new JwtSecurityTokenHandler().WriteToken(token);
+>
+> }
+>
+> public string GenerateRefreshToken()
+>
+> {
+>
+> var randomBytes = new byte\[64\];
+>
+> using var rng = RandomNumberGenerator.Create();
+>
+> rng.GetBytes(randomBytes);
+>
+> return Convert.ToBase64String(randomBytes);
+>
+> }
+>
+> }
+
+2.4 Almacenamiento de contraseñas
+
+Las contraseñas se almacenan usando Argon2id, el algoritmo recomendado
+actualmente:
+
+> public class PasswordHasher : IPasswordHasher
+>
+> {
+>
+> public string Hash(string password)
+>
+> {
+>
+> return Argon2.Hash(
+>
+> password: password,
+>
+> timeCost: 3,
+>
+> memoryCost: 65536, // 64 MB
+>
+> parallelism: 4,
+>
+> hashLength: 32,
+>
+> type: Argon2Type.Argon2id);
+>
+> }
+>
+> public bool Verify(string password, string hash)
+>
+> {
+>
+> return Argon2.Verify(hash, password);
+>
+> }
+>
+> }
+
+3\. Autorización
+
+3.1 Sistema de roles
+
+  -----------------------------------------------------------------------
+  **Rol**                 **Descripción**         **Permisos
+                                                  principales**
+  ----------------------- ----------------------- -----------------------
+  OWNER                   Dueño de la cuenta      Todo: facturar, ABM,
+                                                  configuración,
+                                                  usuarios, datos
+                                                  fiscales
+
+  ADMIN                   Administrador           Todo excepto gestionar
+                                                  usuarios y datos
+                                                  fiscales
+
+  USER                    Usuario estándar        Emitir comprobantes,
+                                                  ABM clientes/productos,
+                                                  ver historial
+
+  READONLY                Solo lectura            Ver historial y
+                                                  reportes, no puede
+                                                  facturar ni modificar
+  -----------------------------------------------------------------------
+
+3.2 Matriz de permisos por endpoint
+
+  ---------------------------------------------------------------------------
+  **Recurso**     **OWNER**      **ADMIN**      **USER**       **READONLY**
+  --------------- -------------- -------------- -------------- --------------
+  GET /clientes   ✓              ✓              ✓              ✓
+
+  POST /clientes  ✓              ✓              ✓              ✗
+
+  DELETE          ✓              ✓              ✗              ✗
+  /clientes                                                    
+
+  POST            ✓              ✓              ✓              ✗
+  /comprobantes                                                
+
+  GET             ✓              ✓              ✓              ✓
+  /reportes/\*                                                 
+
+  PUT /tenant     ✓              ✗              ✗              ✗
+
+  POST            ✓              ✓              ✗              ✗
+  /puntos-venta                                                
+
+  GET /users      ✓              ✗              ✗              ✗
+
+  POST /users     ✓              ✗              ✗              ✗
+  ---------------------------------------------------------------------------
+
+3.3 Implementación de autorización
+
+> // Atributo personalizado para verificar roles
+>
+> \[AttributeUsage(AttributeTargets.Method \| AttributeTargets.Class)\]
+>
+> public class RequireRoleAttribute : AuthorizeAttribute,
+> IAuthorizationFilter
+>
+> {
+>
+> private readonly RolUsuario\[\] \_roles;
+>
+> public RequireRoleAttribute(params RolUsuario\[\] roles)
+>
+> {
+>
+> \_roles = roles;
+>
+> }
+>
+> public void OnAuthorization(AuthorizationFilterContext context)
+>
+> {
+>
+> var user = context.HttpContext.User;
+>
+> if (!user.Identity?.IsAuthenticated ?? true)
+>
+> {
+>
+> context.Result = new UnauthorizedResult();
+>
+> return;
+>
+> }
+>
+> var roleClaim = user.FindFirst(ClaimTypes.Role)?.Value;
+>
+> if (!Enum.TryParse\<RolUsuario\>(roleClaim, out var userRole) \|\|
+> !\_roles.Contains(userRole))
+>
+> {
+>
+> context.Result = new ForbidResult();
+>
+> }
+>
+> }
+>
+> }
+>
+> // Uso en Controller
+>
+> \[HttpDelete(\"{id}\")\]
+>
+> \[RequireRole(RolUsuario.OWNER, RolUsuario.ADMIN)\]
+>
+> public async Task\<IActionResult\> Delete(Guid id)
+>
+> {
+>
+> // \...
+>
+> }
+
+4\. Seguridad Multi-Tenant
+
+4.1 Aislamiento de datos
+
+Cada tenant tiene sus datos aislados mediante filtros automáticos a
+nivel de base de datos. Un usuario nunca puede acceder a datos de otro
+tenant.
+
+> // Filtro global aplicado automáticamente a todas las consultas
+>
+> protected override void OnModelCreating(ModelBuilder modelBuilder)
+>
+> {
+>
+> // Para cada entidad que implemente ITenantEntity
+>
+> foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+>
+> {
+>
+> if (typeof(ITenantEntity).IsAssignableFrom(entityType.ClrType))
+>
+> {
+>
+> // Aplicar filtro: WHERE TenantId = currentTenantId
+>
+> modelBuilder.Entity(entityType.ClrType)
+>
+> .HasQueryFilter(GetTenantFilter(entityType.ClrType));
+>
+> }
+>
+> }
+>
+> }
+>
+> // El TenantId se obtiene del JWT del usuario autenticado
+>
+> // No es posible inyectar un TenantId diferente
+
+4.2 Validación de pertenencia
+
+Además del filtro automático, se valida explícitamente en operaciones
+críticas:
+
+> // En ClienteService
+>
+> public async Task\<ClienteDto\> UpdateAsync(Guid id,
+> UpdateClienteRequest request, CancellationToken ct)
+>
+> {
+>
+> var cliente = await \_unitOfWork.Clientes.GetByIdAsync(id, ct);
+>
+> // El filtro global ya asegura que solo retorne clientes del tenant
+> actual
+>
+> // pero validamos explícitamente por seguridad en profundidad
+>
+> if (cliente == null \|\| cliente.TenantId != \_currentUser.TenantId)
+>
+> throw new NotFoundException(\"Cliente\", id);
+>
+> // Proceder con actualización\...
+>
+> }
+
+5\. Protección de Datos
+
+5.1 Cifrado de datos sensibles
+
+  -----------------------------------------------------------------------
+  **Dato**                **Almacenamiento**      **Cifrado**
+  ----------------------- ----------------------- -----------------------
+  Contraseñas             Base de datos           Argon2id (hash
+                                                  irreversible)
+
+  Certificados ARCA       Sistema de archivos     AES-256 con clave
+  (.pfx)                                          derivada
+
+  Password de certificado Base de datos           AES-256-GCM
+
+  Tokens de verificación  Base de datos           Hash SHA-256
+
+  Refresh tokens          Base de datos           Hash SHA-256
+  -----------------------------------------------------------------------
+
+5.2 Cifrado de certificados ARCA
+
+> public class CertificateEncryption
+>
+> {
+>
+> public byte\[\] Encrypt(byte\[\] pfxBytes, string tenantId, string
+> masterKey)
+>
+> {
+>
+> // Derivar clave única por tenant
+>
+> using var kdf = new Rfc2898DeriveBytes(
+>
+> password: masterKey,
+>
+> salt: Encoding.UTF8.GetBytes(tenantId),
+>
+> iterations: 100000,
+>
+> hashAlgorithm: HashAlgorithmName.SHA256);
+>
+> var key = kdf.GetBytes(32); // 256 bits
+>
+> var iv = kdf.GetBytes(16); // 128 bits
+>
+> using var aes = Aes.Create();
+>
+> aes.Key = key;
+>
+> aes.IV = iv;
+>
+> aes.Mode = CipherMode.CBC;
+>
+> aes.Padding = PaddingMode.PKCS7;
+>
+> using var encryptor = aes.CreateEncryptor();
+>
+> return encryptor.TransformFinalBlock(pfxBytes, 0, pfxBytes.Length);
+>
+> }
+>
+> }
+
+5.3 Datos en logs
+
+Los logs nunca contienen información sensible:
+
+  -----------------------------------------------------------------------
+  **Tipo de dato**        **¿Se loguea?**         **Formato**
+  ----------------------- ----------------------- -----------------------
+  Contraseñas             Nunca                   \-
+
+  Tokens JWT              Nunca                   \-
+
+  CUIT                    Parcial                 20-\*\*\*\*-9
+
+  Email                   Parcial                 u\*\*\*@ejemplo.com
+
+  IDs (UUID)              Sí                      Completo
+
+  Montos                  Sí                      Completo
+
+  Errores ARCA            Sí                      Código + mensaje
+  -----------------------------------------------------------------------
+
+6\. Seguridad en Tránsito
+
+6.1 HTTPS obligatorio
+
+Todas las comunicaciones utilizan HTTPS (TLS 1.2+):
+
+> // Program.cs - Forzar HTTPS
+>
+> app.UseHttpsRedirection();
+>
+> // Middleware para forzar HTTPS
+>
+> app.Use(async (context, next) =\>
+>
+> {
+>
+> if (!context.Request.IsHttps)
+>
+> {
+>
+> var httpsUrl = \"https://\" + context.Request.Host +
+> context.Request.Path;
+>
+> context.Response.Redirect(httpsUrl, permanent: true);
+>
+> return;
+>
+> }
+>
+> await next();
+>
+> });
+>
+> // Headers de seguridad
+>
+> app.UseHsts();
+
+6.2 Headers de seguridad
+
+  -------------------------------------------------------------------------------------
+  **Header**                  **Valor**                         **Propósito**
+  --------------------------- --------------------------------- -----------------------
+  Strict-Transport-Security   max-age=31536000;                 Forzar HTTPS por 1 año
+                              includeSubDomains                 
+
+  X-Content-Type-Options      nosniff                           Prevenir MIME sniffing
+
+  X-Frame-Options             DENY                              Prevenir clickjacking
+
+  X-XSS-Protection            1; mode=block                     Activar filtro XSS del
+                                                                navegador
+
+  Content-Security-Policy     default-src \'self\'              Restringir fuentes de
+                                                                contenido
+
+  Referrer-Policy             strict-origin-when-cross-origin   Limitar información de
+                                                                referrer
+  -------------------------------------------------------------------------------------
+
+6.3 Implementación de headers
+
+> // SecurityHeadersMiddleware.cs
+>
+> public class SecurityHeadersMiddleware
+>
+> {
+>
+> private readonly RequestDelegate \_next;
+>
+> public async Task InvokeAsync(HttpContext context)
+>
+> {
+>
+> context.Response.Headers.Append(\"X-Content-Type-Options\",
+> \"nosniff\");
+>
+> context.Response.Headers.Append(\"X-Frame-Options\", \"DENY\");
+>
+> context.Response.Headers.Append(\"X-XSS-Protection\", \"1;
+> mode=block\");
+>
+> context.Response.Headers.Append(\"Referrer-Policy\",
+> \"strict-origin-when-cross-origin\");
+>
+> context.Response.Headers.Append(\"Content-Security-Policy\",
+>
+> \"default-src \'self\'; script-src \'self\'; style-src \'self\'
+> \'unsafe-inline\';\");
+>
+> await \_next(context);
+>
+> }
+>
+> }
+
+7\. Protección contra Ataques
+
+7.1 Rate Limiting
+
+Se implementa limitación de tasa para prevenir ataques de fuerza bruta y
+DoS:
+
+  -----------------------------------------------------------------------------
+  **Endpoint**            **Límite**        **Ventana**       **Acción al
+                                                              exceder**
+  ----------------------- ----------------- ----------------- -----------------
+  /auth/login             5 intentos        5 minutos         Bloqueo
+                                                              temporal + 429
+
+  /auth/register          3 intentos        1 hora            429 Too Many
+                                                              Requests
+
+  /auth/forgot-password   3 intentos        1 hora            429
+
+  /comprobantes (POST)    100 requests      1 minuto          429
+
+  APIs generales          1000 requests     1 minuto          429
+  -----------------------------------------------------------------------------
+
+> // Configuración de Rate Limiting
+>
+> builder.Services.AddRateLimiter(options =\>
+>
+> {
+>
+> options.GlobalLimiter = PartitionedRateLimiter.Create\<HttpContext,
+> string\>(
+>
+> context =\> RateLimitPartition.GetFixedWindowLimiter(
+>
+> partitionKey: context.User?.Identity?.Name ??
+> context.Connection.RemoteIpAddress?.ToString() ?? \"anonymous\",
+>
+> factory: \_ =\> new FixedWindowRateLimiterOptions
+>
+> {
+>
+> AutoReplenishment = true,
+>
+> PermitLimit = 1000,
+>
+> Window = TimeSpan.FromMinutes(1)
+>
+> }));
+>
+> options.AddPolicy(\"login\", context =\>
+>
+> RateLimitPartition.GetFixedWindowLimiter(
+>
+> context.Connection.RemoteIpAddress?.ToString() ?? \"anonymous\",
+>
+> \_ =\> new FixedWindowRateLimiterOptions
+>
+> {
+>
+> PermitLimit = 5,
+>
+> Window = TimeSpan.FromMinutes(5)
+>
+> }));
+>
+> });
+
+7.2 Protección contra SQL Injection
+
+Entity Framework Core utiliza consultas parametrizadas automáticamente,
+previniendo SQL Injection:
+
+> // ✓ Seguro: EF Core parametriza automáticamente
+>
+> var cliente = await \_context.Clientes
+>
+> .Where(c =\> c.NumeroDocumento == numeroDocumento)
+>
+> .FirstOrDefaultAsync();
+>
+> // ✗ NUNCA hacer esto (raw SQL con concatenación)
+>
+> // var sql = \$\"SELECT \* FROM Clientes WHERE NumeroDocumento =
+> \'{input}\'\";
+
+7.3 Protección contra XSS
+
+Medidas implementadas contra Cross-Site Scripting:
+
+-   Angular sanitiza automáticamente el contenido interpolado en
+    templates
+
+-   Content-Security-Policy header restringe fuentes de scripts
+
+-   Validación de entrada en backend con FluentValidation
+
+-   Encoding de salida para datos que se renderizan en PDF
+
+7.4 Protección contra CSRF
+
+La API REST utiliza tokens JWT en header Authorization, lo cual provee
+protección inherente contra CSRF. Adicionalmente:
+
+-   Cookies de refresh token con atributo SameSite=Strict
+
+-   Validación de header Origin en requests
+
+-   CORS configurado solo para dominios permitidos
+
+8\. Validación de Entrada
+
+8.1 Validación en capas
+
+La validación se realiza en múltiples capas como defensa en profundidad:
+
+  -----------------------------------------------------------------------
+  **Capa**                **Responsabilidad**     **Herramienta**
+  ----------------------- ----------------------- -----------------------
+  Frontend                Validación inmediata    Angular Reactive Forms
+                          para UX                 
+
+  API (Controller)        Validación de formato y Model Binding +
+                          tipos                   DataAnnotations
+
+  Application             Validación de reglas de FluentValidation
+                          negocio                 
+
+  Domain                  Invariantes de          Excepciones de dominio
+                          entidades               
+
+  Database                Constraints y tipos     PostgreSQL constraints
+  -----------------------------------------------------------------------
+
+8.2 Validaciones de seguridad específicas
+
+  -----------------------------------------------------------------------
+  **Campo**               **Validación**          **Razón**
+  ----------------------- ----------------------- -----------------------
+  CUIT/CUIL               Algoritmo de dígito     Prevenir datos fiscales
+                          verificador             inválidos
+
+  Email                   Regex + verificación    Confirmar propiedad
+                          por email               
+
+  Contraseña              Min 8 chars, 1 número,  Seguridad mínima
+                          1 mayúscula             
+
+  Montos                  Positivos, máximo 2/4   Integridad de datos
+                          decimales               financieros
+
+  Archivos (CSV)          Extensión + contenido + Prevenir uploads
+                          tamaño                  maliciosos
+  -----------------------------------------------------------------------
+
+9\. Auditoría y Logging
+
+9.1 Eventos auditados
+
+  -----------------------------------------------------------------------
+  **Evento**              **Datos registrados**   **Retención**
+  ----------------------- ----------------------- -----------------------
+  Login exitoso           UserId, IP, User-Agent, 90 días
+                          Timestamp               
+
+  Login fallido           Email intentado, IP,    30 días
+                          Razón, Timestamp        
+
+  Emisión comprobante     ComprobanteId, CAE,     Permanente
+                          UserId, Timestamp       
+
+  Modificación datos      TenantId, Campos        Permanente
+  fiscales                modificados, UserId     
+
+  Cambio de contraseña    UserId, IP, Timestamp   90 días
+
+  Error ARCA              Request hash, Response, 90 días
+                          Error code              
+  -----------------------------------------------------------------------
+
+9.2 Estructura de logs
+
+> // Formato estructurado con Serilog
+>
+> {
+>
+> \"@t\": \"2025-12-27T10:30:00.000Z\",
+>
+> \"@l\": \"Information\",
+>
+> \"@mt\": \"Comprobante emitido exitosamente\",
+>
+> \"Event\": \"ComprobanteEmitido\",
+>
+> \"TenantId\": \"660e8400-\...\",
+>
+> \"UserId\": \"550e8400-\...\",
+>
+> \"ComprobanteId\": \"aa0e8400-\...\",
+>
+> \"Tipo\": \"FC\",
+>
+> \"Numero\": 123,
+>
+> \"CAE\": \"12345678901234\",
+>
+> \"Total\": 12100.00,
+>
+> \"DuracionMs\": 1250,
+>
+> \"ClientIp\": \"190.xxx.xxx.xxx\"
+>
+> }
+
+9.3 Configuración de Serilog
+
+> // Program.cs
+>
+> Log.Logger = new LoggerConfiguration()
+>
+> .MinimumLevel.Information()
+>
+> .MinimumLevel.Override(\"Microsoft\", LogEventLevel.Warning)
+>
+> .MinimumLevel.Override(\"System\", LogEventLevel.Warning)
+>
+> .Enrich.FromLogContext()
+>
+> .Enrich.WithMachineName()
+>
+> .Enrich.WithEnvironmentName()
+>
+> .WriteTo.Console(new JsonFormatter())
+>
+> .WriteTo.File(
+>
+> path: \"logs/holbill-.log\",
+>
+> rollingInterval: RollingInterval.Day,
+>
+> retainedFileCountLimit: 30,
+>
+> formatter: new JsonFormatter())
+>
+> .CreateLogger();
+
+10\. Checklist de Seguridad para Deployment
+
+  -----------------------------------------------------------------------
+  **Item**                **Verificación**        **Estado**
+  ----------------------- ----------------------- -----------------------
+  HTTPS                   Certificado SSL válido  \[ \]
+                          instalado               
+
+  Variables de entorno    Secrets no en código    \[ \]
+                          fuente                  
+
+  JWT Secret              Clave de 256+ bits,     \[ \]
+                          única por ambiente      
+
+  Base de datos           Usuario con permisos    \[ \]
+                          mínimos necesarios      
+
+  CORS                    Configurado solo para   \[ \]
+                          dominios permitidos     
+
+  Rate Limiting           Habilitado en todos los \[ \]
+                          endpoints públicos      
+
+  Headers de seguridad    HSTS, CSP,              \[ \]
+                          X-Frame-Options         
+                          configurados            
+
+  Logging                 Configurado sin datos   \[ \]
+                          sensibles               
+
+  Backups                 Backup automático de DB \[ \]
+                          configurado             
+
+  Monitoreo               Alertas de errores 500  \[ \]
+                          configuradas            
+
+  Dependencias            Sin vulnerabilidades    \[ \]
+                          conocidas (npm audit,   
+                          dotnet audit)           
+
+  Password policy         Validación de           \[ \]
+                          contraseñas seguras     
+                          activa                  
+  -----------------------------------------------------------------------
+
+Historial de Revisiones
+
+  -----------------------------------------------------------------------
+  **Versión**       **Fecha**         **Autor**         **Descripción**
+  ----------------- ----------------- ----------------- -----------------
+  1.0               Diciembre 2025    Pablo / Claude    Versión inicial
+
+  -----------------------------------------------------------------------

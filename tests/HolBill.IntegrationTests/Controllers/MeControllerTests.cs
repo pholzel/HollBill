@@ -1,9 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
-using HolBill.Application.DTOs.Users;
-using HolBill.Api.Controllers;
-using HolBill.IntegrationTests.Helpers;
+using HolBill.IntegrationTests.Infrastructure;
 using Xunit;
 
 namespace HolBill.IntegrationTests.Controllers;
@@ -13,7 +11,7 @@ namespace HolBill.IntegrationTests.Controllers;
 /// </summary>
 public class MeControllerTests : IntegrationTestBase
 {
-    public MeControllerTests(CustomWebApplicationFactory factory) : base(factory) { }
+    public MeControllerTests(CustomWebApplicationFactory<Program> factory) : base(factory) { }
 
     #region GET /v1/me
 
@@ -21,7 +19,7 @@ public class MeControllerTests : IntegrationTestBase
     public async Task GetProfile_ReturnsOk_WithUserProfile()
     {
         // Act
-        var response = await Client.GetAsync("/v1/me");
+        var response = await Client.GetAsync("/api/v1/me");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -41,7 +39,7 @@ public class MeControllerTests : IntegrationTestBase
         var client = Factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync("/v1/me");
+        var response = await client.GetAsync("/api/v1/me");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -58,7 +56,7 @@ public class MeControllerTests : IntegrationTestBase
         var request = new UpdateProfileRequest("Juan Pérez Actualizado");
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/me", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/me", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -75,7 +73,7 @@ public class MeControllerTests : IntegrationTestBase
         var request = new UpdateProfileRequest("");
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/me", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/me", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -88,7 +86,7 @@ public class MeControllerTests : IntegrationTestBase
         var request = new UpdateProfileRequest(new string('A', 101));
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/me", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/me", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -109,7 +107,7 @@ public class MeControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/me/password", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/me/password", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -130,7 +128,7 @@ public class MeControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/me/password", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/me/password", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -147,7 +145,7 @@ public class MeControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/me/password", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/me/password", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -164,7 +162,7 @@ public class MeControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/me/password", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/me/password", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -181,7 +179,7 @@ public class MeControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/me/password", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/me/password", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -209,3 +207,5 @@ public record ChangePasswordRequest(
     string NewPassword,
     string ConfirmPassword
 );
+
+public record MessageResponse(string Message);

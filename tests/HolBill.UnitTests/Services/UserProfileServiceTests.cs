@@ -1,13 +1,15 @@
 using FluentAssertions;
-using HolBill.Application.DTOs.Users;
+using HolBill.Application.DTOs.Auth;
+using HolBill.Application.DTOs.Configuracion;
 using HolBill.Application.Interfaces;
-using HolBill.Application.Services.Users;
+using HolBill.Application.Services.Configuracion;
 using HolBill.Domain.Entities;
 using HolBill.Domain.Enums;
 using HolBill.Domain.Exceptions;
 using HolBill.Domain.Repositories;
 using Moq;
 using Xunit;
+using AutoMapper;
 
 namespace HolBill.UnitTests.Services;
 
@@ -17,6 +19,8 @@ public class UserProfileServiceTests
     private readonly Mock<IUserRepository> _userRepositoryMock;
     private readonly Mock<ICurrentUserService> _currentUserServiceMock;
     private readonly Mock<IPasswordHasher> _passwordHasherMock;
+    private readonly Mock<IMapper> _mapperMock;
+    private readonly Mock<Microsoft.Extensions.Logging.ILogger<UserProfileService>> _loggerMock;
     private readonly UserProfileService _sut;
 
     private readonly Guid _userId = Guid.NewGuid();
@@ -28,6 +32,8 @@ public class UserProfileServiceTests
         _userRepositoryMock = new Mock<IUserRepository>();
         _currentUserServiceMock = new Mock<ICurrentUserService>();
         _passwordHasherMock = new Mock<IPasswordHasher>();
+        _mapperMock = new Mock<IMapper>();
+        _loggerMock = new Mock<Microsoft.Extensions.Logging.ILogger<UserProfileService>>();
 
         _unitOfWorkMock.Setup(u => u.Users).Returns(_userRepositoryMock.Object);
         _currentUserServiceMock.Setup(c => c.UserId).Returns(_userId);
@@ -36,7 +42,9 @@ public class UserProfileServiceTests
         _sut = new UserProfileService(
             _unitOfWorkMock.Object,
             _currentUserServiceMock.Object,
-            _passwordHasherMock.Object);
+            _passwordHasherMock.Object,
+            _mapperMock.Object,
+            _loggerMock.Object);
     }
 
     #region GetProfileAsync Tests
@@ -123,7 +131,11 @@ public class UserProfileServiceTests
     {
         // Arrange
         var user = CreateUser();
-        var request = new ChangePasswordRequest("OldPassword123", "NewPassword456", "NewPassword456");
+        var request = new HolBill.Application.DTOs.Configuracion.ChangePasswordRequest(
+            "OldPassword123",
+            "NewPassword456",
+            "NewPassword456"
+        );
 
         _userRepositoryMock.Setup(r => r.GetByIdAsync(_userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
@@ -147,7 +159,11 @@ public class UserProfileServiceTests
     {
         // Arrange
         var user = CreateUser();
-        var request = new ChangePasswordRequest("WrongPassword", "NewPassword456", "NewPassword456");
+        var request = new HolBill.Application.DTOs.Configuracion.ChangePasswordRequest(
+            "WrongPassword",
+            "NewPassword456",
+            "NewPassword456"
+        );
 
         _userRepositoryMock.Setup(r => r.GetByIdAsync(_userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
@@ -167,7 +183,11 @@ public class UserProfileServiceTests
     {
         // Arrange
         var user = CreateUser();
-        var request = new ChangePasswordRequest("OldPassword123", "NewPassword456", "DifferentPassword");
+        var request = new HolBill.Application.DTOs.Configuracion.ChangePasswordRequest(
+            "OldPassword123",
+            "NewPassword456",
+            "DifferentPassword"
+        );
 
         _userRepositoryMock.Setup(r => r.GetByIdAsync(_userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
@@ -186,7 +206,11 @@ public class UserProfileServiceTests
     public async Task ChangePasswordAsync_ThrowsNotFoundException_WhenUserNotFound()
     {
         // Arrange
-        var request = new ChangePasswordRequest("Old", "New", "New");
+        var request = new HolBill.Application.DTOs.Configuracion.ChangePasswordRequest(
+            "Old",
+            "New",
+            "New"
+        );
         _userRepositoryMock.Setup(r => r.GetByIdAsync(_userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((User?)null);
 

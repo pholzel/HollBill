@@ -94,7 +94,7 @@ public class ProductoService : IProductoService
             Tipo = p.Tipo.GetDescription(),
             PrecioUnitario = p.PrecioUnitario,
             MonedaCodigo = monedas.TryGetValue(p.MonedaId, out var moneda) ? moneda.Codigo : "ARS",
-            UnidadMedida = p.UnidadMedida.GetDescription(),
+            UnidadMedida = p.UnidadMedida.ToString(),
             AlicuotaIva = p.AlicuotaIva,
             DescuentoPct = p.DescuentoPct,
             IsActive = p.IsActive
@@ -164,16 +164,28 @@ public class ProductoService : IProductoService
             monedaId = monedaDefault.Id;
         }
 
+        // Validar Tipo
+        if (!Enum.TryParse<TipoProducto>(request.Tipo, out var tipo))
+        {
+            throw new ValidationException("TIPO_INVALIDO", $"El tipo '{request.Tipo}' no es válido");
+        }
+
+        // Validar UnidadMedida
+        if (!Enum.TryParse<UnidadMedida>(request.UnidadMedida, out var unidadMedida))
+        {
+            throw new ValidationException("UNIDAD_MEDIDA_INVALIDA", $"La unidad de medida '{request.UnidadMedida}' no es válida");
+        }
+
         var producto = new Producto
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
             Codigo = request.Codigo,
             Descripcion = request.Descripcion,
-            Tipo = Enum.Parse<TipoProducto>(request.Tipo),
+            Tipo = tipo,
             PrecioUnitario = request.PrecioUnitario,
             MonedaId = monedaId,
-            UnidadMedida = Enum.Parse<UnidadMedida>(request.UnidadMedida),
+            UnidadMedida = unidadMedida,
             AlicuotaIva = request.AlicuotaIva,
             DescuentoPct = request.DescuentoPct,
             IsActive = true,
@@ -218,9 +230,9 @@ public class ProductoService : IProductoService
 
         producto.Codigo = request.Codigo;
         producto.Descripcion = request.Descripcion;
-        producto.Tipo = request.Tipo.FromDescription<TipoProducto>();
+        producto.Tipo = Enum.Parse<TipoProducto>(request.Tipo);
         producto.PrecioUnitario = request.PrecioUnitario;
-        producto.UnidadMedida = request.UnidadMedida.FromDescription<UnidadMedida>();
+        producto.UnidadMedida = Enum.Parse<UnidadMedida>(request.UnidadMedida);
         producto.AlicuotaIva = request.AlicuotaIva;
         producto.DescuentoPct = request.DescuentoPct;
         producto.UpdatedBy = _currentUser.UserId;

@@ -3,13 +3,14 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using FluentAssertions;
+using HolBill.IntegrationTests.Infrastructure;
 using Xunit;
 
 namespace HolBill.IntegrationTests.Controllers;
 
 public class ImportControllerTests : IntegrationTestBase
 {
-    public ImportControllerTests(CustomWebApplicationFactory factory) : base(factory) { }
+    public ImportControllerTests(CustomWebApplicationFactory<Program> factory) : base(factory) { }
 
     #region DTOs
 
@@ -81,7 +82,7 @@ public class ImportControllerTests : IntegrationTestBase
         var content = CreateCsvContent(csvContent, "clientes.csv");
 
         // Act
-        var response = await Client.PostAsync("/v1/import/clientes/preview", content);
+        var response = await Client.PostAsync("/api/v1/import/clientes/preview", content);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -103,7 +104,7 @@ public class ImportControllerTests : IntegrationTestBase
         var content = CreateCsvContent(csvContent, "clientes.csv");
 
         // Act
-        var response = await Client.PostAsync("/v1/import/clientes/preview", content);
+        var response = await Client.PostAsync("/api/v1/import/clientes/preview", content);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -120,7 +121,7 @@ public class ImportControllerTests : IntegrationTestBase
         var content = CreateCsvContent(csvContent, "clientes.csv");
 
         // Act
-        var response = await Client.PostAsync("/v1/import/clientes/preview", content);
+        var response = await Client.PostAsync("/api/v1/import/clientes/preview", content);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -136,7 +137,7 @@ public class ImportControllerTests : IntegrationTestBase
         var content = new MultipartFormDataContent();
 
         // Act
-        var response = await Client.PostAsync("/v1/import/clientes/preview", content);
+        var response = await Client.PostAsync("/api/v1/import/clientes/preview", content);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -150,7 +151,7 @@ public class ImportControllerTests : IntegrationTestBase
         var content = CreateCsvContent(csvContent, "clientes.csv");
 
         // Act
-        var response = await Client.PostAsync("/v1/import/clientes/preview", content);
+        var response = await Client.PostAsync("/api/v1/import/clientes/preview", content);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -167,13 +168,13 @@ public class ImportControllerTests : IntegrationTestBase
         var cuit = GenerateValidCuit();
         var csvContent = $"TipoDocumento,NumeroDocumento,RazonSocial,CondicionIva,Email,Telefono,Domicilio\nCUIT,{cuit},Cliente Import,CF,import@email.com,,";
         var previewContent = CreateCsvContent(csvContent, "clientes.csv");
-        var previewResponse = await Client.PostAsync("/v1/import/clientes/preview", previewContent);
+        var previewResponse = await Client.PostAsync("/api/v1/import/clientes/preview", previewContent);
         var previewResult = await previewResponse.Content.ReadFromJsonAsync<ImportPreviewResponse>();
 
         var confirmRequest = new ImportConfirmRequest(previewResult!.ImportToken);
 
         // Act
-        var response = await Client.PostAsJsonAsync("/v1/import/clientes/confirm", confirmRequest);
+        var response = await Client.PostAsJsonAsync("/api/v1/import/clientes/confirm", confirmRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -189,7 +190,7 @@ public class ImportControllerTests : IntegrationTestBase
         var confirmRequest = new ImportConfirmRequest("invalid-token");
 
         // Act
-        var response = await Client.PostAsJsonAsync("/v1/import/clientes/confirm", confirmRequest);
+        var response = await Client.PostAsJsonAsync("/api/v1/import/clientes/confirm", confirmRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -207,7 +208,7 @@ public class ImportControllerTests : IntegrationTestBase
         var content = CreateCsvContent(csvContent, "productos.csv");
 
         // Act
-        var response = await Client.PostAsync("/v1/import/productos/preview", content);
+        var response = await Client.PostAsync("/api/v1/import/productos/preview", content);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -225,7 +226,7 @@ public class ImportControllerTests : IntegrationTestBase
         var content = CreateCsvContent(csvContent, "productos.csv");
 
         // Act
-        var response = await Client.PostAsync("/v1/import/productos/preview", content);
+        var response = await Client.PostAsync("/api/v1/import/productos/preview", content);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -242,7 +243,7 @@ public class ImportControllerTests : IntegrationTestBase
         var content = CreateCsvContent(csvContent, "productos.csv");
 
         // Act
-        var response = await Client.PostAsync("/v1/import/productos/preview", content);
+        var response = await Client.PostAsync("/api/v1/import/productos/preview", content);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -261,13 +262,13 @@ public class ImportControllerTests : IntegrationTestBase
         // Arrange - First do preview
         var csvContent = "Codigo,Descripcion,Tipo,PrecioUnitario,UnidadMedida,AlicuotaIva\nPROD-IMP-001,Producto Importado,P,2500.00,UN,21";
         var previewContent = CreateCsvContent(csvContent, "productos.csv");
-        var previewResponse = await Client.PostAsync("/v1/import/productos/preview", previewContent);
+        var previewResponse = await Client.PostAsync("/api/v1/import/productos/preview", previewContent);
         var previewResult = await previewResponse.Content.ReadFromJsonAsync<ImportPreviewResponse>();
 
         var confirmRequest = new ImportConfirmRequest(previewResult!.ImportToken);
 
         // Act
-        var response = await Client.PostAsJsonAsync("/v1/import/productos/confirm", confirmRequest);
+        var response = await Client.PostAsJsonAsync("/api/v1/import/productos/confirm", confirmRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -284,7 +285,7 @@ public class ImportControllerTests : IntegrationTestBase
     public async Task GetPlantillaClientes_ReturnsOk_Csv()
     {
         // Act
-        var response = await Client.GetAsync("/v1/import/plantillas/clientes?formato=csv");
+        var response = await Client.GetAsync("/api/v1/import/plantillas/clientes?formato=csv");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -295,7 +296,7 @@ public class ImportControllerTests : IntegrationTestBase
     public async Task GetPlantillaClientes_ReturnsOk_DefaultFormat()
     {
         // Act
-        var response = await Client.GetAsync("/v1/import/plantillas/clientes");
+        var response = await Client.GetAsync("/api/v1/import/plantillas/clientes");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -309,7 +310,7 @@ public class ImportControllerTests : IntegrationTestBase
     public async Task GetPlantillaProductos_ReturnsOk_Csv()
     {
         // Act
-        var response = await Client.GetAsync("/v1/import/plantillas/productos?formato=csv");
+        var response = await Client.GetAsync("/api/v1/import/plantillas/productos?formato=csv");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -320,7 +321,7 @@ public class ImportControllerTests : IntegrationTestBase
     public async Task GetPlantillaProductos_ReturnsOk_DefaultFormat()
     {
         // Act
-        var response = await Client.GetAsync("/v1/import/plantillas/productos");
+        var response = await Client.GetAsync("/api/v1/import/plantillas/productos");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);

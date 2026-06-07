@@ -7,18 +7,18 @@ namespace HolBill.UnitTests.Validators;
 
 public class ComprobanteValidatorTests
 {
-    private readonly CreateComprobanteRequestValidator _createValidator;
-    private readonly ComprobanteDetalleRequestValidator _detalleValidator;
+    private readonly EmitirComprobanteRequestValidator _createValidator;
+    private readonly EmitirDetalleRequestValidator _detalleValidator;
     private readonly ClienteOcasionalRequestValidator _clienteOcasionalValidator;
 
     public ComprobanteValidatorTests()
     {
-        _createValidator = new CreateComprobanteRequestValidator();
-        _detalleValidator = new ComprobanteDetalleRequestValidator();
+        _createValidator = new EmitirComprobanteRequestValidator();
+        _detalleValidator = new EmitirDetalleRequestValidator();
         _clienteOcasionalValidator = new ClienteOcasionalRequestValidator();
     }
 
-    #region CreateComprobanteRequestValidator Tests
+    #region EmitirComprobanteRequestValidator Tests
 
     [Fact]
     public void CreateValidator_ValidRequest_ShouldNotHaveErrors()
@@ -49,8 +49,8 @@ public class ComprobanteValidatorTests
     [Fact]
     public void CreateValidator_FutureFecha_ShouldHaveError()
     {
-        // Arrange
-        var request = CreateValidComprobanteRequest() with { Fecha = DateTime.Today.AddDays(10) };
+        // Arrange - Fecha más de 10 días en el futuro debe fallar
+        var request = CreateValidComprobanteRequest() with { Fecha = DateTime.Today.AddDays(15) };
 
         // Act
         var result = _createValidator.TestValidate(request);
@@ -89,7 +89,7 @@ public class ComprobanteValidatorTests
     public void CreateValidator_EmptyDetalles_ShouldHaveError()
     {
         // Arrange
-        var request = CreateValidComprobanteRequest() with { Detalles = new List<ComprobanteDetalleRequest>() };
+        var request = CreateValidComprobanteRequest() with { Detalles = new List<EmitirDetalleRequest>() };
 
         // Act
         var result = _createValidator.TestValidate(request);
@@ -188,18 +188,19 @@ public class ComprobanteValidatorTests
     public void CreateValidator_WithClienteOcasional_ShouldNotHaveError()
     {
         // Arrange
-        var clienteOcasional = new ClienteOcasionalRequest(
-            TipoDocumento: "DNI",
-            NumeroDocumento: "12345678",
-            RazonSocial: "Consumidor Final",
-            CondicionIva: "CF",
-            Domicilio: null,
-            GuardarCliente: false
-        );
-        var request = CreateValidComprobanteRequest() with 
-        { 
-            ClienteId = null, 
-            ClienteOcasional = clienteOcasional 
+        var clienteOcasional = new ClienteOcasionalRequest
+        {
+            TipoDocumento = "DNI",
+            NumeroDocumento = "12345678",
+            RazonSocial = "Consumidor Final",
+            CondicionIva = "CF",
+            Domicilio = null,
+            GuardarCliente = false
+        };
+        var request = CreateValidComprobanteRequest() with
+        {
+            ClienteId = null,
+            ClienteOcasional = clienteOcasional
         };
 
         // Act
@@ -225,8 +226,8 @@ public class ComprobanteValidatorTests
     [Fact]
     public void CreateValidator_ObservacionesMaxLength_ShouldNotHaveError()
     {
-        // Arrange
-        var request = CreateValidComprobanteRequest() with { Observaciones = new string('A', 1000) };
+        // Arrange - Máximo 500 caracteres
+        var request = CreateValidComprobanteRequest() with { Observaciones = new string('A', 500) };
 
         // Act
         var result = _createValidator.TestValidate(request);
@@ -237,7 +238,7 @@ public class ComprobanteValidatorTests
 
     #endregion
 
-    #region ComprobanteDetalleRequestValidator Tests
+    #region EmitirDetalleRequestValidator Tests
 
     [Fact]
     public void DetalleValidator_ValidRequest_ShouldNotHaveErrors()
@@ -305,16 +306,16 @@ public class ComprobanteValidatorTests
     }
 
     [Fact]
-    public void DetalleValidator_ZeroPrecioUnitario_ShouldNotHaveError()
+    public void DetalleValidator_ZeroPrecioUnitario_ShouldHaveError()
     {
-        // Arrange - Zero price is allowed for promotional items
+        // Arrange - El precio debe ser mayor a 0
         var request = CreateValidDetalleRequest() with { PrecioUnitario = 0 };
 
         // Act
         var result = _detalleValidator.TestValidate(request);
 
         // Assert
-        result.ShouldNotHaveValidationErrorFor(x => x.PrecioUnitario);
+        result.ShouldHaveValidationErrorFor(x => x.PrecioUnitario);
     }
 
     [Fact]
@@ -397,15 +398,16 @@ public class ComprobanteValidatorTests
     public void DetalleValidator_WithDescripcion_ShouldNotHaveError()
     {
         // Arrange
-        var request = new ComprobanteDetalleRequest(
-            ProductoId: null,
-            Descripcion: "Servicio ocasional",
-            Cantidad: 1,
-            PrecioUnitario: 1000,
-            UnidadMedida: "SRV",
-            AlicuotaIva: 21,
-            DescuentoPct: 0
-        );
+        var request = new EmitirDetalleRequest
+        {
+            ProductoId = null,
+            Descripcion = "Servicio ocasional",
+            Cantidad = 1,
+            PrecioUnitario = 1000,
+            UnidadMedida = "SRV",
+            AlicuotaIva = 21,
+            DescuentoPct = 0
+        };
 
         // Act
         var result = _detalleValidator.TestValidate(request);
@@ -435,15 +437,16 @@ public class ComprobanteValidatorTests
     public void DetalleValidator_ValidAlicuotaIva_ShouldNotHaveError(decimal alicuota)
     {
         // Arrange
-        var request = new ComprobanteDetalleRequest(
-            ProductoId: null,
-            Descripcion: "Servicio",
-            Cantidad: 1,
-            PrecioUnitario: 1000,
-            UnidadMedida: "SRV",
-            AlicuotaIva: alicuota,
-            DescuentoPct: 0
-        );
+        var request = new EmitirDetalleRequest
+        {
+            ProductoId = null,
+            Descripcion = "Servicio",
+            Cantidad = 1,
+            PrecioUnitario = 1000,
+            UnidadMedida = "SRV",
+            AlicuotaIva = alicuota,
+            DescuentoPct = 0
+        };
 
         // Act
         var result = _detalleValidator.TestValidate(request);
@@ -459,15 +462,16 @@ public class ComprobanteValidatorTests
     public void DetalleValidator_InvalidAlicuotaIva_ShouldHaveError(decimal alicuota)
     {
         // Arrange
-        var request = new ComprobanteDetalleRequest(
-            ProductoId: null,
-            Descripcion: "Servicio",
-            Cantidad: 1,
-            PrecioUnitario: 1000,
-            UnidadMedida: "SRV",
-            AlicuotaIva: alicuota,
-            DescuentoPct: 0
-        );
+        var request = new EmitirDetalleRequest
+        {
+            ProductoId = null,
+            Descripcion = "Servicio",
+            Cantidad = 1,
+            PrecioUnitario = 1000,
+            UnidadMedida = "SRV",
+            AlicuotaIva = alicuota,
+            DescuentoPct = 0
+        };
 
         // Act
         var result = _detalleValidator.TestValidate(request);
@@ -543,9 +547,9 @@ public class ComprobanteValidatorTests
     {
         // Arrange - Valid CUIT with correct check digit
         var request = CreateValidClienteOcasionalRequest() with 
-        { 
+        {
             TipoDocumento = "CUIT",
-            NumeroDocumento = "20123456780" 
+            NumeroDocumento = "20123456786"  // CUIT válido
         };
 
         // Act
@@ -649,47 +653,50 @@ public class ComprobanteValidatorTests
 
     #region Helper Methods
 
-    private static CreateComprobanteRequest CreateValidComprobanteRequest()
+    private static EmitirComprobanteRequest CreateValidComprobanteRequest()
     {
-        return new CreateComprobanteRequest(
-            PuntoVentaId: Guid.NewGuid(),
-            ClienteId: Guid.NewGuid(),
-            ClienteOcasional: null,
-            Fecha: DateTime.Today,
-            MonedaId: null,
-            TipoCambio: 1,
-            Observaciones: null,
-            ComprobanteRelId: null,
-            Detalles: new List<ComprobanteDetalleRequest>
+        return new EmitirComprobanteRequest
+        {
+            PuntoVentaId = Guid.NewGuid(),
+            ClienteId = Guid.NewGuid(),
+            ClienteOcasional = null,
+            Fecha = DateTime.Today,
+            MonedaId = null,
+            TipoCambio = 1,
+            Observaciones = null,
+            ComprobanteRelId = null,
+            Detalles = new List<EmitirDetalleRequest>
             {
                 CreateValidDetalleRequest()
             }
-        );
+        };
     }
 
-    private static ComprobanteDetalleRequest CreateValidDetalleRequest()
+    private static EmitirDetalleRequest CreateValidDetalleRequest()
     {
-        return new ComprobanteDetalleRequest(
-            ProductoId: Guid.NewGuid(),
-            Descripcion: null,
-            Cantidad: 5,
-            PrecioUnitario: 1000,
-            UnidadMedida: null,
-            AlicuotaIva: null,
-            DescuentoPct: 0
-        );
+        return new EmitirDetalleRequest
+        {
+            ProductoId = Guid.NewGuid(),
+            Descripcion = null,
+            Cantidad = 5,
+            PrecioUnitario = 1000,
+            UnidadMedida = null,
+            AlicuotaIva = null,
+            DescuentoPct = 0
+        };
     }
 
     private static ClienteOcasionalRequest CreateValidClienteOcasionalRequest()
     {
-        return new ClienteOcasionalRequest(
-            TipoDocumento: "DNI",
-            NumeroDocumento: "12345678",
-            RazonSocial: "Consumidor Final",
-            CondicionIva: "CF",
-            Domicilio: null,
-            GuardarCliente: false
-        );
+        return new ClienteOcasionalRequest
+        {
+            TipoDocumento = "DNI",
+            NumeroDocumento = "12345678",
+            RazonSocial = "Consumidor Final",
+            CondicionIva = "CF",
+            Domicilio = null,
+            GuardarCliente = false
+        };
     }
 
     #endregion

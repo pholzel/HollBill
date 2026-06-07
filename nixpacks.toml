@@ -1,0 +1,8 @@
+[phases.setup]
+nixPkgs = ["...", "dotnet-sdk_8"]
+
+[phases.build]
+cmds = ["dotnet publish src/HolBill.Api/HolBill.Api.csproj -c Release -o out"]
+
+[start]
+cmd = "cd out && dotnet HolBill.Api.dll"

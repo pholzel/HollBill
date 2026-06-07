@@ -53,4 +53,36 @@ public class PuntosVentaController : ControllerBase
         var result = await _puntoVentaService.CreateAsync(request, ct);
         return CreatedAtAction(nameof(GetAll), result);
     }
+
+    /// <summary>
+    /// Actualiza un punto de venta existente.
+    /// </summary>
+    [HttpPut("{id}")]
+    [ProducesResponseType(typeof(PuntoVentaDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PuntoVentaDto>> Update(
+        [FromRoute] Guid id,
+        [FromBody] UpdatePuntoVentaRequest request,
+        CancellationToken ct)
+    {
+        var result = await _puntoVentaService.UpdateAsync(id, request, ct);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Elimina un punto de venta (soft delete).
+    /// </summary>
+    [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(
+        [FromRoute] Guid id,
+        CancellationToken ct)
+    {
+        await _puntoVentaService.DeleteAsync(id, ct);
+        return NoContent();
+    }
 }

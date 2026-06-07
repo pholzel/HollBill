@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using HolBill.Infrastructure.Data.Context;
 using HolBill.Domain.Entities;
 using HolBill.Domain.Enums;
+using Xunit;
 
 namespace HolBill.IntegrationTests.Controllers;
 
@@ -20,7 +21,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
     public async Task GetAll_ReturnsEmptyList_WhenNoComprobantes()
     {
         // Act
-        var response = await GetAsync<PaginatedResponse<ComprobanteListDto>>("/v1/comprobantes");
+        var response = await GetAsync<PaginatedResponse<ComprobanteListDto>>("/api/v1/comprobantes");
 
         // Assert
         response.Should().NotBeNull();
@@ -36,7 +37,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         await SeedComprobante("FC", 2, EstadoComprobante.EMITIDA);
 
         // Act
-        var response = await GetAsync<PaginatedResponse<ComprobanteListDto>>("/v1/comprobantes");
+        var response = await GetAsync<PaginatedResponse<ComprobanteListDto>>("/api/v1/comprobantes");
 
         // Assert
         response.Should().NotBeNull();
@@ -52,7 +53,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         await SeedComprobante("FC", 2, EstadoComprobante.ENVIADA);
 
         // Act
-        var response = await GetAsync<PaginatedResponse<ComprobanteListDto>>("/v1/comprobantes?estado=EMITIDA");
+        var response = await GetAsync<PaginatedResponse<ComprobanteListDto>>("/api/v1/comprobantes?estado=EMITIDA");
 
         // Assert
         response.Should().NotBeNull();
@@ -68,7 +69,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         await SeedComprobante("FB", 2, EstadoComprobante.EMITIDA);
 
         // Act
-        var response = await GetAsync<PaginatedResponse<ComprobanteListDto>>("/v1/comprobantes?tipo=FC");
+        var response = await GetAsync<PaginatedResponse<ComprobanteListDto>>("/api/v1/comprobantes?tipo=FC");
 
         // Assert
         response.Should().NotBeNull();
@@ -85,7 +86,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
 
         // Act
         var fechaDesde = DateTime.Today.AddDays(-5).ToString("yyyy-MM-dd");
-        var response = await GetAsync<PaginatedResponse<ComprobanteListDto>>($"/v1/comprobantes?fechaDesde={fechaDesde}");
+        var response = await GetAsync<PaginatedResponse<ComprobanteListDto>>($"/api/v1/comprobantes?fechaDesde={fechaDesde}");
 
         // Assert
         response.Should().NotBeNull();
@@ -103,7 +104,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         var comprobante = await SeedComprobante("FC", 1, EstadoComprobante.EMITIDA);
 
         // Act
-        var response = await GetAsync<ComprobanteDetailDto>($"/v1/comprobantes/{comprobante.Id}");
+        var response = await GetAsync<ComprobanteDetailDto>($"/api/v1/comprobantes/{comprobante.Id}");
 
         // Assert
         response.Should().NotBeNull();
@@ -116,7 +117,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
     public async Task GetById_ReturnsNotFound_WhenNotExists()
     {
         // Act
-        var response = await GetResponseAsync($"/v1/comprobantes/{Guid.NewGuid()}");
+        var response = await GetResponseAsync($"/api/v1/comprobantes/{Guid.NewGuid()}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -145,7 +146,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await PostResponseAsync("/v1/comprobantes", request);
+        var response = await PostResponseAsync("/api/v1/comprobantes", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -173,7 +174,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await PostResponseAsync("/v1/comprobantes", request);
+        var response = await PostResponseAsync("/api/v1/comprobantes", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -202,7 +203,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await PostResponseAsync("/v1/comprobantes", request);
+        var response = await PostResponseAsync("/api/v1/comprobantes", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -216,7 +217,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
     public async Task GetPdf_ReturnsNotFound_WhenComprobanteNotExists()
     {
         // Act
-        var response = await GetResponseAsync($"/v1/comprobantes/{Guid.NewGuid()}/pdf");
+        var response = await GetResponseAsync($"/api/v1/comprobantes/{Guid.NewGuid()}/pdf");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -229,7 +230,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         var comprobante = await SeedComprobante("FC", 1, EstadoComprobante.EMITIDA);
 
         // Act
-        var response = await GetResponseAsync($"/v1/comprobantes/{comprobante.Id}/pdf");
+        var response = await GetResponseAsync($"/api/v1/comprobantes/{comprobante.Id}/pdf");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -247,7 +248,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         var request = new EnviarEmailRequest(null, null);
 
         // Act
-        var response = await PostResponseAsync($"/v1/comprobantes/{Guid.NewGuid()}/enviar-email", request);
+        var response = await PostResponseAsync($"/api/v1/comprobantes/{Guid.NewGuid()}/enviar-email", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -261,7 +262,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         var request = new EnviarEmailRequest(null, null);
 
         // Act
-        var response = await PostResponseAsync($"/v1/comprobantes/{comprobante.Id}/enviar-email", request);
+        var response = await PostResponseAsync($"/api/v1/comprobantes/{comprobante.Id}/enviar-email", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -278,7 +279,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         var comprobante = await SeedComprobante("FC", null, EstadoComprobante.BORRADOR);
 
         // Act
-        var response = await DeleteResponseAsync($"/v1/comprobantes/{comprobante.Id}");
+        var response = await DeleteResponseAsync($"/api/v1/comprobantes/{comprobante.Id}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -291,7 +292,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         var comprobante = await SeedComprobante("FC", 1, EstadoComprobante.EMITIDA);
 
         // Act
-        var response = await DeleteResponseAsync($"/v1/comprobantes/{comprobante.Id}");
+        var response = await DeleteResponseAsync($"/api/v1/comprobantes/{comprobante.Id}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -301,7 +302,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
     public async Task Delete_ReturnsNotFound_WhenNotExists()
     {
         // Act
-        var response = await DeleteResponseAsync($"/v1/comprobantes/{Guid.NewGuid()}");
+        var response = await DeleteResponseAsync($"/api/v1/comprobantes/{Guid.NewGuid()}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -330,19 +331,18 @@ public class ComprobantesControllerTests : IntegrationTestBase
             TipoComprobante = Enum.Parse<TipoComprobante>(tipo),
             NumeroComprobante = numero,
             Fecha = fecha ?? DateTime.Today,
-            ClienteTipoDoc = "DNI",
+            ClienteTipoDoc = TipoDocumento.DNI,
             ClienteNumeroDoc = "12345678",
             ClienteRazonSocial = "Consumidor Final",
             ClienteCondicionIva = CondicionIva.CF,
             ClienteDomicilio = "Domicilio Test",
-            ClienteEmail = clienteEmail,
             MonedaId = TestConstants.MonedaArsId,
             TipoCambio = 1,
             Subtotal = 10000,
             TotalIva = 0,
             Total = 10000,
             CAE = numero.HasValue ? "12345678901234" : null,
-            CAEVencimiento = numero.HasValue ? DateTime.Today.AddDays(10) : null,
+            CAEVencimiento = numero.HasValue ? DateOnly.FromDateTime(DateTime.Today.AddDays(10)) : null,
             Estado = estado,
             CreatedAt = DateTime.UtcNow,
             CreatedBy = TestConstants.UserId
@@ -363,7 +363,7 @@ public class ComprobantesControllerTests : IntegrationTestBase
         {
             Id = Guid.NewGuid(),
             TenantId = TestConstants.TenantId,
-            TipoDocumento = "CUIT",
+            TipoDocumento = TipoDocumento.CUIT,
             NumeroDocumento = GenerateValidCuit(),
             RazonSocial = "Cliente Test",
             CondicionIva = CondicionIva.CF,
@@ -384,11 +384,12 @@ public class ComprobantesControllerTests : IntegrationTestBase
         using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<HolBillDbContext>();
 
+        var codigo = $"PROD-{Guid.NewGuid():N}";
         var producto = new Producto
         {
             Id = Guid.NewGuid(),
             TenantId = TestConstants.TenantId,
-            Codigo = $"PROD-{Guid.NewGuid():N}".Substring(0, 20),
+            Codigo = codigo.Length > 20 ? codigo.Substring(0, 20) : codigo,
             Descripcion = "Producto Test",
             Tipo = TipoProducto.P,
             PrecioUnitario = 10000,

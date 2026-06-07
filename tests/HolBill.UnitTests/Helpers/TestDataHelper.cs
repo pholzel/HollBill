@@ -190,4 +190,31 @@ public static class TestDataHelper
         }
         return productos;
     }
+
+    public static PlanLimit CreatePlanLimit(
+        int? maxPuntosVenta = null,
+        int? maxClientes = null,
+        int? maxProductos = null,
+        int? maxFacturasMes = null,
+        int? maxUsuarios = null,
+        bool? permiteDescuentos = null)
+    {
+        return new PlanLimit
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Plan Personalizado",
+            Codigo = "CUSTOM",
+            MaxClientes = maxClientes ?? 100,
+            MaxProductos = maxProductos ?? 200,
+            MaxFacturasMes = maxFacturasMes ?? 100,
+            MaxPuntosVenta = maxPuntosVenta ?? 3,
+            MaxUsuarios = maxUsuarios ?? 3,
+            PermiteDescuentos = permiteDescuentos ?? true,
+            PermiteRemitos = true,
+            PermiteImportacion = true,
+            Precio = 0,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+    }
 }

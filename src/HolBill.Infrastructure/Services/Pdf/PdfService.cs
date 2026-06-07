@@ -240,6 +240,7 @@ public class PdfService : IPdfService
     private void ComposeDetallesTable(IContainer container, ComprobantePdfData data)
     {
         var discriminaIva = data.TipoComprobante.EndsWith("A");
+        var esRemito = data.TipoComprobante == "RX";
 
         container.Table(table =>
         {
@@ -247,49 +248,63 @@ public class PdfService : IPdfService
             table.ColumnsDefinition(columns =>
             {
                 columns.ConstantColumn(40);   // Cantidad
-                columns.RelativeColumn(3);     // Descripción
-                columns.ConstantColumn(60);    // P. Unitario
-                if (data.Detalles.Any(d => d.DescuentoPct > 0))
+                columns.ConstantColumn(60);   // Unidad de Medida
+                columns.RelativeColumn(3);    // Descripción
+
+                if (!esRemito)
                 {
-                    columns.ConstantColumn(50); // Descuento
+                    // Solo mostrar columnas de precios si NO es remito
+                    columns.ConstantColumn(60);    // P. Unitario
+                    if (data.Detalles.Any(d => d.DescuentoPct > 0))
+                    {
+                        columns.ConstantColumn(50); // Descuento
+                    }
+                    if (discriminaIva)
+                    {
+                        columns.ConstantColumn(50); // Alícuota IVA
+                    }
+                    columns.ConstantColumn(80);    // Subtotal
                 }
-                if (discriminaIva)
-                {
-                    columns.ConstantColumn(50); // Alícuota IVA
-                }
-                columns.ConstantColumn(80);    // Subtotal
             });
 
             // Header
             table.Header(header =>
             {
                 header.Cell().Background(Colors.Grey.Lighten2).Padding(5).Text("Cant.").Bold();
+                header.Cell().Background(Colors.Grey.Lighten2).Padding(5).Text("U.M.").Bold();
                 header.Cell().Background(Colors.Grey.Lighten2).Padding(5).Text("Descripción").Bold();
-                header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignRight().Text("P. Unit.").Bold();
-                
-                if (data.Detalles.Any(d => d.DescuentoPct > 0))
+
+                if (!esRemito)
                 {
-                    header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignRight().Text("Dto.").Bold();
+                    header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignRight().Text("P. Unit.").Bold();
+
+                    if (data.Detalles.Any(d => d.DescuentoPct > 0))
+                    {
+                        header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignRight().Text("Dto.").Bold();
+                    }
+
+                    if (discriminaIva)
+                    {
+                        header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignRight().Text("IVA").Bold();
+                    }
+
+                    header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignRight().Text("Subtotal").Bold();
                 }
-                
-                if (discriminaIva)
-                {
-                    header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignRight().Text("IVA").Bold();
-                }
-                
-                header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignRight().Text("Subtotal").Bold();
             });
 
             // Filas de detalle
             foreach (var detalle in data.Detalles)
             {
-                var bgColor = data.Detalles.ToList().IndexOf(detalle) % 2 == 0 
-                    ? Colors.White 
+                var bgColor = data.Detalles.ToList().IndexOf(detalle) % 2 == 0
+                    ? Colors.White
                     : Colors.Grey.Lighten4;
 
                 table.Cell().Background(bgColor).Padding(5)
-                    .Text($"{detalle.Cantidad:N2} {detalle.UnidadMedida}");
-                
+                    .Text($"{detalle.Cantidad:N2}");
+
+                table.Cell().Background(bgColor).Padding(5)
+                    .Text(detalle.UnidadMedida);
+
                 table.Cell().Background(bgColor).Padding(5).Column(c =>
                 {
                     c.Item().Text(detalle.Descripcion);
@@ -298,24 +313,27 @@ public class PdfService : IPdfService
                         c.Item().Text($"Cód: {detalle.Codigo}").FontSize(8).FontColor(Colors.Grey.Medium);
                     }
                 });
-                
-                table.Cell().Background(bgColor).Padding(5).AlignRight()
-                    .Text(FormatMonto(detalle.PrecioUnitario, data.MonedaSimbolo));
 
-                if (data.Detalles.Any(d => d.DescuentoPct > 0))
+                if (!esRemito)
                 {
                     table.Cell().Background(bgColor).Padding(5).AlignRight()
-                        .Text(detalle.DescuentoPct > 0 ? $"{detalle.DescuentoPct:N2}%" : "-");
-                }
+                        .Text(FormatMonto(detalle.PrecioUnitario, data.MonedaSimbolo));
 
-                if (discriminaIva)
-                {
+                    if (data.Detalles.Any(d => d.DescuentoPct > 0))
+                    {
+                        table.Cell().Background(bgColor).Padding(5).AlignRight()
+                            .Text(detalle.DescuentoPct > 0 ? $"{detalle.DescuentoPct:N2}%" : "-");
+                    }
+
+                    if (discriminaIva)
+                    {
+                        table.Cell().Background(bgColor).Padding(5).AlignRight()
+                            .Text($"{detalle.AlicuotaIva:N1}%");
+                    }
+
                     table.Cell().Background(bgColor).Padding(5).AlignRight()
-                        .Text($"{detalle.AlicuotaIva:N1}%");
+                        .Text(FormatMonto(detalle.Subtotal, data.MonedaSimbolo));
                 }
-
-                table.Cell().Background(bgColor).Padding(5).AlignRight()
-                    .Text(FormatMonto(detalle.Subtotal, data.MonedaSimbolo));
             }
         });
     }
@@ -323,7 +341,22 @@ public class PdfService : IPdfService
     private void ComposeTotales(IContainer container, ComprobantePdfData data)
     {
         var discriminaIva = data.TipoComprobante.EndsWith("A");
+        var esRemito = data.TipoComprobante == "RX";
 
+        // Los remitos NO muestran totales (no son presupuestos, solo documentan entrega)
+        if (esRemito)
+        {
+            container.AlignRight().Width(300).Column(col =>
+            {
+                col.Item().PaddingTop(10).Text("* Remito sin valor fiscal")
+                    .FontSize(9)
+                    .FontColor(Colors.Grey.Medium)
+                    .Italic();
+            });
+            return;
+        }
+
+        // Para facturas y NC/ND, mostrar totales normalmente
         container.AlignRight().Width(250).Column(col =>
         {
             if (discriminaIva)

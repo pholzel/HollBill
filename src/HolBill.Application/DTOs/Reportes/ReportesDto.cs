@@ -5,33 +5,44 @@ namespace HolBill.Application.DTOs.Reportes;
 /// </summary>
 public record DashboardDto
 {
-    public ResumenMesDto MesActual { get; init; } = new();
-    public int PendientesEnvio { get; init; }
-    public IEnumerable<UltimaFacturaDto> UltimasFacturas { get; init; } = Enumerable.Empty<UltimaFacturaDto>();
-    public LimitesPlanDto LimitesPlan { get; init; } = new();
+    // ✅ CAMBIO: Aplanar estructura - eliminar MesActual y exponer campos directamente
+    public decimal TotalFacturado { get; init; }
+    public int CantidadComprobantes { get; init; }
+    
+    // ✅ NUEVO: Comparativa con mes anterior (porcentaje)
+    public decimal ComparativaAnterior { get; init; }
+    
+    // ✅ NUEVO: Facturación últimos 6 meses
+    public IEnumerable<FacturacionMensualResumenDto> FacturacionMensual { get; init; } = Enumerable.Empty<FacturacionMensualResumenDto>();
+    
+    // ✅ CAMBIO: Renombrar de UltimasFacturas a UltimosComprobantes
+    public IEnumerable<ComprobanteResumenDto> UltimosComprobantes { get; init; } = Enumerable.Empty<ComprobanteResumenDto>();
+    
+    // ✅ OPCIONAL: Mantener por si se usa en el frontend después
+    public LimitesPlanDto? LimitesPlan { get; init; }
 }
 
 /// <summary>
 /// Resumen del mes actual
 /// </summary>
-public record ResumenMesDto
-{
-    public string Mes { get; init; } = string.Empty;
-    public int CantidadFacturas { get; init; }
-    public decimal TotalFacturado { get; init; }
-}
+// public record ResumenMesDto
+// {
+//     public string Mes { get; init; } = string.Empty;
+//     public int CantidadFacturas { get; init; }
+//     public decimal TotalFacturado { get; init; }
+// }
 
 /// <summary>
 /// Factura resumida para dashboard
 /// </summary>
-public record UltimaFacturaDto
+public record ComprobanteResumenDto  // ✅ Renombrado de UltimaFacturaDto
 {
     public Guid Id { get; init; }
-    public DateTime Fecha { get; init; }
     public string NumeroFormateado { get; init; } = string.Empty;
+    public DateTime Fecha { get; init; }
     public string ClienteRazonSocial { get; init; } = string.Empty;
     public decimal Total { get; init; }
-    public string Estado { get; init; } = string.Empty;
+    public string Tipo { get; init; } = string.Empty;  // ✅ Agregar tipo de comprobante
 }
 
 /// <summary>
@@ -51,33 +62,34 @@ public record LimitesPlanDto
 }
 
 /// <summary>
-/// Response de facturación mensual
+/// Reporte de facturación mensual (12 meses de un año)
 /// </summary>
-public record FacturacionMensualDto
+public record FacturacionMensualDto  // ✅ MANTENER este nombre
 {
     public int Anio { get; init; }
     public IEnumerable<MesFacturacionDto> Meses { get; init; } = Enumerable.Empty<MesFacturacionDto>();
-    public TotalAnualDto TotalAnual { get; init; } = new();
+    
+    // ✅ CAMBIO: De objeto TotalAnualDto a propiedades directas
+    public decimal TotalAnual { get; init; }        
+    public int CantidadAnual { get; init; }         
 }
 
-/// <summary>
-/// Facturación de un mes
-/// </summary>
 public record MesFacturacionDto
 {
     public int Mes { get; init; }
     public string NombreMes { get; init; } = string.Empty;
-    public int CantidadFacturas { get; init; }
-    public decimal TotalFacturado { get; init; }
+    public int Cantidad { get; init; }      // ✅ Antes: CantidadFacturas
+    public decimal Total { get; init; }     // ✅ Antes: TotalFacturado
 }
 
 /// <summary>
-/// Total anual
+/// Resumen mensual para dashboard (últimos 6 meses)
 /// </summary>
-public record TotalAnualDto
+public record FacturacionMensualResumenDto  // ✅ NUEVO - solo para Dashboard
 {
-    public int CantidadFacturas { get; init; }
-    public decimal TotalFacturado { get; init; }
+    public string Mes { get; init; } = string.Empty;  // "Ene", "Feb", etc.
+    public decimal Total { get; init; }
+    public int Cantidad { get; init; }
 }
 
 /// <summary>

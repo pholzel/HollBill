@@ -6081,10 +6081,2234 @@ export const COMPROBANTES_ROUTES: Routes = [
 
 
 
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\configuracion\components\configuracion.component.html ==========
+<!-- ============================================ -->
+<!-- ARCHIVO: configuracion.component.html -->
+<!-- ConfiguraciÃ³n de Cuenta y Datos Fiscales -->
+<!-- ============================================ -->
+
+<div class="configuracion-container">
+  
+  <!-- HEADER -->
+  <div class="configuracion-header">
+    <h1>
+      <mat-icon class="header-icon">settings</mat-icon>
+      ConfiguraciÃ³n
+    </h1>
+    <p class="subtitle">AdministrÃ¡ tu cuenta y datos fiscales</p>
+  </div>
+
+  <!-- TABS -->
+  <mat-tab-group [(selectedIndex)]="selectedTabIndex" class="config-tabs">
+    
+    <!-- TAB 1: DATOS FISCALES -->
+    <mat-tab label="Datos Fiscales">
+      <div class="tab-content">
+        
+        @if (loadingFiscales()) {
+          <div class="loading-state">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Cargando datos fiscales...</p>
+          </div>
+        } @else if (datosFiscales()) {
+          
+          <mat-card class="section-card">
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>business</mat-icon>
+                InformaciÃ³n Fiscal de la Empresa
+              </mat-card-title>
+            </mat-card-header>
+
+            <mat-card-content>
+              <form [formGroup]="fiscalesForm" (ngSubmit)="guardarDatosFiscales()" class="config-form">
+                
+                <!-- CUIT (solo lectura) -->
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>CUIT</mat-label>
+                  <input matInput formControlName="cuit" readonly>
+                  <mat-icon matSuffix>lock</mat-icon>
+                  <mat-hint>El CUIT no se puede modificar</mat-hint>
+                </mat-form-field>
+
+                <!-- RazÃ³n Social -->
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>RazÃ³n Social</mat-label>
+                  <input matInput formControlName="razonSocial" placeholder="Nombre legal de la empresa">
+                  <mat-icon matSuffix>business_center</mat-icon>
+                  @if (fiscalesForm.get('razonSocial')?.hasError('required') && fiscalesForm.get('razonSocial')?.touched) {
+                    <mat-error>La razÃ³n social es requerida</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Nombre FantasÃ­a -->
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Nombre FantasÃ­a (opcional)</mat-label>
+                  <input matInput formControlName="nombreFantasia" placeholder="Nombre comercial">
+                  <mat-icon matSuffix>storefront</mat-icon>
+                </mat-form-field>
+
+                <!-- CondiciÃ³n IVA (solo lectura) -->
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>CondiciÃ³n IVA</mat-label>
+                  <input matInput formControlName="condicionIva" readonly>
+                  <mat-icon matSuffix>lock</mat-icon>
+                  <mat-hint>La condiciÃ³n IVA no se puede modificar</mat-hint>
+                </mat-form-field>
+
+                <!-- Domicilio Comercial -->
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Domicilio Comercial</mat-label>
+                  <textarea matInput formControlName="domicilio" rows="2" placeholder="Calle, nÃºmero, piso, depto"></textarea>
+                  <mat-icon matSuffix>location_on</mat-icon>
+                  @if (fiscalesForm.get('domicilio')?.hasError('required') && fiscalesForm.get('domicilio')?.touched) {
+                    <mat-error>El domicilio es requerido</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Fila: Localidad y Provincia -->
+                <div class="form-row">
+                  <mat-form-field appearance="outline" class="half-width">
+                    <mat-label>Localidad</mat-label>
+                    <input matInput formControlName="localidad" placeholder="Ciudad o localidad">
+                    <mat-icon matSuffix>location_city</mat-icon>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="half-width">
+                    <mat-label>Provincia</mat-label>
+                    <input matInput formControlName="provincia" placeholder="Provincia">
+                    <mat-icon matSuffix>map</mat-icon>
+                  </mat-form-field>
+                </div>
+
+                <!-- CÃ³digo Postal -->
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>CÃ³digo Postal</mat-label>
+                  <input matInput formControlName="codigoPostal" placeholder="Ej: 1425">
+                  <mat-icon matSuffix>markunread_mailbox</mat-icon>
+                </mat-form-field>
+
+                <!-- Fila: Email y TelÃ©fono -->
+                <div class="form-row">
+                  <mat-form-field appearance="outline" class="half-width">
+                    <mat-label>Email</mat-label>
+                    <input matInput type="email" formControlName="email" placeholder="contacto@empresa.com">
+                    <mat-icon matSuffix>email</mat-icon>
+                    @if (fiscalesForm.get('email')?.hasError('email') && fiscalesForm.get('email')?.touched) {
+                      <mat-error>Email invÃ¡lido</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="half-width">
+                    <mat-label>TelÃ©fono</mat-label>
+                    <input matInput formControlName="telefono" placeholder="11-1234-5678">
+                    <mat-icon matSuffix>phone</mat-icon>
+                  </mat-form-field>
+                </div>
+
+                <!-- Fecha Inicio Actividades -->
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Fecha de Inicio de Actividades</mat-label>
+                  <input matInput [matDatepicker]="picker" formControlName="fechaInicioActividades">
+                  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                  <mat-icon matSuffix>event</mat-icon>
+                  @if (fiscalesForm.get('fechaInicioActividades')?.hasError('required') && fiscalesForm.get('fechaInicioActividades')?.touched) {
+                    <mat-error>La fecha de inicio es requerida</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Logo (opcional) -->
+                <div class="logo-upload-section">
+                  <label class="section-label">
+                    <mat-icon>image</mat-icon>
+                    Logo de la Empresa (opcional)
+                  </label>
+                  <div class="logo-preview-container">
+                    @if (datosFiscales()?.logo) {
+                      <img [src]="datosFiscales()?.logo" alt="Logo actual" class="logo-preview">
+                      <button mat-icon-button color="warn" type="button" (click)="eliminarLogo()">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    } @else {
+                      <div class="logo-placeholder">
+                        <mat-icon>business</mat-icon>
+                        <span>Sin logo</span>
+                      </div>
+                    }
+                  </div>
+                  <input 
+                    type="file" 
+                    #logoInput 
+                    accept="image/*" 
+                    (change)="onLogoSelected($event)" 
+                    style="display: none;">
+                  <button mat-stroked-button type="button" (click)="logoInput.click()">
+                    <mat-icon>upload</mat-icon>
+                    {{ datosFiscales()?.logo ? 'Cambiar Logo' : 'Subir Logo' }}
+                  </button>
+                  <mat-hint>Formatos aceptados: PNG, JPG, SVG. MÃ¡ximo 2 MB</mat-hint>
+                </div>
+
+                <!-- Botones -->
+                <div class="form-actions">
+                  <button mat-button type="button" (click)="cancelarCambiosFiscales()" [disabled]="savingFiscales()">
+                    Cancelar
+                  </button>
+                  <button mat-raised-button color="primary" type="submit" 
+                          [disabled]="fiscalesForm.invalid || !fiscalesForm.dirty || savingFiscales()">
+                    @if (savingFiscales()) {
+                      <mat-spinner diameter="20" class="button-spinner"></mat-spinner>
+                      Guardando...
+                    } @else {
+                      <mat-icon>save</mat-icon>
+                      Guardar Cambios
+                    }
+                  </button>
+                </div>
+
+              </form>
+            </mat-card-content>
+          </mat-card>
+
+        }
+      </div>
+    </mat-tab>
+
+    <!-- TAB 2: PUNTOS DE VENTA -->
+    <mat-tab label="Puntos de Venta">
+      <div class="tab-content">
+        
+        @if (loadingPuntosVenta()) {
+          <div class="loading-state">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Cargando puntos de venta...</p>
+          </div>
+        } @else {
+          
+          <mat-card class="section-card">
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>store</mat-icon>
+                Puntos de Venta Configurados
+              </mat-card-title>
+              <button mat-raised-button color="primary" (click)="abrirDialogNuevoPuntoVenta()">
+                <mat-icon>add</mat-icon>
+                Nuevo Punto de Venta
+              </button>
+            </mat-card-header>
+
+            <mat-card-content>
+              @if (puntosVenta().length > 0) {
+                <div class="puntos-venta-list">
+                  @for (pv of puntosVenta(); track pv.id) {
+                    <div class="punto-venta-item" [class.default]="pv.isDefault">
+                      <div class="punto-info">
+                        <div class="punto-numero">
+                          <mat-icon>store</mat-icon>
+                          Punto de Venta {{ pv.numero }}
+                        </div>
+                        <div class="punto-nombre">{{ pv.nombre }}</div>
+                        @if (pv.domicilio) {
+                          <div class="punto-domicilio">{{ pv.domicilio }}</div>
+                        }
+                        @if (pv.isDefault) {
+                          <mat-chip class="default-chip">
+                            <mat-icon>check_circle</mat-icon>
+                            Predeterminado
+                          </mat-chip>
+                        }
+                      </div>
+                      <div class="punto-actions">
+                        @if (!pv.isDefault) {
+                          <button mat-button (click)="marcarComoPredeterminado(pv.id)">
+                            Marcar como predeterminado
+                          </button>
+                        }
+                        <button mat-icon-button [matMenuTriggerFor]="menu">
+                          <mat-icon>more_vert</mat-icon>
+                        </button>
+                        <mat-menu #menu="matMenu">
+                          <button mat-menu-item (click)="editarPuntoVenta(pv)">
+                            <mat-icon>edit</mat-icon>
+                            <span>Editar</span>
+                          </button>
+                          @if (!pv.isDefault) {
+                            <button mat-menu-item (click)="eliminarPuntoVenta(pv.id)">
+                              <mat-icon>delete</mat-icon>
+                              <span>Eliminar</span>
+                            </button>
+                          }
+                        </mat-menu>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="empty-state">
+                  <mat-icon>store</mat-icon>
+                  <p>No hay puntos de venta configurados</p>
+                  <button mat-raised-button color="primary" (click)="abrirDialogNuevoPuntoVenta()">
+                    <mat-icon>add</mat-icon>
+                    Agregar Primer Punto de Venta
+                  </button>
+                </div>
+              }
+            </mat-card-content>
+          </mat-card>
+
+        }
+      </div>
+    </mat-tab>
+
+    <!-- TAB 3: MI CUENTA -->
+    <mat-tab label="Mi Cuenta">
+      <div class="tab-content">
+        
+        <mat-card class="section-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>person</mat-icon>
+              InformaciÃ³n de la Cuenta
+            </mat-card-title>
+          </mat-card-header>
+
+          <mat-card-content>
+            <form [formGroup]="cuentaForm" (ngSubmit)="guardarDatosCuenta()" class="config-form">
+              
+              <!-- Nombre -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Nombre Completo</mat-label>
+                <input matInput formControlName="nombre" placeholder="Tu nombre">
+                <mat-icon matSuffix>person</mat-icon>
+                @if (cuentaForm.get('nombre')?.hasError('required') && cuentaForm.get('nombre')?.touched) {
+                  <mat-error>El nombre es requerido</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- Email (solo lectura) -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" readonly>
+                <mat-icon matSuffix>email</mat-icon>
+                <mat-hint>El email no se puede modificar</mat-hint>
+              </mat-form-field>
+
+              <!-- Botones -->
+              <div class="form-actions">
+                <button mat-button type="button" (click)="cancelarCambiosCuenta()" [disabled]="savingCuenta()">
+                  Cancelar
+                </button>
+                <button mat-raised-button color="primary" type="submit" 
+                        [disabled]="cuentaForm.invalid || !cuentaForm.dirty || savingCuenta()">
+                  @if (savingCuenta()) {
+                    <mat-spinner diameter="20" class="button-spinner"></mat-spinner>
+                    Guardando...
+                  } @else {
+                    <mat-icon>save</mat-icon>
+                    Guardar Cambios
+                  }
+                </button>
+              </div>
+
+            </form>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Cambiar ContraseÃ±a -->
+        <mat-card class="section-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>lock</mat-icon>
+              Cambiar ContraseÃ±a
+            </mat-card-title>
+          </mat-card-header>
+
+          <mat-card-content>
+            <form [formGroup]="passwordForm" (ngSubmit)="cambiarPassword()" class="config-form">
+              
+              <!-- ContraseÃ±a Actual -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>ContraseÃ±a Actual</mat-label>
+                <input matInput type="password" formControlName="passwordActual">
+                <mat-icon matSuffix>lock_outline</mat-icon>
+                @if (passwordForm.get('passwordActual')?.hasError('required') && passwordForm.get('passwordActual')?.touched) {
+                  <mat-error>La contraseÃ±a actual es requerida</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- Nueva ContraseÃ±a -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Nueva ContraseÃ±a</mat-label>
+                <input matInput type="password" formControlName="passwordNueva">
+                <mat-icon matSuffix>lock</mat-icon>
+                <mat-hint>MÃ­nimo 8 caracteres, incluir nÃºmeros</mat-hint>
+                @if (passwordForm.get('passwordNueva')?.hasError('required') && passwordForm.get('passwordNueva')?.touched) {
+                  <mat-error>La nueva contraseÃ±a es requerida</mat-error>
+                }
+                @if (passwordForm.get('passwordNueva')?.hasError('minlength')) {
+                  <mat-error>MÃ­nimo 8 caracteres</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- Confirmar Nueva ContraseÃ±a -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Confirmar Nueva ContraseÃ±a</mat-label>
+                <input matInput type="password" formControlName="passwordConfirm">
+                <mat-icon matSuffix>lock</mat-icon>
+                @if (passwordForm.get('passwordConfirm')?.hasError('required') && passwordForm.get('passwordConfirm')?.touched) {
+                  <mat-error>Debes confirmar la contraseÃ±a</mat-error>
+                }
+                @if (passwordForm.hasError('passwordMismatch') && passwordForm.get('passwordConfirm')?.touched) {
+                  <mat-error>Las contraseÃ±as no coinciden</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- Botones -->
+              <div class="form-actions">
+                <button mat-button type="button" (click)="cancelarCambioPassword()" [disabled]="savingPassword()">
+                  Cancelar
+                </button>
+                <button mat-raised-button color="warn" type="submit" 
+                        [disabled]="passwordForm.invalid || savingPassword()">
+                  @if (savingPassword()) {
+                    <mat-spinner diameter="20" class="button-spinner"></mat-spinner>
+                    Cambiando...
+                  } @else {
+                    <mat-icon>vpn_key</mat-icon>
+                    Cambiar ContraseÃ±a
+                  }
+                </button>
+              </div>
+
+            </form>
+          </mat-card-content>
+        </mat-card>
+
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+
+</div>
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\configuracion\components\configuracion.component.scss ==========
+// ============================================
+// ARCHIVO: configuracion.component.scss
+// Estilos del mÃ³dulo de ConfiguraciÃ³n
+// ============================================
+
+.configuracion-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+// HEADER
+.configuracion-header {
+  margin-bottom: 32px;
+
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .header-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: #1976d2;
+    }
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+  }
+}
+
+// TABS
+.config-tabs {
+  ::ng-deep {
+    .mat-mdc-tab-header {
+      margin-bottom: 24px;
+    }
+
+    .mat-mdc-tab-label {
+      font-weight: 500;
+      font-size: 15px;
+    }
+  }
+}
+
+.tab-content {
+  padding-top: 24px;
+}
+
+// LOADING STATE
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  gap: 16px;
+
+  p {
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+// SECTION CARDS
+.section-card {
+  margin-bottom: 24px;
+
+  mat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid #e0e0e0;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin: 0;
+
+      mat-icon {
+        color: #1976d2;
+      }
+    }
+  }
+
+  mat-card-content {
+    padding: 24px;
+  }
+}
+
+// FORMS
+.config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 600px;
+
+  .full-width {
+    width: 100%;
+  }
+
+  // Campos en fila (2 columnas)
+  .form-row {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+
+    .half-width {
+      flex: 1;
+    }
+  }
+
+  mat-form-field {
+    mat-icon[matSuffix] {
+      color: #999;
+    }
+  }
+
+  // SecciÃ³n de logo
+  .logo-upload-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        color: #1976d2;
+      }
+    }
+
+    .logo-preview-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 80px;
+
+      .logo-preview {
+        max-width: 120px;
+        max-height: 80px;
+        object-fit: contain;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        padding: 8px;
+        background: white;
+      }
+
+      .logo-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 120px;
+        height: 80px;
+        border: 2px dashed #ccc;
+        border-radius: 4px;
+        color: #999;
+        background: white;
+
+        mat-icon {
+          font-size: 32px;
+          width: 32px;
+          height: 32px;
+          margin-bottom: 4px;
+        }
+
+        span {
+          font-size: 12px;
+        }
+      }
+    }
+
+    mat-hint {
+      font-size: 12px;
+      color: #666;
+    }
+  }
+
+  // Form actions
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e0e0e0;
+
+    button {
+      min-width: 140px;
+
+      .button-spinner {
+        display: inline-block;
+        margin-right: 8px;
+      }
+    }
+  }
+}
+
+// PUNTOS DE VENTA LIST
+.puntos-venta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.punto-venta-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #f5f5f5;
+    border-color: #e0e0e0;
+  }
+
+  &.default {
+    background: linear-gradient(135deg, #e3f2fd 0%, #f5f5f5 100%);
+    border-color: #1976d2;
+  }
+
+  .punto-info {
+    flex: 1;
+
+    .punto-numero {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+
+      mat-icon {
+        color: #1976d2;
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    .punto-nombre {
+      font-size: 15px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    .punto-domicilio {
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 8px;
+    }
+
+    .default-chip {
+      margin-top: 8px;
+      background-color: #1976d2;
+      color: white;
+      font-weight: 600;
+      font-size: 12px;
+
+      mat-icon {
+        color: white;
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  .punto-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// EMPTY STATE
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #bdbdbd;
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: #999;
+    font-size: 14px;
+    margin: 0 0 24px 0;
+  }
+}
+
+// RESPONSIVE
+@media (max-width: 960px) {
+  .configuracion-container {
+    padding: 16px;
+  }
+
+  .config-form {
+    max-width: 100%;
+
+    .form-row {
+      flex-direction: column;
+      gap: 20px;
+    }
+  }
+
+  .punto-venta-item {
+    flex-direction: column;
+    gap: 16px;
+
+    .punto-actions {
+      width: 100%;
+      justify-content: space-between;
+
+      button:first-child {
+        flex: 1;
+      }
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .configuracion-header {
+    h1 {
+      font-size: 24px;
+
+      .header-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+    }
+  }
+
+  .section-card mat-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+
+    button {
+      align-self: stretch;
+    }
+  }
+
+  .config-form {
+    .form-actions {
+      flex-direction: column-reverse;
+
+      button {
+        width: 100%;
+      }
+    }
+
+    .logo-upload-section {
+      .logo-preview-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  }
+}
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\configuracion\components\configuracion.component.ts ==========
+// ============================================
+// ARCHIVO: configuracion.component.ts
+// Componente de ConfiguraciÃ³n (Cuenta, Fiscal, Puntos de Venta)
+// ============================================
+
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { ConfiguracionService } from '../services/configuracion.service';
+import {
+  UserProfileDto,
+  TenantConfigDto,
+  PuntoVentaDto,
+  CONDICIONES_IVA
+} from '../models/configuracion.model';
+
+import { finalize } from 'rxjs/operators';
+
+@Component({
+  selector: 'app-configuracion',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatTabsModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatChipsModule,
+    MatMenuModule,
+    MatDialogModule,
+    MatSnackBarModule
+  ],
+  templateUrl: './configuracion.component.html',
+  styleUrls: ['./configuracion.component.scss']
+})
+export class ConfiguracionComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private configuracionService = inject(ConfiguracionService);
+  private snackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+
+  // Estados
+  selectedTabIndex = 0;
+  
+  // Datos
+  userProfile = signal<UserProfileDto | null>(null);
+  datosFiscales = signal<TenantConfigDto | null>(null);
+  puntosVenta = signal<PuntoVentaDto[]>([]);
+
+  // Loading states
+  loadingFiscales = signal(true);
+  loadingPuntosVenta = signal(true);
+  savingFiscales = signal(false);
+  savingCuenta = signal(false);
+  savingPassword = signal(false);
+
+  // Forms
+  fiscalesForm!: FormGroup;
+  cuentaForm!: FormGroup;
+  passwordForm!: FormGroup;
+
+  // Logo temporal
+  private logoFile: File | null = null;
+
+  // Opciones
+  condicionesIva = CONDICIONES_IVA;
+
+  condicionIvaDescripcion = computed(() => {
+    const datos = this.datosFiscales();
+    if (!datos) return '';
+    
+    const condicion = CONDICIONES_IVA.find(c => c.value === datos.condicionIva);
+    return condicion ? condicion.label : datos.condicionIva;
+  });  
+
+  ngOnInit(): void {
+    this.initForms();
+    this.loadDatosFiscales();
+    this.loadPuntosVenta();
+    this.loadUserProfile();
+  }
+
+  /**
+   * Inicializar formularios
+   */
+  private initForms(): void {
+    // Form Datos Fiscales
+    this.fiscalesForm = this.fb.group({
+      cuit: [{ value: '', disabled: true }, Validators.required],
+      razonSocial: ['', Validators.required],
+      nombreFantasia: [''],
+      condicionIva: [{ value: '', disabled: true }, Validators.required],
+      domicilio: ['', Validators.required],
+      localidad: [''],
+      provincia: [''],
+      codigoPostal: [''],
+      email: ['', Validators.email],
+      telefono: [''],
+      fechaInicioActividades: ['', Validators.required],
+      logo: ['']
+    });
+
+    // Form Cuenta
+    this.cuentaForm = this.fb.group({
+      nombre: ['', Validators.required],
+      email: [{ value: '', disabled: true }, [Validators.required, Validators.email]]
+    });
+
+    // Form Password
+    this.passwordForm = this.fb.group({
+      passwordActual: ['', Validators.required],
+      passwordNueva: ['', [Validators.required, Validators.minLength(8)]],
+      passwordConfirm: ['', Validators.required]
+    }, { validators: this.passwordMatchValidator });
+  }
+
+  /**
+   * Validador personalizado: las contraseÃ±as deben coincidir
+   */
+  private passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+    const nueva = control.get('passwordNueva')?.value;
+    const confirmar = control.get('passwordConfirm')?.value;
+    
+    if (nueva && confirmar && nueva !== confirmar) {
+      return { passwordMismatch: true };
+    }
+    return null;
+  }
+
+  // ========== DATOS FISCALES ==========
+
+  /**
+   * Cargar datos fiscales del tenant
+   */
+  loadDatosFiscales(): void {
+    this.loadingFiscales.set(true);
+    this.configuracionService.getTenant()
+      .pipe(finalize(() => this.loadingFiscales.set(false)))
+      .subscribe({
+        next: (data) => {
+          this.datosFiscales.set(data);
+
+          // âœ… ACTUALIZADO: Asignar descripciÃ³n legible
+          const condicionDescripcion = this.getCondicionIvaLabel(data.condicionIva);
+
+          this.fiscalesForm.patchValue({
+            cuit: data.cuit,
+            razonSocial: data.razonSocial,
+            nombreFantasia: data.nombreFantasia,
+            condicionIva: condicionDescripcion,
+            domicilio: data.domicilio,
+            localidad: data.localidad,
+            provincia: data.provincia,
+            codigoPostal: data.codigoPostal,
+            email: data.email,
+            telefono: data.telefono,
+            fechaInicioActividades: data.fechaInicioActividades ? new Date(data.fechaInicioActividades) : null,
+            logo: data.logo
+          });
+        },
+        error: (error) => {
+          console.error('Error cargando datos fiscales:', error);
+          const mensaje = error?.message || 'Error al cargar datos fiscales';
+          this.showError(mensaje);
+        }
+      });
+  }
+
+  /**
+   * Guardar cambios en datos fiscales
+   */
+  guardarDatosFiscales(): void {
+    if (this.fiscalesForm.invalid) return;
+
+    this.savingFiscales.set(true);
+    const formValue = this.fiscalesForm.value;
+    
+    // Convertir fecha a string ISO
+    const fecha = formValue.fechaInicioActividades;
+    const fechaStr = fecha instanceof Date 
+      ? fecha.toISOString().split('T')[0] 
+      : fecha;
+
+    const request = {
+      razonSocial: formValue.razonSocial,
+      nombreFantasia: formValue.nombreFantasia,
+      domicilio: formValue.domicilio,
+      localidad: formValue.localidad,
+      provincia: formValue.provincia,
+      codigoPostal: formValue.codigoPostal,
+      email: formValue.email,
+      telefono: formValue.telefono,
+      fechaInicioActividades: fechaStr,
+      logo: formValue.logo || null
+    };
+
+    this.configuracionService.updateTenant(request).subscribe({
+      next: (data) => {
+        this.datosFiscales.set(data);
+        this.fiscalesForm.markAsPristine();
+        this.logoFile = null;
+        this.savingFiscales.set(false);
+        this.showSuccess('Datos fiscales actualizados correctamente');
+      },
+      error: (error) => {
+        console.error('Error guardando datos fiscales:', error);
+        this.showError('Error al guardar los cambios');
+        this.savingFiscales.set(false);
+      }
+    });
+  }
+
+  /**
+   * Cancelar cambios en datos fiscales
+   */
+  cancelarCambiosFiscales(): void {
+    const data = this.datosFiscales();
+    if (data) {
+      const condicionDescripcion = this.getCondicionIvaLabel(data.condicionIva);
+          
+      this.fiscalesForm.patchValue({
+        razonSocial: data.razonSocial,
+        nombreFantasia: data.nombreFantasia,
+        condicionIva: condicionDescripcion,
+        domicilio: data.domicilio,
+        localidad: data.localidad,
+        provincia: data.provincia,
+        codigoPostal: data.codigoPostal,
+        email: data.email,
+        telefono: data.telefono,
+        fechaInicioActividades: data.fechaInicioActividades ? new Date(data.fechaInicioActividades) : null,
+        logo: data.logo
+      });
+      this.fiscalesForm.markAsPristine();
+      this.logoFile = null;
+    }
+  }
+
+  /**
+   * âœ… NUEVO: Obtener la descripciÃ³n legible de una condiciÃ³n IVA
+   */
+  private getCondicionIvaLabel(codigo: string): string {
+    const condicion = CONDICIONES_IVA.find(c => c.value === codigo);
+    return condicion ? condicion.label : codigo;
+  }
+
+  /**
+   * Manejar selecciÃ³n de archivo de logo
+   */
+  onLogoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+
+    const file = input.files[0];
+
+    // Validar tipo de archivo
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
+    if (!allowedTypes.includes(file.type)) {
+      this.showError('Formato de archivo no permitido. Use PNG, JPG o SVG.');
+      return;
+    }
+
+    // Validar tamaÃ±o (mÃ¡ximo 2 MB)
+    const maxSize = 2 * 1024 * 1024; // 2 MB en bytes
+    if (file.size > maxSize) {
+      this.showError('El archivo es demasiado grande. MÃ¡ximo 2 MB.');
+      return;
+    }
+
+    this.logoFile = file;
+
+    // Convertir a Base64 para preview y almacenamiento
+    const reader = new FileReader();
+    reader.onload = (e: ProgressEvent<FileReader>) => {
+      const base64String = e.target?.result as string;
+      this.fiscalesForm.patchValue({ logo: base64String });
+      this.fiscalesForm.markAsDirty();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /**
+   * Eliminar logo
+   */
+  eliminarLogo(): void {
+    this.fiscalesForm.patchValue({ logo: null });
+    this.fiscalesForm.markAsDirty();
+    this.logoFile = null;
+  }
+
+  // ========== PUNTOS DE VENTA ==========
+
+  /**
+   * Cargar puntos de venta
+   */
+  loadPuntosVenta(): void {
+    this.loadingPuntosVenta.set(true);
+    this.configuracionService.getPuntosVenta().subscribe({
+      next: (data) => {
+        this.puntosVenta.set(data);
+        this.loadingPuntosVenta.set(false);
+      },
+      error: (error) => {
+        console.error('Error cargando puntos de venta:', error);
+        this.showError('Error al cargar puntos de venta');
+        this.loadingPuntosVenta.set(false);
+      }
+    });
+  }
+
+  /**
+   * Marcar punto de venta como predeterminado
+   */
+  marcarComoPredeterminado(id: string): void {
+    const punto = this.puntosVenta().find(p => p.id === id);
+    if (!punto) return;
+
+    this.configuracionService.updatePuntoVenta(id, { isDefault: true }).subscribe({
+      next: () => {
+        this.loadPuntosVenta();
+        this.showSuccess('Punto de venta marcado como predeterminado');
+      },
+      error: (error) => {
+        console.error('Error actualizando punto de venta:', error);
+        this.showError('Error al marcar como predeterminado');
+      }
+    });
+  }
+
+  /**
+   * Abrir dialog para crear nuevo punto de venta
+   */
+  abrirDialogNuevoPuntoVenta(): void {
+    // TODO: Implementar dialog
+    console.log('Abrir dialog nuevo punto de venta');
+  }
+
+  /**
+   * Editar punto de venta
+   */
+  editarPuntoVenta(punto: PuntoVentaDto): void {
+    // TODO: Implementar dialog
+    console.log('Editar punto de venta:', punto);
+  }
+
+  /**
+   * Eliminar punto de venta
+   */
+  eliminarPuntoVenta(id: string): void {
+    // TODO: Implementar confirmaciÃ³n
+    console.log('Eliminar punto de venta:', id);
+  }
+
+  // ========== MI CUENTA ==========
+
+  /**
+   * Cargar perfil del usuario
+   */
+  loadUserProfile(): void {
+    this.configuracionService.getProfile().subscribe({
+      next: (data) => {
+        this.userProfile.set(data);
+        this.cuentaForm.patchValue({
+          nombre: data.nombre,
+          email: data.email
+        });
+      },
+      error: (error) => {
+        console.error('Error cargando perfil:', error);
+      }
+    });
+  }
+
+  /**
+   * Guardar cambios en datos de cuenta
+   */
+  guardarDatosCuenta(): void {
+    if (this.cuentaForm.invalid) return;
+
+    this.savingCuenta.set(true);
+    const request = {
+      nombre: this.cuentaForm.value.nombre
+    };
+
+    this.configuracionService.updateProfile(request).subscribe({
+      next: (data) => {
+        this.userProfile.set(data);
+        this.cuentaForm.markAsPristine();
+        this.savingCuenta.set(false);
+        this.showSuccess('Datos de cuenta actualizados correctamente');
+      },
+      error: (error) => {
+        console.error('Error guardando datos de cuenta:', error);
+        this.showError('Error al guardar los cambios');
+        this.savingCuenta.set(false);
+      }
+    });
+  }
+
+  /**
+   * Cancelar cambios en datos de cuenta
+   */
+  cancelarCambiosCuenta(): void {
+    const data = this.userProfile();
+    if (data) {
+      this.cuentaForm.patchValue({
+        nombre: data.nombre,
+        email: data.email
+      });
+      this.cuentaForm.markAsPristine();
+    }
+  }
+
+  /**
+   * Cambiar contraseÃ±a
+   */
+  cambiarPassword(): void {
+    if (this.passwordForm.invalid) return;
+
+    this.savingPassword.set(true);
+    const formValue = this.passwordForm.value;
+    
+    const request = {
+      currentPassword: formValue.passwordActual,
+      newPassword: formValue.passwordNueva,
+      confirmPassword: formValue.passwordConfirm
+    };
+
+    this.configuracionService.changePassword(request).subscribe({
+      next: () => {
+        this.passwordForm.reset();
+        this.savingPassword.set(false);
+        this.showSuccess('ContraseÃ±a cambiada correctamente');
+      },
+      error: (error) => {
+        console.error('Error cambiando contraseÃ±a:', error);
+        const message = error.error?.message || 'Error al cambiar la contraseÃ±a';
+        this.showError(message);
+        this.savingPassword.set(false);
+      }
+    });
+  }
+
+  /**
+   * Cancelar cambio de contraseÃ±a
+   */
+  cancelarCambioPassword(): void {
+    this.passwordForm.reset();
+  }
+
+  // ========== UTILIDADES ==========
+
+  /**
+   * Mostrar mensaje de Ã©xito
+   */
+  private showSuccess(message: string): void {
+    this.snackBar.open(message, 'Cerrar', {
+      duration: 3000,
+      horizontalPosition: 'end',
+      verticalPosition: 'top',
+      panelClass: ['success-snackbar']
+    });
+  }
+
+  /**
+   * Mostrar mensaje de error
+   */
+  private showError(message: string): void {
+    this.snackBar.open(message, 'Cerrar', {
+      duration: 5000,
+      horizontalPosition: 'end',
+      verticalPosition: 'top',
+      panelClass: ['error-snackbar']
+    });
+  }
+}
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\configuracion\models\configuracion.model.ts ==========
+// ============================================
+// ARCHIVO: configuracion.model.ts
+// Modelos de datos para ConfiguraciÃ³n
+// ============================================
+
+// ========== PERFIL DE USUARIO ==========
+
+export interface UserProfileDto {
+  id: string;
+  email: string;
+  nombre: string;
+  rol: string;
+  emailVerificado: boolean;
+  ultimoLogin: string;
+}
+
+export interface UpdateProfileRequest {
+  nombre: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+// ========== DATOS FISCALES (TENANT) ==========
+
+export interface TenantConfigDto {
+  id: string;
+  cuit: string;
+  razonSocial: string;
+  nombreFantasia?: string;
+  condicionIva: string;
+  domicilio: string;
+  localidad?: string;
+  provincia?: string;
+  codigoPostal?: string;
+  email?: string;
+  telefono?: string;
+  fechaInicioActividades: string;
+  logo?: string;
+  plan: PlanDto;
+}
+
+export interface PlanDto {
+  codigo: string;
+  nombre: string;
+  maxClientes: number;
+  maxProductos: number;
+  maxFacturasMes: number;
+}
+
+export interface UpdateTenantRequest {
+  razonSocial: string;
+  nombreFantasia?: string;
+//  condicionIva: string;
+  domicilio: string;
+  localidad?: string;
+  provincia?: string;
+  codigoPostal?: string;
+  email?: string;
+  telefono?: string;
+  fechaInicioActividades: string;
+  logo?: string;
+}
+
+// ========== PUNTOS DE VENTA ==========
+
+export interface PuntoVentaDto {
+  id: string;
+  numero: number;
+  nombre?: string;
+  domicilio?: string;
+  isDefault: boolean;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreatePuntoVentaRequest {
+  numero: number;
+  nombre?: string;
+  domicilio?: string;
+  isDefault: boolean;
+}
+
+export interface UpdatePuntoVentaRequest {
+  nombre?: string;
+  domicilio?: string;
+  isActive?: boolean;
+  isDefault?: boolean;
+}
+
+// ========== CONDICIONES IVA ==========
+
+// export const CONDICIONES_IVA = [
+//   { value: 'ResponsableInscripto', label: 'Responsable Inscripto' },
+//   { value: 'Monotributista', label: 'Monotributista' },
+//   { value: 'Exento', label: 'Exento' },
+//   { value: 'NoResponsable', label: 'No Responsable' },
+//   { value: 'ConsumidorFinal', label: 'Consumidor Final' }
+// ];
+
+export const CONDICIONES_IVA = [
+  { value: 'RI', label: 'Responsable Inscripto' },
+  { value: 'MT', label: 'Monotributista' },
+  { value: 'EX', label: 'Exento' },
+  { value: 'NR', label: 'No Responsable' },
+  { value: 'CF', label: 'Consumidor Final' }
+];
+
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\configuracion\services\configuracion.service.ts ==========
+// ============================================
+// ARCHIVO: configuracion.service.ts
+// Servicio para gestiÃ³n de ConfiguraciÃ³n
+// ============================================
+
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiService } from '../../../core/services/api.service';
+import {
+  UserProfileDto,
+  UpdateProfileRequest,
+  ChangePasswordRequest,
+  TenantConfigDto,
+  UpdateTenantRequest,
+  PuntoVentaDto,
+  CreatePuntoVentaRequest,
+  UpdatePuntoVentaRequest
+} from '../models/configuracion.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ConfiguracionService {
+  private api = inject(ApiService);
+
+  // ========== PERFIL DE USUARIO ==========
+
+  /**
+   * Obtener perfil del usuario actual
+   */
+  getProfile(): Observable<UserProfileDto> {
+    return this.api.get<UserProfileDto>('/me');
+  }
+
+  /**
+   * Actualizar perfil del usuario
+   */
+  updateProfile(data: UpdateProfileRequest): Observable<UserProfileDto> {
+    return this.api.put<UserProfileDto>('/me', data);
+  }
+
+  /**
+   * Cambiar contraseÃ±a del usuario
+   */
+  changePassword(data: ChangePasswordRequest): Observable<void> {
+    return this.api.put<void>('/me/password', data);
+  }
+
+  // ========== DATOS FISCALES (TENANT) ==========
+
+  /**
+   * Obtener datos fiscales del tenant
+   */
+  getTenant(): Observable<TenantConfigDto> {
+    return this.api.get<TenantConfigDto>('/tenant');
+  }
+
+  /**
+   * Actualizar datos fiscales del tenant
+   */
+  updateTenant(data: UpdateTenantRequest): Observable<TenantConfigDto> {
+    return this.api.put<TenantConfigDto>('/tenant', data);
+  }
+
+  // ========== PUNTOS DE VENTA ==========
+
+  /**
+   * Obtener todos los puntos de venta
+   */
+  getPuntosVenta(): Observable<PuntoVentaDto[]> {
+    return this.api.get<PuntoVentaDto[]>('/puntos-venta');
+  }
+
+  /**
+   * Crear nuevo punto de venta
+   */
+  createPuntoVenta(data: CreatePuntoVentaRequest): Observable<PuntoVentaDto> {
+    return this.api.post<PuntoVentaDto>('/puntos-venta', data);
+  }
+
+  /**
+   * Actualizar punto de venta existente
+   */
+  updatePuntoVenta(id: string, data: UpdatePuntoVentaRequest): Observable<PuntoVentaDto> {
+    return this.api.put<PuntoVentaDto>(`/puntos-venta/${id}`, data);
+  }
+
+  /**
+   * Eliminar punto de venta
+   */
+  deletePuntoVenta(id: string): Observable<void> {
+    return this.api.delete<void>(`/puntos-venta/${id}`);
+  }
+}
+
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\dashboard\components\dashboard.component.html ==========
+<!-- ============================================ -->
+<!-- ARCHIVO: dashboard.component.html -->
+<!-- Panel de Control / Inicio -->
+<!-- ============================================ -->
+
+<div class="dashboard-container">
+  
+  <!-- HEADER -->
+  <div class="dashboard-header">
+    <h1>
+      <mat-icon class="header-icon">dashboard</mat-icon>
+      Inicio
+    </h1>
+    <p class="subtitle">Panel de control y resumen de actividad</p>
+  </div>
+
+  <!-- LOADING STATE -->
+  @if (loading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Cargando informaciÃ³n...</p>
+    </div>
+  }
+
+  <!-- DASHBOARD CONTENT -->
+  @else if (data()) {
+    
+    <!-- CARDS DE MÃ‰TRICAS PRINCIPALES -->
+    <div class="metrics-grid">
+      
+      <!-- Card 1: Total Facturado -->
+      <mat-card class="metric-card total-card">
+        <mat-card-content>
+          <div class="metric-header">
+            <mat-icon class="metric-icon">attach_money</mat-icon>
+            <h3>Total Facturado</h3>
+          </div>
+          <p class="metric-value">{{ formatCurrency(data()!.totalFacturado) }}</p>
+          <p class="metric-subtitle">Mes actual</p>
+          
+          @if (data()!.comparativaAnterior !== 0) {
+            <div class="metric-trend" [class.positive]="data()!.comparativaAnterior > 0" 
+                 [class.negative]="data()!.comparativaAnterior < 0">
+              <mat-icon>{{ getTrendIcon() }}</mat-icon>
+              <span>{{ formatPercent(data()!.comparativaAnterior) }}</span>
+              <span class="trend-text">vs mes anterior</span>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Card 2: Cantidad de Comprobantes -->
+      <mat-card class="metric-card cantidad-card">
+        <mat-card-content>
+          <div class="metric-header">
+            <mat-icon class="metric-icon">description</mat-icon>
+            <h3>Comprobantes</h3>
+          </div>
+          <p class="metric-value">{{ data()!.cantidadComprobantes }}</p>
+          <p class="metric-subtitle">Emitidos este mes</p>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Card 3: Ticket Promedio -->
+      <mat-card class="metric-card promedio-card">
+        <mat-card-content>
+          <div class="metric-header">
+            <mat-icon class="metric-icon">receipt</mat-icon>
+            <h3>Ticket Promedio</h3>
+          </div>
+          <p class="metric-value">{{ formatCurrency(getPromedio()) }}</p>
+          <p class="metric-subtitle">Por comprobante</p>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Card 4: Acceso RÃ¡pido -->
+      <mat-card class="metric-card action-card">
+        <mat-card-content>
+          <div class="action-content">
+            <mat-icon class="action-icon">add_circle</mat-icon>
+            <h3>Nuevo Comprobante</h3>
+            <p>Emitir factura ahora</p>
+            <button mat-raised-button color="primary" routerLink="/comprobantes/nuevo">
+              <mat-icon>add</mat-icon>
+              Crear Factura
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+
+    <!-- SECCIÃ“N: ÃšLTIMOS COMPROBANTES -->
+    <mat-card class="section-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>receipt_long</mat-icon>
+          Ãšltimos Comprobantes
+        </mat-card-title>
+        <button mat-button color="primary" routerLink="/comprobantes">
+          Ver todos
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </mat-card-header>
+
+      <mat-card-content>
+        @if (data()!.ultimosComprobantes.length > 0) {
+          <div class="comprobantes-list">
+            @for (comp of data()!.ultimosComprobantes; track comp.id) {
+              <div class="comprobante-item" [routerLink]="['/comprobantes', comp.id]">
+                <div class="comprobante-info">
+                  <div class="comprobante-numero">
+                    <mat-icon class="item-icon">receipt</mat-icon>
+                    {{ comp.numeroFormateado }}
+                  </div>
+                  <div class="comprobante-cliente">{{ comp.clienteRazonSocial }}</div>
+                  <div class="comprobante-fecha">{{ comp.fecha | date: 'dd/MM/yyyy' }}</div>
+                </div>
+                <div class="comprobante-monto">
+                  {{ formatCurrency(comp.total) }}
+                </div>
+                <mat-icon class="arrow-icon">chevron_right</mat-icon>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <mat-icon>inbox</mat-icon>
+            <p>No hay comprobantes emitidos todavÃ­a</p>
+            <button mat-raised-button color="primary" routerLink="/comprobantes/nuevo">
+              <mat-icon>add</mat-icon>
+              Emitir primer comprobante
+            </button>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- SECCIÃ“N: FACTURACIÃ“N MENSUAL -->
+    <mat-card class="section-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>bar_chart</mat-icon>
+          FacturaciÃ³n de los Ãšltimos Meses
+        </mat-card-title>
+        <button mat-button color="primary" routerLink="/reportes">
+          Ver reportes
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </mat-card-header>
+
+      <mat-card-content>
+        @if (data()!.facturacionMensual.length > 0) {
+          <div class="chart-container">
+            <div class="bar-chart">
+              @for (item of data()!.facturacionMensual; track item.mes) {
+                <div class="bar-item">
+                  <div class="bar-wrapper">
+                    <div class="bar" 
+                         [style.height.%]="getBarHeight(item.total)"
+                         [matTooltip]="formatCurrency(item.total) + ' (' + item.cantidad + ' comprobantes)'">
+                    </div>
+                  </div>
+                  <div class="bar-label">{{ item.mes }}</div>
+                  <div class="bar-value">{{ formatShortCurrency(item.total) }}</div>
+                </div>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <mat-icon>show_chart</mat-icon>
+            <p>No hay datos de facturaciÃ³n para mostrar</p>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+  }
+
+  <!-- ERROR STATE -->
+  @else {
+    <div class="error-container">
+      <mat-icon>error_outline</mat-icon>
+      <h3>Error al cargar los datos</h3>
+      <p>No se pudo obtener la informaciÃ³n del panel de control</p>
+      <button mat-raised-button color="primary" (click)="loadDashboard()">
+        <mat-icon>refresh</mat-icon>
+        Reintentar
+      </button>
+    </div>
+  }
+
+</div>
+
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\dashboard\components\dashboard.component.scss ==========
+// ============================================
+// ARCHIVO: dashboard.component.scss
+// Estilos del Panel de Control / Inicio
+// ============================================
+
+.dashboard-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+// HEADER
+.dashboard-header {
+  margin-bottom: 32px;
+
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .header-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: #1976d2;
+    }
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+  }
+}
+
+// LOADING STATE
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  gap: 16px;
+
+  p {
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+// ERROR STATE
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #d32f2f;
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0 0 8px 0;
+  }
+
+  p {
+    color: #666;
+    margin: 0 0 24px 0;
+  }
+}
+
+// METRICS GRID
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.metric-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  mat-card-content {
+    padding: 24px;
+  }
+
+  .metric-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    .metric-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: #1976d2;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #666;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  .metric-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 8px 0;
+    line-height: 1;
+  }
+
+  .metric-subtitle {
+    font-size: 14px;
+    color: #999;
+    margin: 0 0 12px 0;
+  }
+
+  .metric-trend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+    display: inline-flex;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .trend-text {
+      font-weight: 400;
+      font-size: 12px;
+    }
+
+    &.positive {
+      color: #2e7d32;
+      background-color: #e8f5e9;
+    }
+
+    &.negative {
+      color: #d32f2f;
+      background-color: #ffebee;
+    }
+  }
+}
+
+// CARD DE ACCIÃ“N (Nueva Factura)
+.action-card {
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+  color: white;
+
+  .action-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 8px;
+
+    .action-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0 0 4px 0;
+    }
+
+    p {
+      font-size: 14px;
+      opacity: 0.9;
+      margin: 0 0 16px 0;
+    }
+
+    button {
+      background-color: white;
+      color: #1976d2;
+      font-weight: 600;
+
+      &:hover {
+        background-color: #f5f5f5;
+      }
+    }
+  }
+}
+
+// SECTION CARDS (Ãšltimos comprobantes, FacturaciÃ³n)
+.section-card {
+  margin-bottom: 24px;
+
+  mat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid #e0e0e0;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin: 0;
+
+      mat-icon {
+        color: #1976d2;
+      }
+    }
+
+    button {
+      margin-left: auto;
+    }
+  }
+
+  mat-card-content {
+    padding: 24px;
+  }
+}
+
+// LISTA DE COMPROBANTES
+.comprobantes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comprobante-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+
+  &:hover {
+    background: #eeeeee;
+    border-color: #1976d2;
+    transform: translateX(4px);
+  }
+
+  .comprobante-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+
+    .comprobante-numero {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-family: 'Roboto Mono', monospace;
+      color: #1a1a1a;
+      font-size: 15px;
+
+      .item-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        color: #1976d2;
+      }
+    }
+
+    .comprobante-cliente {
+      font-size: 14px;
+      color: #666;
+      padding-left: 28px;
+    }
+
+    .comprobante-fecha {
+      font-size: 12px;
+      color: #999;
+      padding-left: 28px;
+    }
+  }
+
+  .comprobante-monto {
+    font-size: 18px;
+    font-weight: 700;
+    color: #2e7d32;
+    margin-right: 12px;
+  }
+
+  .arrow-icon {
+    color: #999;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+// GRÃFICO DE BARRAS
+.chart-container {
+  padding: 16px 0;
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  height: 200px;
+  padding: 16px 8px;
+}
+
+.bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 60px;
+
+  .bar-wrapper {
+    width: 100%;
+    height: 150px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 8px;
+  }
+
+  .bar {
+    width: 100%;
+    min-height: 4px;
+    background: linear-gradient(180deg, #1976d2 0%, #1565c0 100%);
+    border-radius: 4px 4px 0 0;
+    transition: all 0.3s;
+    cursor: pointer;
+
+    &:hover {
+      background: linear-gradient(180deg, #2196f3 0%, #1976d2 100%);
+      transform: scaleY(1.05);
+    }
+  }
+
+  .bar-label {
+    font-size: 12px;
+    color: #666;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .bar-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1976d2;
+    margin-top: 4px;
+  }
+}
+
+// EMPTY STATE
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #bdbdbd;
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: #999;
+    font-size: 14px;
+    margin: 0 0 24px 0;
+  }
+}
+
+// RESPONSIVE
+@media (max-width: 960px) {
+  .dashboard-container {
+    padding: 16px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .bar-chart {
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding-bottom: 24px;
+
+    &::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 3px;
+
+      &:hover {
+        background: #555;
+      }
+    }
+  }
+
+  .bar-item {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-header {
+    h1 {
+      font-size: 24px;
+
+      .header-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+    }
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .comprobante-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    .comprobante-monto {
+      align-self: flex-end;
+      margin-right: 0;
+    }
+
+    .arrow-icon {
+      display: none;
+    }
+  }
+
+  .section-card mat-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    button {
+      margin-left: 0;
+      align-self: flex-end;
+    }
+  }
+}
+
+
+
 // ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\dashboard\components\dashboard.component.ts ==========
 // ============================================
-// ARCHIVO: src/app/features/dashboard/components/dashboard.component.ts
-// Componente principal del Dashboard
+// ARCHIVO: dashboard.component.ts
+// Componente principal del Panel de Control / Inicio
 // ============================================
 
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -6094,7 +8318,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { DashboardService } from '../services/dashboard.service';
 import { DashboardData } from '../models/dashboard.model';
@@ -6109,465 +8332,10 @@ import { DashboardData } from '../models/dashboard.model';
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    MatTableModule,
     MatTooltipModule
   ],
-  template: `
-    <div class="dashboard-container">
-      <div class="dashboard-header">
-        <h1>Dashboard</h1>
-        <p class="subtitle">Resumen de actividad y facturaciÃ³n</p>
-      </div>
-
-      @if (loading()) {
-        <div class="loading-container">
-          <mat-spinner diameter="50"></mat-spinner>
-          <p>Cargando datos...</p>
-        </div>
-      } @else if (data()) {
-        
-        <!-- MÃ©tricas Principales -->
-        <div class="metrics-grid">
-          
-          <!-- Total Facturado -->
-          <mat-card class="metric-card facturado-card">
-            <mat-card-content>
-              <div class="metric-icon">
-                <mat-icon>attach_money</mat-icon>
-              </div>
-              <div class="metric-info">
-                <h3>Total Facturado</h3>
-                <p class="metric-value">{{ formatCurrency(data()!.totalFacturado) }}</p>
-                <div class="metric-trend" [class.positive]="data()!.comparativaAnterior > 0" 
-                     [class.negative]="data()!.comparativaAnterior < 0">
-                  <mat-icon>{{ getTrendIcon() }}</mat-icon>
-                  <span>{{ formatPercent(data()!.comparativaAnterior) }}</span>
-                  <span class="trend-label">vs mes anterior</span>
-                </div>
-              </div>
-            </mat-card-content>
-          </mat-card>
-
-          <!-- Cantidad de Comprobantes -->
-          <mat-card class="metric-card comprobantes-card">
-            <mat-card-content>
-              <div class="metric-icon">
-                <mat-icon>receipt_long</mat-icon>
-              </div>
-              <div class="metric-info">
-                <h3>Comprobantes Emitidos</h3>
-                <p class="metric-value">{{ data()!.cantidadComprobantes }}</p>
-                <p class="metric-subtitle">en el mes actual</p>
-              </div>
-            </mat-card-content>
-          </mat-card>
-
-          <!-- Promedio por Comprobante -->
-          <mat-card class="metric-card promedio-card">
-            <mat-card-content>
-              <div class="metric-icon">
-                <mat-icon>trending_up</mat-icon>
-              </div>
-              <div class="metric-info">
-                <h3>Promedio por Factura</h3>
-                <p class="metric-value">{{ formatCurrency(getPromedio()) }}</p>
-                <p class="metric-subtitle">ticket promedio</p>
-              </div>
-            </mat-card-content>
-          </mat-card>
-
-          <!-- Acceso RÃ¡pido -->
-          <mat-card class="metric-card acciones-card">
-            <mat-card-content>
-              <div class="acciones-rapidas">
-                <h3>Acciones RÃ¡pidas</h3>
-                <button mat-raised-button color="primary" routerLink="/comprobantes/nuevo" class="action-btn">
-                  <mat-icon>add</mat-icon>
-                  Nueva Factura
-                </button>
-                <button mat-raised-button routerLink="/comprobantes" class="action-btn">
-                  <mat-icon>receipt_long</mat-icon>
-                  Ver Facturas
-                </button>
-              </div>
-            </mat-card-content>
-          </mat-card>
-        </div>
-
-        <!-- GrÃ¡fico de FacturaciÃ³n Mensual -->
-        @if (data()!.facturacionMensual && data()!.facturacionMensual.length > 0) {
-          <mat-card class="chart-card">
-            <mat-card-header>
-              <mat-card-title>
-                <mat-icon>bar_chart</mat-icon>
-                FacturaciÃ³n Mensual
-              </mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-              <div class="chart-container">
-                <div class="bar-chart">
-                  @for (item of data()!.facturacionMensual; track item.mes) {
-                    <div class="bar-item">
-                      <div class="bar-wrapper">
-                        <div class="bar" 
-                             [style.height.%]="getBarHeight(item.total)"
-                             [matTooltip]="formatCurrency(item.total)">
-                        </div>
-                      </div>
-                      <div class="bar-label">{{ item.mes }}</div>
-                      <div class="bar-value">{{ formatShortCurrency(item.total) }}</div>
-                    </div>
-                  }
-                </div>
-              </div>
-            </mat-card-content>
-          </mat-card>
-        }
-
-        <!-- Ãšltimos Comprobantes -->
-        @if (data()!.ultimosComprobantes && data()!.ultimosComprobantes.length > 0) {
-          <mat-card class="recent-card">
-            <mat-card-header>
-              <mat-card-title>
-                <mat-icon>history</mat-icon>
-                Ãšltimos Comprobantes
-              </mat-card-title>
-              <button mat-button routerLink="/comprobantes" class="ver-todos-btn">
-                Ver Todos
-                <mat-icon>arrow_forward</mat-icon>
-              </button>
-            </mat-card-header>
-            <mat-card-content>
-              <div class="recent-list">
-                @for (comp of data()!.ultimosComprobantes; track comp.id) {
-                  <div class="recent-item" [routerLink]="['/comprobantes', comp.id]">
-                    <div class="recent-info">
-                      <span class="recent-numero">{{ comp.numeroFormateado }}</span>
-                      <span class="recent-cliente">{{ comp.clienteRazonSocial }}</span>
-                      <span class="recent-fecha">{{ comp.fecha | date:'dd/MM/yyyy' }}</span>
-                    </div>
-                    <div class="recent-total">{{ formatCurrency(comp.total) }}</div>
-                  </div>
-                }
-              </div>
-            </mat-card-content>
-          </mat-card>
-        }
-
-      }
-    </div>
-  `,
-  styles: [`
-    .dashboard-container {
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    .dashboard-header {
-      margin-bottom: 32px;
-    }
-
-    .dashboard-header h1 {
-      margin: 0 0 4px;
-      font-size: 32px;
-      font-weight: 500;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: #666;
-      font-size: 14px;
-    }
-
-    .loading-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 80px 20px;
-    }
-
-    .loading-container p {
-      margin: 16px 0 0;
-      color: #666;
-    }
-
-    /* MÃ©tricas */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
-      margin-bottom: 24px;
-    }
-
-    .metric-card mat-card-content {
-      display: flex;
-      gap: 20px;
-      align-items: center;
-      padding: 24px !important;
-    }
-
-    .metric-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .metric-icon mat-icon {
-      font-size: 32px;
-      width: 32px;
-      height: 32px;
-    }
-
-    .facturado-card .metric-icon {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-    }
-
-    .comprobantes-card .metric-icon {
-      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-      color: white;
-    }
-
-    .promedio-card .metric-icon {
-      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-      color: white;
-    }
-
-    .acciones-card {
-      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-      color: white;
-    }
-
-    .metric-info {
-      flex: 1;
-    }
-
-    .metric-info h3 {
-      margin: 0 0 8px;
-      font-size: 14px;
-      color: #666;
-      text-transform: uppercase;
-      font-weight: 500;
-    }
-
-    .metric-value {
-      margin: 0 0 8px;
-      font-size: 32px;
-      font-weight: 700;
-      color: #333;
-    }
-
-    .metric-subtitle {
-      margin: 0;
-      font-size: 12px;
-      color: #999;
-    }
-
-    .metric-trend {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .metric-trend.positive {
-      color: #2e7d32;
-    }
-
-    .metric-trend.negative {
-      color: #c62828;
-    }
-
-    .metric-trend mat-icon {
-      font-size: 18px;
-      width: 18px;
-      height: 18px;
-    }
-
-    .trend-label {
-      font-size: 11px;
-      font-weight: 400;
-      color: #666;
-      margin-left: 4px;
-    }
-
-    /* Acciones RÃ¡pidas */
-    .acciones-rapidas {
-      width: 100%;
-    }
-
-    .acciones-rapidas h3 {
-      margin: 0 0 16px;
-      font-size: 14px;
-      text-transform: uppercase;
-      font-weight: 500;
-    }
-
-    .action-btn {
-      width: 100%;
-      margin-bottom: 12px;
-      height: 48px;
-      font-size: 15px;
-    }
-
-    .action-btn:last-child {
-      margin-bottom: 0;
-    }
-
-    /* GrÃ¡fico */
-    .chart-card {
-      margin-bottom: 24px;
-    }
-
-    mat-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    mat-card-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 18px;
-    }
-
-    .ver-todos-btn {
-      margin-left: auto;
-    }
-
-    .chart-container {
-      padding: 20px 0;
-    }
-
-    .bar-chart {
-      display: flex;
-      justify-content: space-around;
-      align-items: flex-end;
-      height: 300px;
-      padding: 0 20px;
-    }
-
-    .bar-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      flex: 1;
-      max-width: 80px;
-    }
-
-    .bar-wrapper {
-      width: 100%;
-      height: 240px;
-      display: flex;
-      align-items: flex-end;
-      margin-bottom: 8px;
-    }
-
-    .bar {
-      width: 100%;
-      background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
-      border-radius: 4px 4px 0 0;
-      transition: all 0.3s ease;
-      cursor: pointer;
-      min-height: 4px;
-    }
-
-    .bar:hover {
-      opacity: 0.8;
-      transform: translateY(-4px);
-    }
-
-    .bar-label {
-      font-size: 12px;
-      color: #666;
-      margin-bottom: 4px;
-    }
-
-    .bar-value {
-      font-size: 13px;
-      font-weight: 600;
-      color: #333;
-    }
-
-    /* Ãšltimos Comprobantes */
-    .recent-card {
-      margin-bottom: 24px;
-    }
-
-    .recent-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .recent-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px;
-      background: #f5f5f5;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .recent-item:hover {
-      background: #eeeeee;
-      transform: translateX(4px);
-    }
-
-    .recent-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .recent-numero {
-      font-weight: 700;
-      font-family: monospace;
-      color: #333;
-    }
-
-    .recent-cliente {
-      font-size: 14px;
-      color: #666;
-    }
-
-    .recent-fecha {
-      font-size: 12px;
-      color: #999;
-    }
-
-    .recent-total {
-      font-size: 18px;
-      font-weight: 700;
-      color: #2e7d32;
-    }
-
-    @media (max-width: 768px) {
-      .metrics-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .bar-chart {
-        overflow-x: auto;
-        justify-content: flex-start;
-        gap: 16px;
-      }
-
-      .bar-item {
-        flex-shrink: 0;
-      }
-    }
-  `]
+  templateUrl: './dashboard.component.html',
+  styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements OnInit {
   private dashboardService = inject(DashboardService);
@@ -6579,6 +8347,9 @@ export class DashboardComponent implements OnInit {
     this.loadDashboard();
   }
 
+  /**
+   * Cargar datos del dashboard desde el backend
+   */
   loadDashboard(): void {
     this.loading.set(true);
     this.dashboardService.getDashboard().subscribe({
@@ -6586,37 +8357,58 @@ export class DashboardComponent implements OnInit {
         this.data.set(data);
         this.loading.set(false);
       },
-      error: () => {
+      error: (error) => {
+        console.error('Error cargando dashboard:', error);
         this.loading.set(false);
       }
     });
   }
 
+  /**
+   * Calcular ticket promedio (total / cantidad)
+   */
   getPromedio(): number {
     const d = this.data();
     if (!d || d.cantidadComprobantes === 0) return 0;
     return d.totalFacturado / d.cantidadComprobantes;
   }
 
+  /**
+   * Obtener icono de tendencia (arriba/abajo)
+   */
   getTrendIcon(): string {
     const comparativa = this.data()?.comparativaAnterior || 0;
     return comparativa > 0 ? 'trending_up' : 'trending_down';
   }
 
+  /**
+   * Calcular altura relativa de barra para el grÃ¡fico
+   */
   getBarHeight(value: number): number {
     const d = this.data();
     if (!d || !d.facturacionMensual.length) return 0;
+    
     const max = Math.max(...d.facturacionMensual.map(m => m.total));
+    if (max === 0) return 0;
+    
     return (value / max) * 100;
   }
 
+  /**
+   * Formatear moneda en pesos argentinos
+   */
   formatCurrency(amount: number): string {
     return new Intl.NumberFormat('es-AR', {
       style: 'currency',
-      currency: 'ARS'
+      currency: 'ARS',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
     }).format(amount);
   }
 
+  /**
+   * Formatear moneda abreviada (K = miles, M = millones)
+   */
   formatShortCurrency(amount: number): string {
     if (amount >= 1000000) {
       return `$${(amount / 1000000).toFixed(1)}M`;
@@ -6627,8 +8419,12 @@ export class DashboardComponent implements OnInit {
     return `$${amount.toFixed(0)}`;
   }
 
+  /**
+   * Formatear porcentaje con signo + o -
+   */
   formatPercent(value: number): string {
-    return `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
+    const sign = value > 0 ? '+' : '';
+    return `${sign}${value.toFixed(1)}%`;
   }
 }
 
@@ -9340,6 +11136,913 @@ export const PUNTOS_VENTA_ROUTES: Routes = [
 
 
 
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\reportes\components\reportes.component.html ==========
+<!-- ============================================ -->
+<!-- ARCHIVO: reportes.component.html -->
+<!-- Reporte de FacturaciÃ³n Mensual -->
+<!-- ============================================ -->
+
+<div class="reportes-container">
+  
+  <!-- HEADER -->
+  <div class="reportes-header">
+    <div class="header-content">
+      <h1>
+        <mat-icon class="header-icon">assessment</mat-icon>
+        Reportes
+      </h1>
+      <p class="subtitle">FacturaciÃ³n mensual y estadÃ­sticas</p>
+    </div>
+
+    <!-- CONTROLES -->
+    <div class="header-controls">
+      <!-- Selector de AÃ±o -->
+      <mat-form-field appearance="outline" class="year-select">
+        <mat-label>AÃ±o</mat-label>
+        <mat-select [(value)]="selectedYear" (selectionChange)="onYearChange()">
+          @for (year of availableYears; track year) {
+            <mat-option [value]="year">{{ year }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <!-- BotÃ³n Exportar -->
+      <button mat-raised-button color="primary" (click)="exportarCSV()" [disabled]="loading()">
+        <mat-icon>file_download</mat-icon>
+        Exportar CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- LOADING STATE -->
+  @if (loading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Cargando reporte...</p>
+    </div>
+  }
+
+  <!-- REPORTE CONTENT -->
+  @else if (data()) {
+    
+    <!-- RESUMEN ANUAL -->
+    <div class="summary-cards">
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="summary-icon">
+            <mat-icon>calendar_today</mat-icon>
+          </div>
+          <div class="summary-info">
+            <h3>AÃ±o {{ data()!.anio }}</h3>
+            <p class="summary-value">{{ data()!.meses.length }} meses</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card total-card">
+        <mat-card-content>
+          <div class="summary-icon">
+            <mat-icon>attach_money</mat-icon>
+          </div>
+          <div class="summary-info">
+            <h3>Total Facturado</h3>
+            <p class="summary-value">{{ formatCurrency(data()!.totalAnual) }}</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="summary-icon">
+            <mat-icon>description</mat-icon>
+          </div>
+          <div class="summary-info">
+            <h3>Comprobantes</h3>
+            <p class="summary-value">{{ data()!.cantidadAnual }}</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="summary-icon">
+            <mat-icon>show_chart</mat-icon>
+          </div>
+          <div class="summary-info">
+            <h3>Promedio Mensual</h3>
+            <p class="summary-value">{{ formatCurrency(getPromedioMensual()) }}</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- TABLA MENSUAL -->
+    <mat-card class="table-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>table_chart</mat-icon>
+          Detalle Mensual
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="table-container">
+          <table mat-table [dataSource]="data()!.meses" class="reporte-table">
+            
+            <!-- Columna Mes -->
+            <ng-container matColumnDef="mes">
+              <th mat-header-cell *matHeaderCellDef>Mes</th>
+              <td mat-cell *matCellDef="let item" [class.current-month]="isCurrentMonth(item.mes)">
+                <strong>{{ item.nombreMes }}</strong>
+                @if (isCurrentMonth(item.mes)) {
+                  <mat-icon class="current-badge" matTooltip="Mes actual">today</mat-icon>
+                }
+              </td>
+              <td mat-footer-cell *matFooterCellDef><strong>TOTAL AÃ‘O</strong></td>
+            </ng-container>
+
+            <!-- Columna Cantidad -->
+            <ng-container matColumnDef="cantidad">
+              <th mat-header-cell *matHeaderCellDef class="text-right">Cantidad</th>
+              <td mat-cell *matCellDef="let item" class="text-right" [class.current-month]="isCurrentMonth(item.mes)">
+                {{ item.cantidad }}
+              </td>
+              <td mat-footer-cell *matFooterCellDef class="text-right"><strong>{{ data()!.cantidadAnual }}</strong></td>
+            </ng-container>
+
+            <!-- Columna Total -->
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef class="text-right">Total Facturado</th>
+              <td mat-cell *matCellDef="let item" class="text-right total-cell" [class.current-month]="isCurrentMonth(item.mes)">
+                {{ formatCurrency(item.total) }}
+              </td>
+              <td mat-footer-cell *matFooterCellDef class="text-right total-footer">
+                <strong>{{ formatCurrency(data()!.totalAnual) }}</strong>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            <tr mat-footer-row *matFooterRowDef="displayedColumns"></tr>
+
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- GRÃFICO DE BARRAS -->
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>bar_chart</mat-icon>
+          EvoluciÃ³n Mensual
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="chart-container">
+          <div class="bar-chart">
+            @for (item of data()!.meses; track item.mes) {
+              <div class="bar-item" [class.current-month]="isCurrentMonth(item.mes)">
+                <div class="bar-wrapper">
+                  <div class="bar" 
+                       [style.height.%]="getBarHeight(item.total)"
+                       [matTooltip]="item.nombreMes + ': ' + formatCurrency(item.total) + ' (' + item.cantidad + ' comprobantes)'">
+                  </div>
+                </div>
+                <div class="bar-label">{{ getShortMonthName(item.nombreMes) }}</div>
+                <div class="bar-value">{{ formatShortCurrency(item.total) }}</div>
+                @if (isCurrentMonth(item.mes)) {
+                  <mat-icon class="current-indicator">radio_button_checked</mat-icon>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+  }
+
+  <!-- ERROR STATE -->
+  @else {
+    <div class="error-container">
+      <mat-icon>error_outline</mat-icon>
+      <h3>Error al cargar el reporte</h3>
+      <p>No se pudo obtener la informaciÃ³n de facturaciÃ³n</p>
+      <button mat-raised-button color="primary" (click)="loadReporte()">
+        <mat-icon>refresh</mat-icon>
+        Reintentar
+      </button>
+    </div>
+  }
+
+</div>
+
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\reportes\components\reportes.component.scss ==========
+// ============================================
+// ARCHIVO: reportes.component.scss
+// Estilos del Reporte de FacturaciÃ³n Mensual
+// ============================================
+
+.reportes-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+// HEADER
+.reportes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  .header-content {
+    flex: 1;
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .header-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        color: #1976d2;
+      }
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin: 0;
+    }
+  }
+
+  .header-controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+
+    .year-select {
+      width: 120px;
+    }
+  }
+}
+
+// LOADING & ERROR
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  gap: 16px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+  }
+
+  p {
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+.error-container {
+  mat-icon {
+    color: #d32f2f;
+  }
+
+  h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0 0 8px 0;
+  }
+
+  p {
+    margin: 0 0 24px 0;
+  }
+}
+
+// SUMMARY CARDS
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.summary-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  &.total-card {
+    background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+    color: white;
+
+    .summary-icon mat-icon {
+      color: white;
+      opacity: 0.9;
+    }
+
+    h3,
+    .summary-value {
+      color: white;
+    }
+  }
+
+  mat-card-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+
+    .summary-icon {
+      mat-icon {
+        font-size: 40px;
+        width: 40px;
+        height: 40px;
+        color: #1976d2;
+      }
+    }
+
+    .summary-info {
+      flex: 1;
+
+      h3 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #666;
+        margin: 0 0 8px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .summary-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin: 0;
+      }
+    }
+  }
+}
+
+// TABLA
+.table-card {
+  margin-bottom: 24px;
+
+  mat-card-header {
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid #e0e0e0;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin: 0;
+
+      mat-icon {
+        color: #1976d2;
+      }
+    }
+  }
+
+  mat-card-content {
+    padding: 0;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .reporte-table {
+    width: 100%;
+    min-width: 600px;
+
+    th {
+      background-color: #f5f5f5;
+      font-weight: 600;
+      color: #1a1a1a;
+      padding: 16px 24px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    td {
+      padding: 16px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      transition: background-color 0.2s;
+
+      &.current-month {
+        background-color: #e3f2fd;
+        font-weight: 600;
+      }
+
+      .current-badge {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        color: #1976d2;
+        vertical-align: middle;
+        margin-left: 8px;
+      }
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .total-cell {
+      font-weight: 600;
+      color: #2e7d32;
+    }
+
+    // Footer row
+    tr.mat-footer-row {
+      background-color: #f5f5f5;
+      font-weight: 700;
+
+      td {
+        border-top: 2px solid #1976d2;
+        border-bottom: none;
+        padding-top: 20px;
+        padding-bottom: 20px;
+
+        &.total-footer {
+          color: #1976d2;
+          font-size: 18px;
+        }
+      }
+    }
+  }
+}
+
+// GRÃFICO
+.chart-card {
+  margin-bottom: 24px;
+
+  mat-card-header {
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid #e0e0e0;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin: 0;
+
+      mat-icon {
+        color: #1976d2;
+      }
+    }
+  }
+
+  mat-card-content {
+    padding: 24px;
+  }
+
+  .chart-container {
+    padding: 16px 0;
+  }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    height: 280px;
+    padding: 16px 8px;
+  }
+
+  .bar-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 60px;
+    position: relative;
+
+    &.current-month {
+      .bar {
+        background: linear-gradient(180deg, #ff9800 0%, #f57c00 100%);
+
+        &:hover {
+          background: linear-gradient(180deg, #ffa726 0%, #fb8c00 100%);
+        }
+      }
+
+      .bar-label {
+        color: #e65100;
+        font-weight: 600;
+      }
+
+      .bar-value {
+        color: #e65100;
+      }
+    }
+
+    .bar-wrapper {
+      width: 100%;
+      height: 200px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .bar {
+      width: 100%;
+      min-height: 4px;
+      background: linear-gradient(180deg, #1976d2 0%, #1565c0 100%);
+      border-radius: 4px 4px 0 0;
+      transition: all 0.3s;
+      cursor: pointer;
+      position: relative;
+
+      &:hover {
+        background: linear-gradient(180deg, #2196f3 0%, #1976d2 100%);
+        transform: scaleY(1.05);
+      }
+    }
+
+    .bar-label {
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .bar-value {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1976d2;
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    .current-indicator {
+      font-size: 12px;
+      width: 12px;
+      height: 12px;
+      color: #ff9800;
+      margin-top: 4px;
+    }
+  }
+}
+
+// RESPONSIVE
+@media (max-width: 960px) {
+  .reportes-container {
+    padding: 16px;
+  }
+
+  .reportes-header {
+    flex-direction: column;
+    align-items: stretch;
+
+    .header-controls {
+      width: 100%;
+      justify-content: space-between;
+
+      .year-select {
+        flex: 1;
+        max-width: 150px;
+      }
+    }
+  }
+
+  .summary-cards {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .chart-card .bar-chart {
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding-bottom: 24px;
+
+    &::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 3px;
+
+      &:hover {
+        background: #555;
+      }
+    }
+  }
+
+  .chart-card .bar-item {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .reportes-header {
+    .header-content h1 {
+      font-size: 24px;
+
+      .header-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    .header-controls {
+      flex-direction: column;
+      gap: 12px;
+
+      .year-select {
+        max-width: none;
+        width: 100%;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\reportes\components\reportes.component.ts ==========
+// ============================================
+// ARCHIVO: reportes.component.ts
+// Componente de FacturaciÃ³n Mensual
+// ============================================
+
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { ReportesService } from '../services/reportes.service';
+import { FacturacionMensualDto, MesFacturacion } from '../models/reportes.model';
+
+@Component({
+  selector: 'app-reportes',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatSelectModule,
+    MatFormFieldModule,
+    MatProgressSpinnerModule,
+    MatTableModule,
+    MatTooltipModule
+  ],
+  templateUrl: './reportes.component.html',
+  styleUrls: ['./reportes.component.scss']
+})
+export class ReportesComponent implements OnInit {
+  private reportesService = inject(ReportesService);
+
+  data = signal<FacturacionMensualDto | null>(null);
+  loading = signal(true);
+  
+  selectedYear: number = new Date().getFullYear();
+  availableYears: number[] = [];
+  displayedColumns: string[] = ['mes', 'cantidad', 'total'];
+
+  ngOnInit(): void {
+    this.generateAvailableYears();
+    this.loadReporte();
+  }
+
+  /**
+   * Generar lista de aÃ±os disponibles (Ãºltimos 5 aÃ±os + aÃ±o actual)
+   */
+  generateAvailableYears(): void {
+    const currentYear = new Date().getFullYear();
+    this.availableYears = [];
+    for (let i = 0; i < 5; i++) {
+      this.availableYears.push(currentYear - i);
+    }
+  }
+
+  /**
+   * Cargar reporte desde el backend
+   */
+  loadReporte(): void {
+    this.loading.set(true);
+    this.reportesService.getFacturacionMensual(this.selectedYear).subscribe({
+      next: (data) => {
+        this.data.set(data);
+        this.loading.set(false);
+      },
+      error: (error) => {
+        console.error('Error cargando reporte:', error);
+        this.loading.set(false);
+      }
+    });
+  }
+
+  /**
+   * Manejar cambio de aÃ±o
+   */
+  onYearChange(): void {
+    this.loadReporte();
+  }
+
+  /**
+   * Verificar si un mes es el mes actual
+   */
+  isCurrentMonth(mes: number): boolean {
+    const now = new Date();
+    return now.getFullYear() === this.selectedYear && now.getMonth() + 1 === mes;
+  }
+
+  /**
+   * Calcular promedio mensual
+   */
+  getPromedioMensual(): number {
+    const d = this.data();
+    if (!d || d.meses.length === 0) return 0;
+    
+    const mesesConDatos = d.meses.filter(m => m.cantidad > 0).length;
+    if (mesesConDatos === 0) return 0;
+    
+    return d.totalAnual / mesesConDatos;
+  }
+
+  /**
+   * Calcular altura relativa de barra para el grÃ¡fico
+   */
+  getBarHeight(value: number): number {
+    const d = this.data();
+    if (!d || !d.meses.length) return 0;
+    
+    const max = Math.max(...d.meses.map(m => m.total));
+    if (max === 0) return 0;
+    
+    return (value / max) * 100;
+  }
+
+  /**
+   * Obtener nombre abreviado del mes (3 letras)
+   */
+  getShortMonthName(nombreMes: string): string {
+    return nombreMes.substring(0, 3);
+  }
+
+  /**
+   * Formatear moneda en pesos argentinos
+   */
+  formatCurrency(amount: number): string {
+    return new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(amount);
+  }
+
+  /**
+   * Formatear moneda abreviada (K = miles, M = millones)
+   */
+  formatShortCurrency(amount: number): string {
+    if (amount >= 1000000) {
+      return `$${(amount / 1000000).toFixed(1)}M`;
+    }
+    if (amount >= 1000) {
+      return `$${(amount / 1000).toFixed(1)}K`;
+    }
+    return `$${amount.toFixed(0)}`;
+  }
+
+  /**
+   * Exportar datos a CSV
+   */
+  exportarCSV(): void {
+    const d = this.data();
+    if (!d) return;
+
+    // Construir CSV
+    let csv = 'Mes,Cantidad de Facturas,Total Facturado\n';
+    
+    d.meses.forEach(mes => {
+      csv += `${mes.nombreMes},${mes.cantidad},${mes.total}\n`;
+    });
+    
+    csv += `\nTOTAL AÃ‘O,${d.cantidadAnual},${d.totalAnual}\n`;
+
+    // Descargar archivo
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `facturacion-${d.anio}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+}
+
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\reportes\models\reportes.model.ts ==========
+// ============================================
+// ARCHIVO: reportes.model.ts
+// Modelos de datos para Reportes
+// ============================================
+
+export interface FacturacionMensualDto {
+  anio: number;
+  meses: MesFacturacion[];
+  totalAnual: number;
+  cantidadAnual: number;
+}
+
+export interface MesFacturacion {
+  mes: number;           // 1-12
+  nombreMes: string;     // "Enero", "Febrero", etc.
+  cantidad: number;      // Cantidad de comprobantes
+  total: number;         // Total facturado
+}
+
+
+
+// ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\features\reportes\services\reportes.service.ts ==========
+// ============================================
+// ARCHIVO: reportes.service.ts
+// Servicio para Reportes
+// ============================================
+
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiService } from '../../../core/services/api.service';
+import { FacturacionMensualDto } from '../models/reportes.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ReportesService {
+  private api = inject(ApiService);
+  private basePath = '/reportes';
+
+  /**
+   * Obtener reporte de facturaciÃ³n mensual
+   * @param anio AÃ±o a consultar (opcional, default: aÃ±o actual)
+   */
+  getFacturacionMensual(anio?: number): Observable<FacturacionMensualDto> {
+    const params = anio ? { anio: anio.toString() } : {};
+    return this.api.get<FacturacionMensualDto>(`${this.basePath}/facturacion-mensual`, params);
+  }
+}
+
+
+
 // ========== C:\Users\pholz\source\HolSoft\repos\HolBill\holbill-web\src\app\layout\header\header.component.ts ==========
 import { Component, inject, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9519,16 +12222,54 @@ export class SidebarComponent {
   private authService = inject(AuthService);
   currentUser = this.authService.currentUser;
 
-  menuItems: MenuItem[] = [
-    { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
-    { label: 'Nueva Factura', icon: 'receipt', route: '/comprobantes/nuevo' },
-    { label: 'Facturas', icon: 'receipt_long', route: '/comprobantes' },
-    { label: 'Clientes', icon: 'people', route: '/clientes' },
-    { label: 'Productos', icon: 'inventory_2', route: '/productos' },
-    { label: 'Puntos de Venta', icon: 'store', route: '/puntos-venta' },
-    { label: 'Reportes', icon: 'analytics', route: '/reportes' },
-    { label: 'ConfiguraciÃ³n', icon: 'settings', route: '/configuracion' }
-  ];
+menuItems = [
+  {
+    route: '/dashboard',
+    icon: 'dashboard',
+    label: 'Inicio'
+  },
+  {
+    route: '/comprobantes/nuevo',
+    icon: 'description',
+    label: 'Nueva Factura'
+  },
+  {
+    route: '/comprobantes',
+    icon: 'receipt_long',
+    label: 'Historial'
+  },
+  {
+    route: '/clientes',
+    icon: 'people',
+    label: 'Clientes'
+  },
+  {
+    route: '/productos',
+    icon: 'inventory',
+    label: 'Productos'
+  },
+  {
+    route: '/reportes',
+    icon: 'assessment',
+    label: 'Reportes'
+  },
+  {
+    route: '/configuracion',
+    icon: 'settings',
+    label: 'ConfiguraciÃ³n'
+  }
+];  
+
+  // menuItems: MenuItem[] = [
+  //   { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
+  //   { label: 'Nueva Factura', icon: 'receipt', route: '/comprobantes/nuevo' },
+  //   { label: 'Facturas', icon: 'receipt_long', route: '/comprobantes' },
+  //   { label: 'Clientes', icon: 'people', route: '/clientes' },
+  //   { label: 'Productos', icon: 'inventory_2', route: '/productos' },
+  //   { label: 'Puntos de Venta', icon: 'store', route: '/puntos-venta' },
+  //   { label: 'Reportes', icon: 'analytics', route: '/reportes' },
+  //   { label: 'ConfiguraciÃ³n', icon: 'settings', route: '/configuracion' }
+  // ];
 }
 
 
@@ -10028,9 +12769,28 @@ export const routes: Routes = [
         redirectTo: 'dashboard',
         pathMatch: 'full'
       },
+      // Dashboard / Inicio
       {
         path: 'dashboard',
-        loadChildren: () => import('./features/dashboard/dashboard.routes').then(m => m.DASHBOARD_ROUTES)
+        loadComponent: () => import('./features/dashboard/components/dashboard.component')
+          .then(m => m.DashboardComponent),
+        canActivate: [authGuard]
+      },
+      
+      // Reportes
+      {
+        path: 'reportes',
+        loadComponent: () => import('./features/reportes/components/reportes.component')
+          .then(m => m.ReportesComponent),
+        canActivate: [authGuard]
+      },
+      
+      // ConfiguraciÃ³n
+      {
+        path: 'configuracion',
+        loadComponent: () => import('./features/configuracion/components/configuracion.component')
+          .then(m => m.ConfiguracionComponent),
+        canActivate: [authGuard]
       },
       {
         path: 'clientes',
@@ -10257,7 +13017,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
                 {
                   "type": "anyComponentStyle",
                   "maximumWarning": "4kB",
-                  "maximumError": "5kB"
+                  "maximumError": "7kB"
                 }
               ],
               "outputHashing": "all"
@@ -22852,6 +25612,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 using HolBill.Infrastructure.Configuration;
 
+// Habilitar comportamiento legacy de timestamps para PostgreSQL
+// Esto permite usar DateTime con Kind=UTC en columnas 'timestamp without time zone'
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 // Configurar Serilog temprano
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -23983,6 +26747,7 @@ public record UpdateTenantRequest(
     string? CodigoPostal,
     string? Email,
     string? Telefono,
+    DateOnly FechaInicioActividades,
     string? Logo
 );
 
@@ -24358,33 +27123,44 @@ namespace HolBill.Application.DTOs.Reportes;
 /// </summary>
 public record DashboardDto
 {
-    public ResumenMesDto MesActual { get; init; } = new();
-    public int PendientesEnvio { get; init; }
-    public IEnumerable<UltimaFacturaDto> UltimasFacturas { get; init; } = Enumerable.Empty<UltimaFacturaDto>();
-    public LimitesPlanDto LimitesPlan { get; init; } = new();
+    // âœ… CAMBIO: Aplanar estructura - eliminar MesActual y exponer campos directamente
+    public decimal TotalFacturado { get; init; }
+    public int CantidadComprobantes { get; init; }
+    
+    // âœ… NUEVO: Comparativa con mes anterior (porcentaje)
+    public decimal ComparativaAnterior { get; init; }
+    
+    // âœ… NUEVO: FacturaciÃ³n Ãºltimos 6 meses
+    public IEnumerable<FacturacionMensualResumenDto> FacturacionMensual { get; init; } = Enumerable.Empty<FacturacionMensualResumenDto>();
+    
+    // âœ… CAMBIO: Renombrar de UltimasFacturas a UltimosComprobantes
+    public IEnumerable<ComprobanteResumenDto> UltimosComprobantes { get; init; } = Enumerable.Empty<ComprobanteResumenDto>();
+    
+    // âœ… OPCIONAL: Mantener por si se usa en el frontend despuÃ©s
+    public LimitesPlanDto? LimitesPlan { get; init; }
 }
 
 /// <summary>
 /// Resumen del mes actual
 /// </summary>
-public record ResumenMesDto
-{
-    public string Mes { get; init; } = string.Empty;
-    public int CantidadFacturas { get; init; }
-    public decimal TotalFacturado { get; init; }
-}
+// public record ResumenMesDto
+// {
+//     public string Mes { get; init; } = string.Empty;
+//     public int CantidadFacturas { get; init; }
+//     public decimal TotalFacturado { get; init; }
+// }
 
 /// <summary>
 /// Factura resumida para dashboard
 /// </summary>
-public record UltimaFacturaDto
+public record ComprobanteResumenDto  // âœ… Renombrado de UltimaFacturaDto
 {
     public Guid Id { get; init; }
-    public DateTime Fecha { get; init; }
     public string NumeroFormateado { get; init; } = string.Empty;
+    public DateTime Fecha { get; init; }
     public string ClienteRazonSocial { get; init; } = string.Empty;
     public decimal Total { get; init; }
-    public string Estado { get; init; } = string.Empty;
+    public string Tipo { get; init; } = string.Empty;  // âœ… Agregar tipo de comprobante
 }
 
 /// <summary>
@@ -24404,33 +27180,34 @@ public record LimitesPlanDto
 }
 
 /// <summary>
-/// Response de facturaciÃ³n mensual
+/// Reporte de facturaciÃ³n mensual (12 meses de un aÃ±o)
 /// </summary>
-public record FacturacionMensualDto
+public record FacturacionMensualDto  // âœ… MANTENER este nombre
 {
     public int Anio { get; init; }
     public IEnumerable<MesFacturacionDto> Meses { get; init; } = Enumerable.Empty<MesFacturacionDto>();
-    public TotalAnualDto TotalAnual { get; init; } = new();
+    
+    // âœ… CAMBIO: De objeto TotalAnualDto a propiedades directas
+    public decimal TotalAnual { get; init; }        
+    public int CantidadAnual { get; init; }         
 }
 
-/// <summary>
-/// FacturaciÃ³n de un mes
-/// </summary>
 public record MesFacturacionDto
 {
     public int Mes { get; init; }
     public string NombreMes { get; init; } = string.Empty;
-    public int CantidadFacturas { get; init; }
-    public decimal TotalFacturado { get; init; }
+    public int Cantidad { get; init; }      // âœ… Antes: CantidadFacturas
+    public decimal Total { get; init; }     // âœ… Antes: TotalFacturado
 }
 
 /// <summary>
-/// Total anual
+/// Resumen mensual para dashboard (Ãºltimos 6 meses)
 /// </summary>
-public record TotalAnualDto
+public record FacturacionMensualResumenDto  // âœ… NUEVO - solo para Dashboard
 {
-    public int CantidadFacturas { get; init; }
-    public decimal TotalFacturado { get; init; }
+    public string Mes { get; init; } = string.Empty;  // "Ene", "Feb", etc.
+    public decimal Total { get; init; }
+    public int Cantidad { get; init; }
 }
 
 /// <summary>
@@ -24551,7 +27328,7 @@ public interface IArcaService
     Task<long> ObtenerUltimoNumeroAsync(
         Guid tenantId,
         int puntoVenta,
-        string tipoComprobante,
+        int tipoComprobante,
         CancellationToken ct = default);
 
     /// <summary>
@@ -25220,6 +27997,10 @@ public class MappingProfile : Profile
                 Domicilio = src.ClienteDomicilio
             }))
             .ForMember(dest => dest.Moneda, opt => opt.MapFrom(src => src.Moneda))
+            .ForMember(dest => dest.CAEVencimiento, opt => opt.MapFrom(src => 
+                src.CAEVencimiento.HasValue 
+                ? (DateTime?)src.CAEVencimiento.Value.ToDateTime(TimeOnly.MinValue) 
+                : null))
             .ForMember(dest => dest.PdfUrl, opt => opt.MapFrom(src => $"/comprobantes/{src.Id}/pdf"));
 
         CreateMap<Comprobante, ComprobanteListDto>()
@@ -25340,6 +28121,13 @@ public class AuthService : IAuthService
         if (await _unitOfWork.Users.ExisteEmailAsync(request.Email, null, ct))
         {
             throw new ValidationException("EMAIL_EXISTS", "El email ya estÃ¡ registrado");
+        }
+
+        // TenantService o donde se cree/actualice Tenant
+        if (string.IsNullOrWhiteSpace(request.Tenant.Cuit))
+        {
+            throw new ValidationException("CUIT_REQUIRED", 
+                "El CUIT es requerido para emitir comprobantes electrÃ³nicos");
         }
 
         // Verificar si el CUIT ya existe
@@ -26287,6 +29075,13 @@ public class ComprobanteService : IComprobanteService
         // Calcular totales
         var (subtotal, totalIva, total) = CalcularTotales(request.Detalles, tipoComprobante);
 
+        // Antes de crear el comprobante, validar:
+        if (string.IsNullOrWhiteSpace(clienteNumeroDoc))
+        {
+            throw new ValidationException("DOCUMENTO_REQUIRED", 
+                "El nÃºmero de documento del cliente es requerido");
+        }
+
         // Crear comprobante
         var comprobante = new Comprobante
         {
@@ -26802,18 +29597,18 @@ public class TenantService : ITenantService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
-    private readonly IMapper _mapper;
+    private readonly IStorageService _fileStorage;  // âœ… Inyectar servicio
     private readonly ILogger<TenantService> _logger;
 
     public TenantService(
         IUnitOfWork unitOfWork,
         ICurrentUserService currentUser,
-        IMapper mapper,
+        IStorageService fileStorage,
         ILogger<TenantService> logger)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
-        _mapper = mapper;
+        _fileStorage = fileStorage;
         _logger = logger;
     }
 
@@ -26877,7 +29672,11 @@ public class TenantService : ITenantService
         tenant.CodigoPostal = request.CodigoPostal;
         tenant.Email = request.Email;
         tenant.Telefono = request.Telefono;
-        tenant.Logo = request.Logo;
+        tenant.FechaInicioActividades = request.FechaInicioActividades;
+//        tenant.Logo = request.Logo;
+
+        await ProcessLogoAsync(tenant, request.Logo, ct);
+
         tenant.UpdatedAt = DateTime.UtcNow;
         tenant.UpdatedBy = _currentUser.UserId;
 
@@ -26888,6 +29687,75 @@ public class TenantService : ITenantService
 
         return await GetCurrentAsync(ct);
     }
+
+    /// <summary>
+    /// Procesa el logo: elimina anterior, guarda nuevo si viene Base64
+    /// </summary>
+    private async Task ProcessLogoAsync(Tenant tenant, string? logoData, CancellationToken ct)
+    {
+        // Caso 1: null o vacÃ­o â†’ Eliminar logo
+        if (string.IsNullOrWhiteSpace(logoData))
+        {
+            if (!string.IsNullOrWhiteSpace(tenant.Logo))
+            {
+                await _fileStorage.EliminarArchivoAsync(tenant.Logo, ct);
+                tenant.Logo = null;
+                _logger.LogInformation("Logo eliminado para tenant {TenantId}", tenant.Id);
+            }
+            return;
+        }
+
+        // Caso 2: Es Base64 (empieza con "data:image/")
+        if (logoData.StartsWith("data:image/"))
+        {
+            try
+            {
+                // Parsear Base64
+                var base64Data = logoData.Split(',')[1];
+                var bytes = Convert.FromBase64String(base64Data);
+
+                // Detectar extensiÃ³n desde el MIME type
+                var mimeType = logoData.Substring(5, logoData.IndexOf(';') - 5); // "image/png"
+                var extension = mimeType.Split('/')[1]; // "png"
+                extension = $".{extension}";
+
+                // Validar tamaÃ±o (mÃ¡ximo 2MB)
+                if (bytes.Length > 2 * 1024 * 1024)
+                {
+                    throw new InvalidOperationException("El logo no puede superar 2MB");
+                }
+
+                // Eliminar logo anterior si existe
+                if (!string.IsNullOrWhiteSpace(tenant.Logo))
+                {
+                    await _fileStorage.EliminarArchivoAsync(tenant.Logo, ct);
+                }
+
+                // Guardar nuevo logo
+                var logoUrl = await _fileStorage.GuardarLogoAsync(tenant.Id, bytes, extension, ct);
+                tenant.Logo = logoUrl;
+
+                _logger.LogInformation(
+                    "Logo guardado para tenant {TenantId}: {Size} bytes, URL: {Url}", 
+                    tenant.Id, bytes.Length, logoUrl);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error procesando logo Base64 para tenant {TenantId}", tenant.Id);
+                throw new InvalidOperationException("Error procesando el logo", ex);
+            }
+        }
+        // Caso 3: Es URL (ya guardado anteriormente) â†’ No hacer nada
+        else if (logoData.StartsWith("http://") || logoData.StartsWith("https://") || logoData.StartsWith("/"))
+        {
+            // Ya es una URL vÃ¡lida, mantener
+            _logger.LogDebug("Logo ya guardado, manteniendo URL: {Url}", logoData);
+        }
+        else
+        {
+            throw new InvalidOperationException("Formato de logo invÃ¡lido. Debe ser Base64 o URL");
+        }
+    }    
 
     /// <inheritdoc />
     public async Task<PlanLimit> GetPlanAsync(Guid tenantId, CancellationToken ct = default)
@@ -26920,7 +29788,8 @@ public class TenantService : ITenantService
         var puntosVentaUsados = await _unitOfWork.PuntosVenta.CountByTenantAsync(tenantId, ct);
         var usuariosUsados = await _unitOfWork.Users.CountByTenantAsync(tenantId, ct);
 
-        var inicioMes = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
+        var inicioMes = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+
         var facturasUsadas = await _unitOfWork.Comprobantes.CountByTenantMesAsync(tenantId, inicioMes, ct);
 
         return new LimitesPlanDto
@@ -26974,7 +29843,8 @@ public class TenantService : ITenantService
         }
 
         // Contar comprobantes del mes actual
-        var inicioMes = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
+        var inicioMes = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        
         var count = await _unitOfWork.Comprobantes.CountByTenantMesAsync(tenantId, inicioMes, ct);
         return count < tenant.Plan.MaxFacturasMes;
     }
@@ -28513,52 +31383,92 @@ public class ReporteService : IReporteService
     public async Task<DashboardDto> GetDashboardAsync(CancellationToken ct = default)
     {
         var tenantId = _currentUser.TenantId;
-
-        // Obtener fecha actual
         var ahora = DateTime.UtcNow;
-        var inicioMes = new DateTime(ahora.Year, ahora.Month, 1, 0, 0, 0, DateTimeKind.Utc);
-        var finMes = inicioMes.AddMonths(1).AddSeconds(-1);
+        
+        // ========== MES ACTUAL ==========
+        var inicioMesActual = new DateTime(ahora.Year, ahora.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var finMesActual = inicioMesActual.AddMonths(1).AddSeconds(-1);
 
-        // Obtener comprobantes del mes actual (solo emitidas y enviadas)
-        var comprobantesQuery = _unitOfWork.Comprobantes.Query()
+        var comprobantesActualesQuery = _unitOfWork.Comprobantes.Query()
             .Where(c => c.TenantId == tenantId &&
-                        c.Fecha >= inicioMes &&
-                        c.Fecha <= finMes &&
+                        c.Fecha >= inicioMesActual &&
+                        c.Fecha <= finMesActual &&
                         (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA));
 
-        var comprobantes = await Task.Run(() => comprobantesQuery.ToList(), ct);
+        var comprobantesActuales = await Task.Run(() => comprobantesActualesQuery.ToList(), ct);
 
-        // Calcular totales del mes
-        var cantidadFacturas = comprobantes.Count;
-        var totalFacturado = comprobantes.Sum(c => c.Total);
+        var cantidadComprobantes = comprobantesActuales.Count;
+        var totalFacturado = comprobantesActuales.Sum(c => c.Total);
 
-        // Contar pendientes de envÃ­o
-        var pendientesEnvio = comprobantes.Count(c => c.Estado == EstadoComprobante.EMITIDA);
+        // ========== MES ANTERIOR (para comparativa) ==========
+        var inicioMesAnterior = inicioMesActual.AddMonths(-1);
+        var finMesAnterior = inicioMesActual.AddSeconds(-1);
 
-        // Obtener Ãºltimas 5 facturas
-        var ultimasFacturasQuery = _unitOfWork.Comprobantes.Query()
+        var comprobantesAnterioresQuery = _unitOfWork.Comprobantes.Query()
+            .Where(c => c.TenantId == tenantId &&
+                        c.Fecha >= inicioMesAnterior &&
+                        c.Fecha <= finMesAnterior &&
+                        (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA));
+
+        var comprobantesAnteriores = await Task.Run(() => comprobantesAnterioresQuery.ToList(), ct);
+        var totalMesAnterior = comprobantesAnteriores.Sum(c => c.Total);
+
+        // Calcular porcentaje de comparativa
+        decimal comparativaAnterior = 0;
+        if (totalMesAnterior > 0)
+        {
+            comparativaAnterior = ((totalFacturado - totalMesAnterior) / totalMesAnterior) * 100;
+        }
+
+        // ========== FACTURACIÃ“N ÃšLTIMOS 6 MESES ==========
+        var mesesNombresCortos = new[] { "Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic" };
+        var facturacionMensual = new List<FacturacionMensualResumenDto>();
+
+        for (int i = 5; i >= 0; i--)
+        {
+            var mesReferencia = ahora.AddMonths(-i);
+            var inicioMes = new DateTime(mesReferencia.Year, mesReferencia.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+            var finMes = inicioMes.AddMonths(1).AddSeconds(-1);
+
+            var comprobantesMesQuery = _unitOfWork.Comprobantes.Query()
+                .Where(c => c.TenantId == tenantId &&
+                            c.Fecha >= inicioMes &&
+                            c.Fecha <= finMes &&
+                            (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA));
+
+            var comprobantesMes = await Task.Run(() => comprobantesMesQuery.ToList(), ct);
+
+            facturacionMensual.Add(new FacturacionMensualResumenDto
+            {
+                Mes = mesesNombresCortos[mesReferencia.Month - 1],
+                Total = comprobantesMes.Sum(c => c.Total),
+                Cantidad = comprobantesMes.Count
+            });
+        }
+
+        // ========== ÃšLTIMOS 5 COMPROBANTES ==========
+        var ultimosComprobantesQuery = _unitOfWork.Comprobantes.Query()
             .Where(c => c.TenantId == tenantId &&
                         (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA))
             .OrderByDescending(c => c.Fecha)
             .ThenByDescending(c => c.CreatedAt)
             .Take(5);
 
-        var ultimasFacturas = await Task.Run(() => ultimasFacturasQuery.ToList(), ct);
+        var ultimosComprobantes = await Task.Run(() => ultimosComprobantesQuery.ToList(), ct);
 
-        var ultimasFacturasDto = ultimasFacturas.Select(c => new UltimaFacturaDto
+        var ultimosComprobantesDto = ultimosComprobantes.Select(c => new ComprobanteResumenDto
         {
             Id = c.Id,
-            Fecha = c.Fecha,
             NumeroFormateado = FormatearNumeroComprobante(c.TipoComprobante, c.PuntoVenta?.Numero ?? 1, c.NumeroComprobante ?? 0),
+            Fecha = c.Fecha,
             ClienteRazonSocial = c.ClienteRazonSocial,
             Total = c.Total,
-            Estado = c.Estado.ToString()
+            Tipo = c.TipoComprobante.ToString()  // âœ… Agregar tipo
         }).ToList();
 
-        // Obtener lÃ­mites del plan
+        // ========== LÃMITES DEL PLAN (OPCIONAL) ==========
         var limites = await _tenantService.GetLimitesAsync(ct);
 
-        // Contar uso actual
         var clientesUsados = await Task.Run(() => 
             _unitOfWork.Clientes.Query()
                 .Count(c => c.TenantId == tenantId && !c.IsDeleted), ct);
@@ -28567,31 +31477,26 @@ public class ReporteService : IReporteService
             _unitOfWork.Productos.Query()
                 .Count(p => p.TenantId == tenantId && !p.IsDeleted), ct);
 
-        var facturasUsadas = cantidadFacturas;
-
         _logger.LogInformation(
-            "Dashboard generado para tenant {TenantId}: {CantidadFacturas} facturas, ${TotalFacturado} total",
-            tenantId, cantidadFacturas, totalFacturado);
+            "Dashboard generado para tenant {TenantId}: {CantidadFacturas} comprobantes, ${TotalFacturado} total, {Comparativa}% vs mes anterior",
+            tenantId, cantidadComprobantes, totalFacturado, comparativaAnterior);
 
+        // ========== RETORNO CON ESTRUCTURA APLANADA ==========
         return new DashboardDto
         {
-            MesActual = new ResumenMesDto
-            {
-                Mes = ahora.ToString("MMMM yyyy", new System.Globalization.CultureInfo("es-AR")),
-                CantidadFacturas = cantidadFacturas,
-                TotalFacturado = totalFacturado
-            },
-            PendientesEnvio = pendientesEnvio,
-            UltimasFacturas = ultimasFacturasDto,
-            LimitesPlan = new LimitesPlanDto
+            TotalFacturado = totalFacturado,                      // âœ… Directo
+            CantidadComprobantes = cantidadComprobantes,          // âœ… Directo
+            ComparativaAnterior = comparativaAnterior,            // âœ… Nuevo
+            FacturacionMensual = facturacionMensual,              // âœ… Nuevo
+            UltimosComprobantes = ultimosComprobantesDto,         // âœ… Renombrado
+            LimitesPlan = new LimitesPlanDto                      // âœ… Opcional
             {
                 ClientesUsados = clientesUsados,
                 ClientesMax = limites.ClientesMax,
                 ProductosUsados = productosUsados,
                 ProductosMax = limites.ProductosMax,
-                FacturasUsadas = facturasUsadas,
-                FacturasMax = limites.FacturasMax,
-                
+                FacturasUsadas = cantidadComprobantes,
+                FacturasMax = limites.FacturasMax
             }
         };
     }
@@ -28599,71 +31504,70 @@ public class ReporteService : IReporteService
     /// <summary>
     /// Obtiene el reporte de facturaciÃ³n mensual para un aÃ±o.
     /// </summary>
-    public async Task<FacturacionMensualDto> GetFacturacionMensualAsync(int? anio, CancellationToken ct = default)
+/// <summary>
+/// Obtiene el reporte de facturaciÃ³n mensual para un aÃ±o.
+/// </summary>
+public async Task<FacturacionMensualDto> GetFacturacionMensualAsync(int? anio, CancellationToken ct = default)
+{
+    var tenantId = _currentUser.TenantId;
+    var year = anio ?? DateTime.UtcNow.Year;
+
+    var inicioAnio = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    var finAnio = new DateTime(year, 12, 31, 23, 59, 59, DateTimeKind.Utc);
+
+    // Obtener comprobantes del aÃ±o (solo emitidas y enviadas)
+    var comprobantesQuery = _unitOfWork.Comprobantes.Query()
+        .Where(c => c.TenantId == tenantId &&
+                    c.Fecha >= inicioAnio &&
+                    c.Fecha <= finAnio &&
+                    (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA));
+
+    var comprobantes = await Task.Run(() => comprobantesQuery.ToList(), ct);
+
+    // Agrupar por mes
+    var mesesNombres = new[]
     {
-        var tenantId = _currentUser.TenantId;
-        var year = anio ?? DateTime.UtcNow.Year;
+        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    };
 
-        var inicioAnio = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var finAnio = new DateTime(year, 12, 31, 23, 59, 59, DateTimeKind.Utc);
+    var meses = new List<MesFacturacionDto>();
+    decimal totalAnual = 0;
+    int totalFacturas = 0;
 
-        // Obtener comprobantes del aÃ±o (solo emitidas y enviadas)
-        var comprobantesQuery = _unitOfWork.Comprobantes.Query()
-            .Where(c => c.TenantId == tenantId &&
-                        c.Fecha >= inicioAnio &&
-                        c.Fecha <= finAnio &&
-                        (c.Estado == EstadoComprobante.EMITIDA || c.Estado == EstadoComprobante.ENVIADA));
+    for (int mes = 1; mes <= 12; mes++)
+    {
+        var comprobantesMes = comprobantes
+            .Where(c => c.Fecha.Month == mes)
+            .ToList();
 
-        var comprobantes = await Task.Run(() => comprobantesQuery.ToList(), ct);
+        var cantidadFacturas = comprobantesMes.Count;
+        var totalFacturado = comprobantesMes.Sum(c => c.Total);
 
-        // Agrupar por mes
-        var mesesNombres = new[]
+        meses.Add(new MesFacturacionDto
         {
-            "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-        };
+            Mes = mes,
+            NombreMes = mesesNombres[mes - 1],
+            Cantidad = cantidadFacturas,        // âœ… Nombre corto
+            Total = totalFacturado              // âœ… Nombre corto
+        });
 
-        var meses = new List<MesFacturacionDto>();
-        decimal totalAnual = 0;
-        int totalFacturas = 0;
-
-        for (int mes = 1; mes <= 12; mes++)
-        {
-            var comprobantesMes = comprobantes
-                .Where(c => c.Fecha.Month == mes)
-                .ToList();
-
-            var cantidadFacturas = comprobantesMes.Count;
-            var totalFacturado = comprobantesMes.Sum(c => c.Total);
-
-            meses.Add(new MesFacturacionDto
-            {
-                Mes = mes,
-                NombreMes = mesesNombres[mes - 1],
-                CantidadFacturas = cantidadFacturas,
-                TotalFacturado = totalFacturado
-            });
-
-            totalAnual += totalFacturado;
-            totalFacturas += cantidadFacturas;
-        }
-
-        _logger.LogInformation(
-            "Reporte facturaciÃ³n mensual generado para tenant {TenantId}, aÃ±o {Anio}: {TotalFacturas} facturas, ${TotalAnual}",
-            tenantId, year, totalFacturas, totalAnual);
-
-        return new FacturacionMensualDto
-        {
-            Anio = year,
-            Meses = meses,
-            TotalAnual = new TotalAnualDto
-            {
-                CantidadFacturas = totalFacturas,
-                TotalFacturado = totalAnual
-            }
-        };
+        totalAnual += totalFacturado;
+        totalFacturas += cantidadFacturas;
     }
 
+    _logger.LogInformation(
+        "Reporte facturaciÃ³n mensual generado para tenant {TenantId}, aÃ±o {Anio}: {TotalFacturas} facturas, ${TotalAnual}",
+        tenantId, year, totalFacturas, totalAnual);
+
+    return new FacturacionMensualDto
+    {
+        Anio = year,
+        Meses = meses,
+        TotalAnual = totalAnual,           // âœ… Decimal directo
+        CantidadAnual = totalFacturas      // âœ… Int directo
+    };
+}
     /// <summary>
     /// Obtiene estadÃ­sticas de clientes.
     /// </summary>
@@ -28775,10 +31679,10 @@ public class ReporteService : IReporteService
 
         foreach (var mes in reporte.Meses)
         {
-            lineas.Add($"{mes.NombreMes},{mes.CantidadFacturas},{mes.TotalFacturado:F2}");
+            lineas.Add($"{mes.NombreMes},{mes.Cantidad},{mes.Total:F2}");
         }
 
-        lineas.Add($"TOTAL,{reporte.TotalAnual.CantidadFacturas},{reporte.TotalAnual.TotalFacturado:F2}");
+        lineas.Add($"TOTAL,{reporte.CantidadAnual},{reporte.TotalAnual:F2}");
 
         var contenido = string.Join(Environment.NewLine, lineas);
         return System.Text.Encoding.UTF8.GetBytes(contenido);
@@ -29529,7 +32433,66 @@ public class UpdateTenantRequestValidator : AbstractValidator<UpdateTenantReques
         RuleFor(x => x.Telefono)
             .MaximumLength(30).WithMessage("El telÃ©fono no puede exceder 30 caracteres")
             .When(x => !string.IsNullOrEmpty(x.Telefono));
+
+        RuleFor(x => x.FechaInicioActividades)
+                    .NotEmpty().WithMessage("La fecha de inicio de actividades es requerida")
+                    .Must(fecha => fecha <= DateOnly.FromDateTime(DateTime.Today))
+                    .WithMessage("La fecha no puede ser futura");            
+
+        // âœ… Validar logo (opcional)
+        When(x => !string.IsNullOrWhiteSpace(x.Logo), () =>
+        {
+            RuleFor(x => x.Logo)
+                .Must(BeValidLogoFormat)
+                .WithMessage("El logo debe ser Base64 vÃ¡lido (data:image/...) o una URL")
+                .Must(NotExceedMaxSize)
+                .WithMessage("El logo en Base64 no puede superar 3MB aproximadamente (4MB en Base64)");
+        });
     }
+
+    private bool BeValidLogoFormat(string? logo)
+    {
+        if (string.IsNullOrWhiteSpace(logo)) return true;
+
+        // Permitir Base64
+        if (logo.StartsWith("data:image/")) return true;
+
+        // Permitir URLs
+        if (logo.StartsWith("http://") || logo.StartsWith("https://") || logo.StartsWith("/"))
+            return true;
+
+        return false;
+    }
+
+    /// <summary>
+    /// Valida que el logo Base64 no exceda el tamaÃ±o mÃ¡ximo
+    /// </summary>
+    private bool NotExceedMaxSize(string? logo)
+    {
+        if (string.IsNullOrWhiteSpace(logo))
+            return true;
+
+        // Solo aplicar a Base64
+        if (!logo.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        try
+        {
+            var commaIndex = logo.IndexOf(',');
+            if (commaIndex == -1) return false;
+
+            var base64Data = logo.Substring(commaIndex + 1);
+            var bytes = Convert.FromBase64String(base64Data);
+
+            // MÃ¡ximo 2MB en bytes (Base64 es ~33% mÃ¡s grande, asÃ­ que ~2.7MB en Base64)
+            const int maxSizeBytes = 2 * 1024 * 1024;
+            return bytes.Length <= maxSizeBytes;
+        }
+        catch
+        {
+            return false;
+        }
+    }        
 }
 
 /// <summary>
@@ -31521,7 +34484,7 @@ public interface IComprobanteRepository : IRepository<Comprobante>
     Task<long> GetUltimoNumeroAsync(
         Guid tenantId,
         int puntoVenta,
-        string tipoComprobante,
+        int tipoComprobante,
         CancellationToken ct = default);
 }
 
@@ -33807,7 +36770,7 @@ public class ComprobanteRepository : Repository<Comprobante>, IComprobanteReposi
         int mes, 
         CancellationToken ct = default)
     {
-        var fechaInicio = new DateTime(anio, mes, 1);
+        var fechaInicio = new DateTime(anio, mes, 1, 0, 0, 0, DateTimeKind.Utc);
         var fechaFin = fechaInicio.AddMonths(1).AddDays(-1);
 
         return await _dbSet
@@ -33868,8 +36831,8 @@ public class ComprobanteRepository : Repository<Comprobante>, IComprobanteReposi
         int anio, 
         CancellationToken ct = default)
     {
-        var fechaInicio = new DateTime(anio, 1, 1);
-        var fechaFin = new DateTime(anio, 12, 31);
+        var fechaInicio = new DateTime(anio, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var fechaFin = new DateTime(anio, 12, 31, 23, 59, 59, DateTimeKind.Utc);
 
         var resultado = await _dbSet
             .Where(c => 
@@ -33976,7 +36939,7 @@ public class ComprobanteRepository : Repository<Comprobante>, IComprobanteReposi
     /// <inheritdoc />
     public async Task<int> CountByTenantMesAsync(Guid tenantId, DateTime fecha, CancellationToken ct = default)
     {
-        var fechaInicio = new DateTime(fecha.Year, fecha.Month, 1);
+        var fechaInicio = new DateTime(fecha.Year, fecha.Month, 1, 0, 0, 0, DateTimeKind.Utc);
         var fechaFin = fechaInicio.AddMonths(1).AddDays(-1);
 
         return await _dbSet.CountAsync(c => 
@@ -33991,11 +36954,11 @@ public class ComprobanteRepository : Repository<Comprobante>, IComprobanteReposi
     public async Task<long> GetUltimoNumeroAsync(
         Guid tenantId,
         int puntoVenta,
-        string tipoComprobante,
+        int tipoComprobante,
         CancellationToken ct = default)
     {
-        // Convertir string a enum
-        if (!Enum.TryParse<TipoComprobante>(tipoComprobante, ignoreCase: true, out var tipo))
+        var tipo = MapearCodigoArcaATipoComprobante(tipoComprobante);
+        if (!tipo.HasValue)
         {
             return 0;
         }
@@ -34009,7 +36972,27 @@ public class ComprobanteRepository : Repository<Comprobante>, IComprobanteReposi
             .Select(c => c.NumeroComprobante)
             .FirstOrDefaultAsync(ct);
 
-        return (long)ultimoNumero;
+        return ultimoNumero ?? 0;
+    }
+
+    /// <summary>
+    /// Mapea cÃ³digo ARCA (int) a enum TipoComprobante
+    /// </summary>
+    private TipoComprobante? MapearCodigoArcaATipoComprobante(int codigoArca)
+    {
+        return codigoArca switch
+        {
+            1 => TipoComprobante.FA,    // Factura A
+            6 => TipoComprobante.FB,    // Factura B
+            11 => TipoComprobante.FC,   // Factura C
+            2 => TipoComprobante.NDA,   // Nota de DÃ©bito A
+            7 => TipoComprobante.NDB,   // Nota de DÃ©bito B
+            12 => TipoComprobante.NDC,  // Nota de DÃ©bito C
+            3 => TipoComprobante.NCA,   // Nota de CrÃ©dito A
+            8 => TipoComprobante.NCB,   // Nota de CrÃ©dito B
+            13 => TipoComprobante.NCC,  // Nota de CrÃ©dito C
+            _ => null
+        };
     }    
 }
 
@@ -34710,22 +37693,32 @@ public class SecuenciaComprobanteRepository : Repository<SecuenciaComprobante>, 
 
     /// <inheritdoc />
     public async Task<long> IncrementarYObtenerAsync(
-        Guid puntoVentaId, 
-        TipoComprobante tipo, 
+        Guid puntoVentaId,
+        TipoComprobante tipo,
         CancellationToken ct = default)
     {
         var secuencia = await GetByPuntoVentaYTipoAsync(puntoVentaId, tipo, ct);
 
         if (secuencia == null)
         {
+            // Buscar el Ãºltimo nÃºmero usado en la tabla de comprobantes
+            // para sincronizar la secuencia con los datos existentes
+            var ultimoNumeroExistente = await _context.Set<Comprobante>()
+                .Where(c => c.PuntoVentaId == puntoVentaId &&
+                            c.TipoComprobante == tipo &&
+                            c.NumeroComprobante.HasValue)
+                .MaxAsync(c => (long?)c.NumeroComprobante, ct) ?? 0;
+
+            var nuevoNumero = ultimoNumeroExistente + 1;
+
             secuencia = new SecuenciaComprobante
             {
                 PuntoVentaId = puntoVentaId,
                 TipoComprobante = tipo,
-                UltimoNumero = 1
+                UltimoNumero = nuevoNumero
             };
             await AddAsync(secuencia, ct);
-            return 1;
+            return nuevoNumero;
         }
 
         secuencia.UltimoNumero++;
@@ -39395,28 +42388,55 @@ public class ArcaService : IArcaService
             // 1. Obtener ticket de acceso (WSAA)
             var ticket = await ObtenerTicketAccesoAsync(tenantId, ct);
 
-            // 2. Obtener siguiente nÃºmero de comprobante
-            var ultimoNumero = await ObtenerUltimoNumeroAsync(
-                tenantId, 
-                comprobante.PuntoVenta, 
-                comprobante.Tipo.ToString(), 
-                ct);
-            
-            var numeroComprobante = ultimoNumero + 1;
+            // 2. Mapear tipo de comprobante y obtener punto de venta
+            var tipo = MapearCodigoArcaATipoComprobante(comprobante.Tipo);
+            if (!tipo.HasValue)
+            {
+                return new ResultadoEmisionArca(
+                    Exitoso: false,
+                    CAE: null,
+                    CAEVencimiento: null,
+                    NumeroComprobante: null,
+                    ErrorCodigo: "INVALID_TYPE",
+                    ErrorMensaje: $"Tipo de comprobante no vÃ¡lido: {comprobante.Tipo}",
+                    Observaciones: null
+                );
+            }
 
-            // 3. Armar request de facturaciÃ³n electrÃ³nica (WSFE)
+            var pv = await _unitOfWork.PuntosVenta.GetByNumeroAsync(tenantId, comprobante.PuntoVenta, ct);
+            if (pv == null)
+            {
+                return new ResultadoEmisionArca(
+                    Exitoso: false,
+                    CAE: null,
+                    CAEVencimiento: null,
+                    NumeroComprobante: null,
+                    ErrorCodigo: "INVALID_PV",
+                    ErrorMensaje: $"Punto de venta no encontrado: {comprobante.PuntoVenta}",
+                    Observaciones: null
+                );
+            }
+
+            // 3. Obtener siguiente nÃºmero de comprobante de forma atÃ³mica (incrementa la secuencia)
+            var numeroComprobante = await _unitOfWork.SecuenciasComprobante
+                .GetNextNumeroAsync(pv.Id, tipo.Value, ct);
+
+            // Guardar el incremento de la secuencia inmediatamente
+            await _unitOfWork.SaveChangesAsync(ct);
+
+            // 4. Armar request de facturaciÃ³n electrÃ³nica (WSFE)
             var request = ConstruirRequestEmision(comprobante, numeroComprobante, ticket);
 
-            // 4. Llamar al web service de AFIP
+            // 5. Llamar al web service de AFIP
             var response = await LlamarWsfeAsync(request, ticket, ct);
 
-            // 5. Procesar respuesta
+            // 6. Procesar respuesta
             return ProcesarRespuestaEmision(response, numeroComprobante);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error al emitir comprobante en ARCA");
-            
+
             return new ResultadoEmisionArca(
                 Exitoso: false,
                 CAE: null,
@@ -39433,20 +42453,33 @@ public class ArcaService : IArcaService
     public async Task<long> ObtenerUltimoNumeroAsync(
         Guid tenantId,
         int puntoVenta,
-        string tipoComprobante,
+        int tipoComprobante,
         CancellationToken ct = default)
     {
         try
         {
             var ticket = await ObtenerTicketAccesoAsync(tenantId, ct);
 
-            // Mapear tipo de comprobante string a cÃ³digo numÃ©rico AFIP
-            var tipoCodigoAfip = MapearTipoComprobanteACodigoAfip(tipoComprobante);
+            // Mapear cÃ³digo AFIP a enum TipoComprobante
+            var tipo = MapearCodigoArcaATipoComprobante(tipoComprobante);
+            if (!tipo.HasValue)
+            {
+                _logger.LogWarning("Tipo de comprobante no vÃ¡lido: {Tipo}", tipoComprobante);
+                return 0;
+            }
+
+            // Obtener el punto de venta por nÃºmero
+            var pv = await _unitOfWork.PuntosVenta.GetByNumeroAsync(tenantId, puntoVenta, ct);
+            if (pv == null)
+            {
+                _logger.LogWarning("Punto de venta no encontrado: {PuntoVenta}", puntoVenta);
+                return 0;
+            }
 
             // TODO: Implementar llamada real a FECompUltimoAutorizado
-            // Por ahora, buscar en la BD local
-            var ultimoLocal = await _unitOfWork.Comprobantes
-                .GetUltimoNumeroAsync(tenantId, puntoVenta, tipoComprobante, ct);
+            // Por ahora, usar la tabla SecuenciasComprobante que es atÃ³mica
+            var ultimoLocal = await _unitOfWork.SecuenciasComprobante
+                .GetUltimoNumeroAsync(pv.Id, tipo.Value, ct);
 
             _logger.LogInformation(
                 "Ãšltimo nÃºmero obtenido - Tenant: {TenantId}, PtoVta: {PuntoVenta}, Tipo: {Tipo}, Numero: {Numero}",
@@ -39459,6 +42492,26 @@ public class ArcaService : IArcaService
             _logger.LogError(ex, "Error al obtener Ãºltimo nÃºmero de comprobante");
             throw;
         }
+    }
+
+    /// <summary>
+    /// Mapea cÃ³digo ARCA (int) a enum TipoComprobante
+    /// </summary>
+    private static Domain.Enums.TipoComprobante? MapearCodigoArcaATipoComprobante(int codigoArca)
+    {
+        return codigoArca switch
+        {
+            1 => Domain.Enums.TipoComprobante.FA,    // Factura A
+            6 => Domain.Enums.TipoComprobante.FB,    // Factura B
+            11 => Domain.Enums.TipoComprobante.FC,   // Factura C
+            2 => Domain.Enums.TipoComprobante.NDA,   // Nota de DÃ©bito A
+            7 => Domain.Enums.TipoComprobante.NDB,   // Nota de DÃ©bito B
+            12 => Domain.Enums.TipoComprobante.NDC,  // Nota de DÃ©bito C
+            3 => Domain.Enums.TipoComprobante.NCA,   // Nota de CrÃ©dito A
+            8 => Domain.Enums.TipoComprobante.NCB,   // Nota de CrÃ©dito B
+            13 => Domain.Enums.TipoComprobante.NCC,  // Nota de CrÃ©dito C
+            _ => null
+        };
     }
 
     /// <inheritdoc />
@@ -39748,7 +42801,7 @@ public class ArcaService : IArcaService
     #endregion
 
     #region Mapeos
-
+/*
     private int MapearTipoComprobanteACodigoAfip(string tipoComprobante)
     {
         return tipoComprobante switch
@@ -39768,7 +42821,7 @@ public class ArcaService : IArcaService
             _ => throw new ArgumentException($"Tipo de comprobante no vÃ¡lido: {tipoComprobante}")
         };
     }
-
+*/
     #endregion
 }
 
@@ -39793,7 +42846,7 @@ public sealed class ArcaServiceStub : IArcaService
     public Task<long> ObtenerUltimoNumeroAsync(
         Guid tenantId,
         int puntoVenta,
-        string tipoComprobante,
+        int tipoComprobante,
         CancellationToken ct = default)
     {
         throw new NotImplementedException(
@@ -40667,9 +43720,32 @@ public class PdfService : IPdfService
             byte[]? qrImage = null;
             if (!string.IsNullOrEmpty(data.CAE))
             {
+
+                // âœ… Validar y parsear CUIT del emisor
+                var cuitEmisor = 0L;
+                if (!string.IsNullOrWhiteSpace(data.EmisorCuit))
+                {
+                    var cuitLimpio = data.EmisorCuit.Replace("-", "").Trim();
+                    if (long.TryParse(cuitLimpio, out var cuit))
+                    {
+                        cuitEmisor = cuit;
+                    }
+                }           
+
+                // âœ… Validar y parsear nÃºmero de documento del cliente
+                var numeroDocReceptor = 0L;
+                if (!string.IsNullOrWhiteSpace(data.ClienteNumeroDoc))
+                {
+                    var numeroLimpio = data.ClienteNumeroDoc.Replace("-", "").Trim();
+                    if (long.TryParse(numeroLimpio, out var numero))
+                    {
+                        numeroDocReceptor = numero;
+                    }
+                }
+
                 var qrData = new QrComprobanteData(
                     Fecha: data.Fecha,
-                    Cuit: long.Parse(data.EmisorCuit),
+                    Cuit: cuitEmisor,
                     PuntoVenta: data.PuntoVenta,
                     TipoComprobante: MapTipoComprobanteArca(data.TipoComprobante),
                     NumeroComprobante: data.Numero,
@@ -40677,7 +43753,7 @@ public class PdfService : IPdfService
                     Moneda: data.MonedaCodigo,
                     Cotizacion: data.TipoCambio,
                     TipoDocReceptor: MapTipoDocumentoArca(data.ClienteTipoDoc),
-                    NumeroDocReceptor: long.Parse(data.ClienteNumeroDoc.Replace("-", "")),
+                    NumeroDocReceptor: numeroDocReceptor,
                     CodigoAutorizacion: data.CAE
                 );
                 qrImage = _qrCodeService.GenerarImagenQr(qrData.ToString());
@@ -44923,6 +47999,7 @@ public class ReportesControllerTests : IntegrationTestBase
         // Assert
         response.Should().NotBeNull();
         var currentMonth = response!.Meses.FirstOrDefault(m => m.Mes == DateTime.Today.Month);
+
         currentMonth.Should().NotBeNull();
         currentMonth!.CantidadFacturas.Should().Be(2);
         currentMonth.TotalFacturado.Should().Be(30000);

@@ -16,18 +16,18 @@ public class TenantService : ITenantService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
-    private readonly IMapper _mapper;
+    private readonly IStorageService _fileStorage;  // ✅ Inyectar servicio
     private readonly ILogger<TenantService> _logger;
 
     public TenantService(
         IUnitOfWork unitOfWork,
         ICurrentUserService currentUser,
-        IMapper mapper,
+        IStorageService fileStorage,
         ILogger<TenantService> logger)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
-        _mapper = mapper;
+        _fileStorage = fileStorage;
         _logger = logger;
     }
 
@@ -55,6 +55,7 @@ public class TenantService : ITenantService
             Telefono = tenant.Telefono,
             FechaInicioActividades = tenant.FechaInicioActividades,
             Logo = tenant.Logo,
+            MonedaDefaultId = tenant.MonedaDefaultId,
             Plan = tenant.Plan != null
                 ? new PlanInfoDto(
                     tenant.Plan.Id,
@@ -91,7 +92,12 @@ public class TenantService : ITenantService
         tenant.CodigoPostal = request.CodigoPostal;
         tenant.Email = request.Email;
         tenant.Telefono = request.Telefono;
-        tenant.Logo = request.Logo;
+        tenant.FechaInicioActividades = request.FechaInicioActividades;
+//        tenant.Logo = request.Logo;
+        tenant.MonedaDefaultId = request.MonedaDefaultId;
+
+        await ProcessLogoAsync(tenant, request.Logo, ct);
+
         tenant.UpdatedAt = DateTime.UtcNow;
         tenant.UpdatedBy = _currentUser.UserId;
 
@@ -102,6 +108,75 @@ public class TenantService : ITenantService
 
         return await GetCurrentAsync(ct);
     }
+
+    /// <summary>
+    /// Procesa el logo: elimina anterior, guarda nuevo si viene Base64
+    /// </summary>
+    private async Task ProcessLogoAsync(Tenant tenant, string? logoData, CancellationToken ct)
+    {
+        // Caso 1: null o vacío → Eliminar logo
+        if (string.IsNullOrWhiteSpace(logoData))
+        {
+            if (!string.IsNullOrWhiteSpace(tenant.Logo))
+            {
+                await _fileStorage.EliminarArchivoAsync(tenant.Logo, ct);
+                tenant.Logo = null;
+                _logger.LogInformation("Logo eliminado para tenant {TenantId}", tenant.Id);
+            }
+            return;
+        }
+
+        // Caso 2: Es Base64 (empieza con "data:image/")
+        if (logoData.StartsWith("data:image/"))
+        {
+            try
+            {
+                // Parsear Base64
+                var base64Data = logoData.Split(',')[1];
+                var bytes = Convert.FromBase64String(base64Data);
+
+                // Detectar extensión desde el MIME type
+                var mimeType = logoData.Substring(5, logoData.IndexOf(';') - 5); // "image/png"
+                var extension = mimeType.Split('/')[1]; // "png"
+                extension = $".{extension}";
+
+                // Validar tamaño (máximo 2MB)
+                if (bytes.Length > 2 * 1024 * 1024)
+                {
+                    throw new InvalidOperationException("El logo no puede superar 2MB");
+                }
+
+                // Eliminar logo anterior si existe
+                if (!string.IsNullOrWhiteSpace(tenant.Logo))
+                {
+                    await _fileStorage.EliminarArchivoAsync(tenant.Logo, ct);
+                }
+
+                // Guardar nuevo logo
+                var logoUrl = await _fileStorage.GuardarLogoAsync(tenant.Id, bytes, extension, ct);
+                tenant.Logo = logoUrl;
+
+                _logger.LogInformation(
+                    "Logo guardado para tenant {TenantId}: {Size} bytes, URL: {Url}", 
+                    tenant.Id, bytes.Length, logoUrl);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error procesando logo Base64 para tenant {TenantId}", tenant.Id);
+                throw new InvalidOperationException("Error procesando el logo", ex);
+            }
+        }
+        // Caso 3: Es URL (ya guardado anteriormente) → No hacer nada
+        else if (logoData.StartsWith("http://") || logoData.StartsWith("https://") || logoData.StartsWith("/"))
+        {
+            // Ya es una URL válida, mantener
+            _logger.LogDebug("Logo ya guardado, manteniendo URL: {Url}", logoData);
+        }
+        else
+        {
+            throw new InvalidOperationException("Formato de logo inválido. Debe ser Base64 o URL");
+        }
+    }    
 
     /// <inheritdoc />
     public async Task<PlanLimit> GetPlanAsync(Guid tenantId, CancellationToken ct = default)
@@ -134,7 +209,8 @@ public class TenantService : ITenantService
         var puntosVentaUsados = await _unitOfWork.PuntosVenta.CountByTenantAsync(tenantId, ct);
         var usuariosUsados = await _unitOfWork.Users.CountByTenantAsync(tenantId, ct);
 
-        var inicioMes = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
+        var inicioMes = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+
         var facturasUsadas = await _unitOfWork.Comprobantes.CountByTenantMesAsync(tenantId, inicioMes, ct);
 
         return new LimitesPlanDto
@@ -188,7 +264,8 @@ public class TenantService : ITenantService
         }
 
         // Contar comprobantes del mes actual
-        var inicioMes = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
+        var inicioMes = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        
         var count = await _unitOfWork.Comprobantes.CountByTenantMesAsync(tenantId, inicioMes, ct);
         return count < tenant.Plan.MaxFacturasMes;
     }

@@ -1,0 +1,1540 @@
+HolBill
+
+Sistema de Facturación Electrónica
+
+**Diseño Técnico Frontend**
+
+*Ecosistema HolSoft*
+
+  ---------------------- ------------------------------------------------
+  **Versión:**           1.0
+
+  **Fecha:**             Diciembre 2025
+
+  **Estado:**            Borrador inicial
+
+  **Documentos           Arquitectura del Sistema v1.0, Diseño Funcional
+  relacionados:**        v1.0, Especificación APIs v1.0
+  ---------------------- ------------------------------------------------
+
+1\. Introducción
+
+1.1 Propósito
+
+Este documento detalla el diseño técnico del frontend de HolBill,
+especificando la estructura de módulos, componentes, servicios y
+patrones de implementación. Sirve como guía para el desarrollo en
+Angular.
+
+1.2 Stack tecnológico
+
+  -----------------------------------------------------------------------
+  **Componente**          **Tecnología**          **Versión**
+  ----------------------- ----------------------- -----------------------
+  Framework               Angular                 18+
+
+  Lenguaje                TypeScript              5.x
+
+  UI Components           Angular Material        18+
+
+  Estado                  Angular Signals +       \-
+                          Services                
+
+  HTTP Client             HttpClient (Angular)    \-
+
+  Formularios             Reactive Forms          \-
+
+  Internacionalización    \@ngx-translate/core    15+
+
+  Testing                 Jasmine + Karma         \-
+
+  E2E Testing             Cypress                 13+
+  -----------------------------------------------------------------------
+
+2\. Estructura del Proyecto
+
+2.1 Organización de carpetas
+
+> holbill-web/
+>
+> ├── src/
+>
+> │ ├── app/
+>
+> │ │ ├── core/ \# Servicios singleton, guards, interceptors
+>
+> │ │ │ ├── services/
+>
+> │ │ │ │ ├── auth.service.ts
+>
+> │ │ │ │ ├── api.service.ts
+>
+> │ │ │ │ ├── storage.service.ts
+>
+> │ │ │ │ └── toast.service.ts
+>
+> │ │ │ ├── guards/
+>
+> │ │ │ │ ├── auth.guard.ts
+>
+> │ │ │ │ └── role.guard.ts
+>
+> │ │ │ ├── interceptors/
+>
+> │ │ │ │ ├── auth.interceptor.ts
+>
+> │ │ │ │ ├── error.interceptor.ts
+>
+> │ │ │ │ └── loading.interceptor.ts
+>
+> │ │ │ └── models/
+>
+> │ │ │ ├── user.model.ts
+>
+> │ │ │ ├── tenant.model.ts
+>
+> │ │ │ └── api-response.model.ts
+>
+> │ │ │
+>
+> │ │ ├── shared/ \# Componentes y utilidades reutilizables
+>
+> │ │ │ ├── components/
+>
+> │ │ │ │ ├── confirm-dialog/
+>
+> │ │ │ │ ├── loading-spinner/
+>
+> │ │ │ │ ├── pagination/
+>
+> │ │ │ │ ├── search-input/
+>
+> │ │ │ │ └── empty-state/
+>
+> │ │ │ ├── directives/
+>
+> │ │ │ │ └── autofocus.directive.ts
+>
+> │ │ │ ├── pipes/
+>
+> │ │ │ │ ├── currency-ar.pipe.ts
+>
+> │ │ │ │ └── cuit-format.pipe.ts
+>
+> │ │ │ └── shared.module.ts
+>
+> │ │ │
+>
+> │ │ ├── features/ \# Módulos funcionales (lazy loaded)
+>
+> │ │ │ ├── auth/
+>
+> │ │ │ ├── dashboard/
+>
+> │ │ │ ├── clientes/
+>
+> │ │ │ ├── productos/
+>
+> │ │ │ ├── comprobantes/
+>
+> │ │ │ ├── reportes/
+>
+> │ │ │ └── configuracion/
+>
+> │ │ │
+>
+> │ │ ├── layout/ \# Componentes de layout
+>
+> │ │ │ ├── main-layout/
+>
+> │ │ │ ├── sidebar/
+>
+> │ │ │ └── header/
+>
+> │ │ │
+>
+> │ │ ├── app.component.ts
+>
+> │ │ ├── app.config.ts
+>
+> │ │ └── app.routes.ts
+>
+> │ │
+>
+> │ ├── assets/
+>
+> │ │ ├── i18n/
+>
+> │ │ │ └── es.json
+>
+> │ │ ├── images/
+>
+> │ │ └── icons/
+>
+> │ │
+>
+> │ ├── environments/
+>
+> │ │ ├── environment.ts
+>
+> │ │ └── environment.prod.ts
+>
+> │ │
+>
+> │ └── styles/
+>
+> │ ├── \_variables.scss
+>
+> │ ├── \_mixins.scss
+>
+> │ └── styles.scss
+>
+> │
+>
+> ├── angular.json
+>
+> ├── package.json
+>
+> └── tsconfig.json
+
+3\. Módulos Funcionales (Features)
+
+3.1 Estructura de un módulo feature
+
+Cada módulo funcional sigue la misma estructura interna:
+
+> features/clientes/
+>
+> ├── components/
+>
+> │ ├── cliente-list/
+>
+> │ │ ├── cliente-list.component.ts
+>
+> │ │ ├── cliente-list.component.html
+>
+> │ │ └── cliente-list.component.scss
+>
+> │ ├── cliente-form/
+>
+> │ │ ├── cliente-form.component.ts
+>
+> │ │ ├── cliente-form.component.html
+>
+> │ │ └── cliente-form.component.scss
+>
+> │ └── cliente-detail/
+>
+> ├── services/
+>
+> │ └── cliente.service.ts
+>
+> ├── models/
+>
+> │ ├── cliente.model.ts
+>
+> │ └── cliente-request.model.ts
+>
+> ├── clientes.routes.ts
+>
+> └── index.ts
+
+3.2 Descripción de módulos
+
+  ------------------------------------------------------------------------------
+  **Módulo**              **Ruta**                **Componentes principales**
+  ----------------------- ----------------------- ------------------------------
+  auth                    /auth/\*                LoginComponent,
+                                                  RegisterComponent,
+                                                  ForgotPasswordComponent,
+                                                  ResetPasswordComponent
+
+  dashboard               /dashboard              DashboardComponent,
+                                                  ResumenMesComponent,
+                                                  UltimasFacturasComponent
+
+  clientes                /clientes/\*            ClienteListComponent,
+                                                  ClienteFormComponent,
+                                                  ClienteDetailComponent
+
+  productos               /productos/\*           ProductoListComponent,
+                                                  ProductoFormComponent,
+                                                  DescuentosComponent
+
+  comprobantes            /comprobantes/\*        ComprobanteListComponent,
+                                                  ComprobanteNewComponent,
+                                                  ComprobanteDetailComponent
+
+  reportes                /reportes/\*            FacturacionMensualComponent,
+                                                  DashboardReportComponent
+
+  configuracion           /configuracion/\*       PerfilComponent,
+                                                  DatosFiscalesComponent,
+                                                  PuntosVentaComponent
+  ------------------------------------------------------------------------------
+
+4\. Configuración de Rutas
+
+4.1 Rutas principales (app.routes.ts)
+
+> import { Routes } from \'@angular/router\';
+>
+> import { authGuard } from \'./core/guards/auth.guard\';
+>
+> import { MainLayoutComponent } from
+> \'./layout/main-layout/main-layout.component\';
+>
+> export const routes: Routes = \[
+>
+> {
+>
+> path: \'auth\',
+>
+> loadChildren: () =\> import(\'./features/auth/auth.routes\').then(m
+> =\> m.AUTH_ROUTES)
+>
+> },
+>
+> {
+>
+> path: \'\',
+>
+> component: MainLayoutComponent,
+>
+> canActivate: \[authGuard\],
+>
+> children: \[
+>
+> { path: \'\', redirectTo: \'dashboard\', pathMatch: \'full\' },
+>
+> {
+>
+> path: \'dashboard\',
+>
+> loadChildren: () =\>
+> import(\'./features/dashboard/dashboard.routes\').then(m =\>
+> m.DASHBOARD_ROUTES)
+>
+> },
+>
+> {
+>
+> path: \'clientes\',
+>
+> loadChildren: () =\>
+> import(\'./features/clientes/clientes.routes\').then(m =\>
+> m.CLIENTES_ROUTES)
+>
+> },
+>
+> {
+>
+> path: \'productos\',
+>
+> loadChildren: () =\>
+> import(\'./features/productos/productos.routes\').then(m =\>
+> m.PRODUCTOS_ROUTES)
+>
+> },
+>
+> {
+>
+> path: \'comprobantes\',
+>
+> loadChildren: () =\>
+> import(\'./features/comprobantes/comprobantes.routes\').then(m =\>
+> m.COMPROBANTES_ROUTES)
+>
+> },
+>
+> {
+>
+> path: \'reportes\',
+>
+> loadChildren: () =\>
+> import(\'./features/reportes/reportes.routes\').then(m =\>
+> m.REPORTES_ROUTES)
+>
+> },
+>
+> {
+>
+> path: \'configuracion\',
+>
+> loadChildren: () =\>
+> import(\'./features/configuracion/configuracion.routes\').then(m =\>
+> m.CONFIG_ROUTES)
+>
+> }
+>
+> \]
+>
+> },
+>
+> { path: \'\*\*\', redirectTo: \'dashboard\' }
+>
+> \];
+
+4.2 Rutas de un módulo (clientes.routes.ts)
+
+> import { Routes } from \'@angular/router\';
+>
+> export const CLIENTES_ROUTES: Routes = \[
+>
+> {
+>
+> path: \'\',
+>
+> loadComponent: () =\>
+> import(\'./components/cliente-list/cliente-list.component\')
+>
+> .then(m =\> m.ClienteListComponent)
+>
+> },
+>
+> {
+>
+> path: \'nuevo\',
+>
+> loadComponent: () =\>
+> import(\'./components/cliente-form/cliente-form.component\')
+>
+> .then(m =\> m.ClienteFormComponent)
+>
+> },
+>
+> {
+>
+> path: \':id/editar\',
+>
+> loadComponent: () =\>
+> import(\'./components/cliente-form/cliente-form.component\')
+>
+> .then(m =\> m.ClienteFormComponent)
+>
+> },
+>
+> {
+>
+> path: \':id\',
+>
+> loadComponent: () =\>
+> import(\'./components/cliente-detail/cliente-detail.component\')
+>
+> .then(m =\> m.ClienteDetailComponent)
+>
+> }
+>
+> \];
+
+5\. Servicios Core
+
+5.1 ApiService
+
+Servicio base para comunicación HTTP con el backend:
+
+> import { Injectable, inject } from \'@angular/core\';
+>
+> import { HttpClient, HttpParams } from \'@angular/common/http\';
+>
+> import { Observable } from \'rxjs\';
+>
+> import { environment } from \'../../../environments/environment\';
+>
+> \@Injectable({ providedIn: \'root\' })
+>
+> export class ApiService {
+>
+> private http = inject(HttpClient);
+>
+> private baseUrl = environment.apiUrl;
+>
+> get\<T\>(path: string, params?: Record\<string, any\>):
+> Observable\<T\> {
+>
+> let httpParams = new HttpParams();
+>
+> if (params) {
+>
+> Object.keys(params).forEach(key =\> {
+>
+> if (params\[key\] !== null && params\[key\] !== undefined) {
+>
+> httpParams = httpParams.set(key, params\[key\]);
+>
+> }
+>
+> });
+>
+> }
+>
+> return this.http.get\<T\>(\`\${this.baseUrl}\${path}\`, { params:
+> httpParams });
+>
+> }
+>
+> post\<T\>(path: string, body: any): Observable\<T\> {
+>
+> return this.http.post\<T\>(\`\${this.baseUrl}\${path}\`, body);
+>
+> }
+>
+> put\<T\>(path: string, body: any): Observable\<T\> {
+>
+> return this.http.put\<T\>(\`\${this.baseUrl}\${path}\`, body);
+>
+> }
+>
+> patch\<T\>(path: string, body?: any): Observable\<T\> {
+>
+> return this.http.patch\<T\>(\`\${this.baseUrl}\${path}\`, body);
+>
+> }
+>
+> delete\<T\>(path: string): Observable\<T\> {
+>
+> return this.http.delete\<T\>(\`\${this.baseUrl}\${path}\`);
+>
+> }
+>
+> download(path: string): Observable\<Blob\> {
+>
+> return this.http.get(\`\${this.baseUrl}\${path}\`, { responseType:
+> \'blob\' });
+>
+> }
+>
+> }
+
+5.2 AuthService
+
+> import { Injectable, inject, signal, computed } from
+> \'@angular/core\';
+>
+> import { Router } from \'@angular/router\';
+>
+> import { Observable, tap } from \'rxjs\';
+>
+> import { ApiService } from \'./api.service\';
+>
+> import { StorageService } from \'./storage.service\';
+>
+> export interface User {
+>
+> id: string;
+>
+> email: string;
+>
+> nombre: string;
+>
+> rol: string;
+>
+> }
+>
+> export interface AuthResponse {
+>
+> accessToken: string;
+>
+> refreshToken: string;
+>
+> expiresIn: number;
+>
+> user: User;
+>
+> tenant: { id: string; razonSocial: string; plan: string };
+>
+> }
+>
+> \@Injectable({ providedIn: \'root\' })
+>
+> export class AuthService {
+>
+> private api = inject(ApiService);
+>
+> private storage = inject(StorageService);
+>
+> private router = inject(Router);
+>
+> private currentUser = signal\<User \| null\>(null);
+>
+> private currentTenant = signal\<any\>(null);
+>
+> user = computed(() =\> this.currentUser());
+>
+> tenant = computed(() =\> this.currentTenant());
+>
+> isAuthenticated = computed(() =\> !!this.currentUser());
+>
+> constructor() {
+>
+> this.loadUserFromStorage();
+>
+> }
+>
+> login(email: string, password: string): Observable\<AuthResponse\> {
+>
+> return this.api.post\<AuthResponse\>(\'/auth/login\', { email,
+> password })
+>
+> .pipe(tap(res =\> this.handleAuthResponse(res)));
+>
+> }
+>
+> register(data: any): Observable\<any\> {
+>
+> return this.api.post(\'/auth/register\', data);
+>
+> }
+>
+> logout(): void {
+>
+> this.storage.clear();
+>
+> this.currentUser.set(null);
+>
+> this.currentTenant.set(null);
+>
+> this.router.navigate(\[\'/auth/login\'\]);
+>
+> }
+>
+> refreshToken(): Observable\<AuthResponse\> {
+>
+> const refreshToken = this.storage.get(\'refreshToken\');
+>
+> return this.api.post\<AuthResponse\>(\'/auth/refresh\', { refreshToken
+> })
+>
+> .pipe(tap(res =\> this.handleAuthResponse(res)));
+>
+> }
+>
+> getAccessToken(): string \| null {
+>
+> return this.storage.get(\'accessToken\');
+>
+> }
+>
+> private handleAuthResponse(res: AuthResponse): void {
+>
+> this.storage.set(\'accessToken\', res.accessToken);
+>
+> this.storage.set(\'refreshToken\', res.refreshToken);
+>
+> this.storage.set(\'user\', JSON.stringify(res.user));
+>
+> this.storage.set(\'tenant\', JSON.stringify(res.tenant));
+>
+> this.currentUser.set(res.user);
+>
+> this.currentTenant.set(res.tenant);
+>
+> }
+>
+> private loadUserFromStorage(): void {
+>
+> const userJson = this.storage.get(\'user\');
+>
+> const tenantJson = this.storage.get(\'tenant\');
+>
+> if (userJson) this.currentUser.set(JSON.parse(userJson));
+>
+> if (tenantJson) this.currentTenant.set(JSON.parse(tenantJson));
+>
+> }
+>
+> }
+
+6\. Interceptors
+
+6.1 Auth Interceptor
+
+> import { HttpInterceptorFn, HttpErrorResponse } from
+> \'@angular/common/http\';
+>
+> import { inject } from \'@angular/core\';
+>
+> import { catchError, switchMap, throwError } from \'rxjs\';
+>
+> import { AuthService } from \'../services/auth.service\';
+>
+> export const authInterceptor: HttpInterceptorFn = (req, next) =\> {
+>
+> const authService = inject(AuthService);
+>
+> const token = authService.getAccessToken();
+>
+> // No agregar token a rutas de auth
+>
+> if (req.url.includes(\'/auth/\')) {
+>
+> return next(req);
+>
+> }
+>
+> if (token) {
+>
+> req = req.clone({
+>
+> setHeaders: { Authorization: \`Bearer \${token}\` }
+>
+> });
+>
+> }
+>
+> return next(req).pipe(
+>
+> catchError((error: HttpErrorResponse) =\> {
+>
+> if (error.status === 401 && !req.url.includes(\'/auth/refresh\')) {
+>
+> return authService.refreshToken().pipe(
+>
+> switchMap(() =\> {
+>
+> const newToken = authService.getAccessToken();
+>
+> const newReq = req.clone({
+>
+> setHeaders: { Authorization: \`Bearer \${newToken}\` }
+>
+> });
+>
+> return next(newReq);
+>
+> }),
+>
+> catchError(() =\> {
+>
+> authService.logout();
+>
+> return throwError(() =\> error);
+>
+> })
+>
+> );
+>
+> }
+>
+> return throwError(() =\> error);
+>
+> })
+>
+> );
+>
+> };
+
+6.2 Error Interceptor
+
+> import { HttpInterceptorFn, HttpErrorResponse } from
+> \'@angular/common/http\';
+>
+> import { inject } from \'@angular/core\';
+>
+> import { catchError, throwError } from \'rxjs\';
+>
+> import { ToastService } from \'../services/toast.service\';
+>
+> export const errorInterceptor: HttpInterceptorFn = (req, next) =\> {
+>
+> const toast = inject(ToastService);
+>
+> return next(req).pipe(
+>
+> catchError((error: HttpErrorResponse) =\> {
+>
+> let message = \'Error inesperado\';
+>
+> if (error.error?.error?.message) {
+>
+> message = error.error.error.message;
+>
+> } else if (error.status === 0) {
+>
+> message = \'No se pudo conectar con el servidor\';
+>
+> } else if (error.status === 403) {
+>
+> message = \'No tiene permisos para realizar esta acción\';
+>
+> } else if (error.status === 404) {
+>
+> message = \'Recurso no encontrado\';
+>
+> } else if (error.status \>= 500) {
+>
+> message = \'Error interno del servidor\';
+>
+> }
+>
+> toast.error(message);
+>
+> return throwError(() =\> error);
+>
+> })
+>
+> );
+>
+> };
+
+6.3 Configuración de Interceptors
+
+> // app.config.ts
+>
+> import { ApplicationConfig, provideZoneChangeDetection } from
+> \'@angular/core\';
+>
+> import { provideRouter } from \'@angular/router\';
+>
+> import { provideHttpClient, withInterceptors } from
+> \'@angular/common/http\';
+>
+> import { provideAnimations } from
+> \'@angular/platform-browser/animations\';
+>
+> import { routes } from \'./app.routes\';
+>
+> import { authInterceptor } from
+> \'./core/interceptors/auth.interceptor\';
+>
+> import { errorInterceptor } from
+> \'./core/interceptors/error.interceptor\';
+>
+> import { loadingInterceptor } from
+> \'./core/interceptors/loading.interceptor\';
+>
+> export const appConfig: ApplicationConfig = {
+>
+> providers: \[
+>
+> provideZoneChangeDetection({ eventCoalescing: true }),
+>
+> provideRouter(routes),
+>
+> provideHttpClient(
+>
+> withInterceptors(\[authInterceptor, errorInterceptor,
+> loadingInterceptor\])
+>
+> ),
+>
+> provideAnimations()
+>
+> \]
+>
+> };
+
+7\. Patrones de Componentes
+
+7.1 Componente de listado con filtros
+
+> \@Component({
+>
+> selector: \'app-cliente-list\',
+>
+> standalone: true,
+>
+> imports: \[CommonModule, RouterModule, MatTableModule,
+> MatPaginatorModule, \...\],
+>
+> templateUrl: \'./cliente-list.component.html\'
+>
+> })
+>
+> export class ClienteListComponent implements OnInit {
+>
+> private clienteService = inject(ClienteService);
+>
+> private router = inject(Router);
+>
+> // Signals para estado reactivo
+>
+> clientes = signal\<Cliente\[\]\>(\[\]);
+>
+> loading = signal(false);
+>
+> pagination = signal\<PaginationInfo\>({ page: 1, pageSize: 20,
+> totalPages: 0, totalCount: 0 });
+>
+> // Filtros
+>
+> searchControl = new FormControl(\'\');
+>
+> condicionIvaControl = new FormControl(\'\');
+>
+> isActiveControl = new FormControl\<boolean \| null\>(null);
+>
+> condicionesIva = CONDICIONES_IVA;
+>
+> displayedColumns = \[\'documento\', \'razonSocial\', \'condicionIva\',
+> \'email\', \'acciones\'\];
+>
+> ngOnInit(): void {
+>
+> this.loadClientes();
+>
+> this.setupFilterListeners();
+>
+> }
+>
+> private setupFilterListeners(): void {
+>
+> merge(
+>
+> this.searchControl.valueChanges.pipe(debounceTime(400)),
+>
+> this.condicionIvaControl.valueChanges,
+>
+> this.isActiveControl.valueChanges
+>
+> ).subscribe(() =\> this.loadClientes());
+>
+> }
+>
+> loadClientes(page = 1): void {
+>
+> this.loading.set(true);
+>
+> const params = {
+>
+> search: this.searchControl.value \|\| undefined,
+>
+> condicionIva: this.condicionIvaControl.value \|\| undefined,
+>
+> isActive: this.isActiveControl.value ?? undefined,
+>
+> page,
+>
+> pageSize: this.pagination().pageSize
+>
+> };
+>
+> this.clienteService.getAll(params).subscribe({
+>
+> next: (res) =\> {
+>
+> this.clientes.set(res.data);
+>
+> this.pagination.set(res.pagination);
+>
+> this.loading.set(false);
+>
+> },
+>
+> error: () =\> this.loading.set(false)
+>
+> });
+>
+> }
+>
+> onPageChange(event: PageEvent): void {
+>
+> this.loadClientes(event.pageIndex + 1);
+>
+> }
+>
+> onCreate(): void {
+>
+> this.router.navigate(\[\'/clientes/nuevo\'\]);
+>
+> }
+>
+> onEdit(cliente: Cliente): void {
+>
+> this.router.navigate(\[\'/clientes\', cliente.id, \'editar\'\]);
+>
+> }
+>
+> onToggleActive(cliente: Cliente): void {
+>
+> this.clienteService.toggleActive(cliente.id).subscribe(() =\> {
+>
+> this.loadClientes(this.pagination().page);
+>
+> });
+>
+> }
+>
+> }
+
+7.2 Componente de formulario
+
+> \@Component({
+>
+> selector: \'app-cliente-form\',
+>
+> standalone: true,
+>
+> imports: \[CommonModule, ReactiveFormsModule, MatInputModule,
+> MatSelectModule, \...\],
+>
+> templateUrl: \'./cliente-form.component.html\'
+>
+> })
+>
+> export class ClienteFormComponent implements OnInit {
+>
+> private clienteService = inject(ClienteService);
+>
+> private route = inject(ActivatedRoute);
+>
+> private router = inject(Router);
+>
+> private fb = inject(FormBuilder);
+>
+> clienteId = signal\<string \| null\>(null);
+>
+> isEditMode = computed(() =\> !!this.clienteId());
+>
+> loading = signal(false);
+>
+> saving = signal(false);
+>
+> condicionesIva = CONDICIONES_IVA;
+>
+> tiposDocumento = TIPOS_DOCUMENTO;
+>
+> form = this.fb.group({
+>
+> tipoDocumento: \[\'CUIT\', Validators.required\],
+>
+> numeroDocumento: \[\'\', \[Validators.required,
+> this.documentoValidator()\]\],
+>
+> razonSocial: \[\'\', \[Validators.required,
+> Validators.maxLength(150)\]\],
+>
+> condicionIva: \[\'\', Validators.required\],
+>
+> domicilio: \[\'\', Validators.maxLength(200)\],
+>
+> localidad: \[\'\'\],
+>
+> provincia: \[\'\'\],
+>
+> codigoPostal: \[\'\'\],
+>
+> email: \[\'\', Validators.email\],
+>
+> telefono: \[\'\'\],
+>
+> descuentoPct: \[null, \[Validators.min(0), Validators.max(100)\]\],
+>
+> notas: \[\'\'\]
+>
+> });
+>
+> ngOnInit(): void {
+>
+> const id = this.route.snapshot.paramMap.get(\'id\');
+>
+> if (id) {
+>
+> this.clienteId.set(id);
+>
+> this.loadCliente(id);
+>
+> }
+>
+> }
+>
+> private loadCliente(id: string): void {
+>
+> this.loading.set(true);
+>
+> this.clienteService.getById(id).subscribe({
+>
+> next: (cliente) =\> {
+>
+> this.form.patchValue(cliente);
+>
+> this.loading.set(false);
+>
+> },
+>
+> error: () =\> this.router.navigate(\[\'/clientes\'\])
+>
+> });
+>
+> }
+>
+> onSubmit(): void {
+>
+> if (this.form.invalid) {
+>
+> this.form.markAllAsTouched();
+>
+> return;
+>
+> }
+>
+> this.saving.set(true);
+>
+> const data = this.form.getRawValue();
+>
+> const operation = this.isEditMode()
+>
+> ? this.clienteService.update(this.clienteId()!, data)
+>
+> : this.clienteService.create(data);
+>
+> operation.subscribe({
+>
+> next: () =\> {
+>
+> this.router.navigate(\[\'/clientes\'\]);
+>
+> },
+>
+> error: () =\> this.saving.set(false)
+>
+> });
+>
+> }
+>
+> private documentoValidator(): ValidatorFn {
+>
+> return (control: AbstractControl) =\> {
+>
+> const tipo = this.form?.get(\'tipoDocumento\')?.value;
+>
+> const numero = control.value;
+>
+> if (!numero) return null;
+>
+> if ((tipo === \'CUIT\' \|\| tipo === \'CUIL\') &&
+> !this.validarCuit(numero)) {
+>
+> return { invalidCuit: true };
+>
+> }
+>
+> return null;
+>
+> };
+>
+> }
+>
+> private validarCuit(cuit: string): boolean {
+>
+> // Implementar validación de CUIT
+>
+> if (!/\^\\d{11}\$/.test(cuit)) return false;
+>
+> const mult = \[5, 4, 3, 2, 7, 6, 5, 4, 3, 2\];
+>
+> let sum = 0;
+>
+> for (let i = 0; i \< 10; i++) {
+>
+> sum += parseInt(cuit\[i\]) \* mult\[i\];
+>
+> }
+>
+> let checkDigit = 11 - (sum % 11);
+>
+> if (checkDigit === 11) checkDigit = 0;
+>
+> if (checkDigit === 10) return false;
+>
+> return checkDigit === parseInt(cuit\[10\]);
+>
+> }
+>
+> }
+
+8\. Servicios de Feature
+
+8.1 Ejemplo: ClienteService
+
+> import { Injectable, inject } from \'@angular/core\';
+>
+> import { Observable } from \'rxjs\';
+>
+> import { ApiService } from \'../../../core/services/api.service\';
+>
+> import { Cliente, CreateClienteRequest, ClienteFilterParams } from
+> \'../models/cliente.model\';
+>
+> import { PaginatedResponse } from
+> \'../../../core/models/api-response.model\';
+>
+> \@Injectable({ providedIn: \'root\' })
+>
+> export class ClienteService {
+>
+> private api = inject(ApiService);
+>
+> private basePath = \'/clientes\';
+>
+> getAll(params?: ClienteFilterParams):
+> Observable\<PaginatedResponse\<Cliente\>\> {
+>
+> return this.api.get\<PaginatedResponse\<Cliente\>\>(this.basePath,
+> params);
+>
+> }
+>
+> getById(id: string): Observable\<Cliente\> {
+>
+> return this.api.get\<Cliente\>(\`\${this.basePath}/\${id}\`);
+>
+> }
+>
+> create(data: CreateClienteRequest): Observable\<Cliente\> {
+>
+> return this.api.post\<Cliente\>(this.basePath, data);
+>
+> }
+>
+> update(id: string, data: CreateClienteRequest): Observable\<Cliente\>
+> {
+>
+> return this.api.put\<Cliente\>(\`\${this.basePath}/\${id}\`, data);
+>
+> }
+>
+> toggleActive(id: string): Observable\<{ id: string; isActive: boolean
+> }\> {
+>
+> return this.api.patch(\`\${this.basePath}/\${id}/toggle-active\`);
+>
+> }
+>
+> delete(id: string): Observable\<void\> {
+>
+> return this.api.delete(\`\${this.basePath}/\${id}\`);
+>
+> }
+>
+> search(term: string): Observable\<Cliente\[\]\> {
+>
+> return this.api.get\<PaginatedResponse\<Cliente\>\>(this.basePath, {
+> search: term, pageSize: 10 })
+>
+> .pipe(map(res =\> res.data));
+>
+> }
+>
+> }
+
+8.2 Modelos TypeScript
+
+> // cliente.model.ts
+>
+> export interface Cliente {
+>
+> id: string;
+>
+> tipoDocumento: string;
+>
+> numeroDocumento: string;
+>
+> razonSocial: string;
+>
+> condicionIva: string;
+>
+> domicilio?: string;
+>
+> localidad?: string;
+>
+> provincia?: string;
+>
+> codigoPostal?: string;
+>
+> email?: string;
+>
+> telefono?: string;
+>
+> descuentoPct?: number;
+>
+> notas?: string;
+>
+> isActive: boolean;
+>
+> createdAt: string;
+>
+> updatedAt?: string;
+>
+> }
+>
+> export interface CreateClienteRequest {
+>
+> tipoDocumento: string;
+>
+> numeroDocumento: string;
+>
+> razonSocial: string;
+>
+> condicionIva: string;
+>
+> domicilio?: string;
+>
+> localidad?: string;
+>
+> provincia?: string;
+>
+> codigoPostal?: string;
+>
+> email?: string;
+>
+> telefono?: string;
+>
+> descuentoPct?: number;
+>
+> notas?: string;
+>
+> }
+>
+> export interface ClienteFilterParams {
+>
+> search?: string;
+>
+> condicionIva?: string;
+>
+> isActive?: boolean;
+>
+> page?: number;
+>
+> pageSize?: number;
+>
+> }
+
+9\. Internacionalización (i18n)
+
+9.1 Configuración de ngx-translate
+
+> // app.config.ts - agregar provider
+>
+> import { TranslateModule, TranslateLoader } from
+> \'@ngx-translate/core\';
+>
+> import { TranslateHttpLoader } from \'@ngx-translate/http-loader\';
+>
+> import { HttpClient } from \'@angular/common/http\';
+>
+> export function HttpLoaderFactory(http: HttpClient) {
+>
+> return new TranslateHttpLoader(http, \'./assets/i18n/\', \'.json\');
+>
+> }
+>
+> // En providers:
+>
+> importProvidersFrom(
+>
+> TranslateModule.forRoot({
+>
+> defaultLanguage: \'es\',
+>
+> loader: {
+>
+> provide: TranslateLoader,
+>
+> useFactory: HttpLoaderFactory,
+>
+> deps: \[HttpClient\]
+>
+> }
+>
+> })
+>
+> )
+
+9.2 Archivo de traducciones (es.json)
+
+> {
+>
+> \"common\": {
+>
+> \"save\": \"Guardar\",
+>
+> \"cancel\": \"Cancelar\",
+>
+> \"delete\": \"Eliminar\",
+>
+> \"edit\": \"Editar\",
+>
+> \"search\": \"Buscar\",
+>
+> \"loading\": \"Cargando\...\",
+>
+> \"confirm\": \"Confirmar\",
+>
+> \"actions\": \"Acciones\"
+>
+> },
+>
+> \"clientes\": {
+>
+> \"title\": \"Clientes\",
+>
+> \"new\": \"Nuevo Cliente\",
+>
+> \"edit\": \"Editar Cliente\",
+>
+> \"fields\": {
+>
+> \"tipoDocumento\": \"Tipo de Documento\",
+>
+> \"numeroDocumento\": \"Número de Documento\",
+>
+> \"razonSocial\": \"Razón Social\",
+>
+> \"condicionIva\": \"Condición IVA\"
+>
+> },
+>
+> \"messages\": {
+>
+> \"created\": \"Cliente creado correctamente\",
+>
+> \"updated\": \"Cliente actualizado correctamente\",
+>
+> \"deleted\": \"Cliente eliminado correctamente\"
+>
+> }
+>
+> },
+>
+> \"errors\": {
+>
+> \"required\": \"Este campo es requerido\",
+>
+> \"invalidEmail\": \"Email inválido\",
+>
+> \"invalidCuit\": \"CUIT/CUIL inválido\"
+>
+> }
+>
+> }
+
+9.3 Uso en templates
+
+> \<!\-- En HTML \--\>
+>
+> \<h1\>{{ \"clientes.title\" \| translate }}\</h1\>
+>
+> \<mat-label\>{{ \"clientes.fields.razonSocial\" \| translate
+> }}\</mat-label\>
+>
+> \@if (form.get(\"razonSocial\")?.hasError(\"required\")) {
+>
+> \<mat-error\>{{ \"errors.required\" \| translate }}\</mat-error\>
+>
+> }
+
+10\. Constantes y Catálogos
+
+10.1 Definición de constantes
+
+> // shared/constants/catalogos.ts
+>
+> export const CONDICIONES_IVA = \[
+>
+> { codigo: \'RI\', descripcion: \'Responsable Inscripto\' },
+>
+> { codigo: \'MO\', descripcion: \'Monotributista\' },
+>
+> { codigo: \'CF\', descripcion: \'Consumidor Final\' },
+>
+> { codigo: \'EX\', descripcion: \'Exento\' },
+>
+> { codigo: \'NR\', descripcion: \'No Responsable\' }
+>
+> \];
+>
+> export const TIPOS_DOCUMENTO = \[
+>
+> { codigo: \'CUIT\', descripcion: \'CUIT\', longitud: 11 },
+>
+> { codigo: \'CUIL\', descripcion: \'CUIL\', longitud: 11 },
+>
+> { codigo: \'DNI\', descripcion: \'DNI\', longitud: 8 }
+>
+> \];
+>
+> export const UNIDADES_MEDIDA = \[
+>
+> { codigo: \'UN\', descripcion: \'Unidad\' },
+>
+> { codigo: \'HS\', descripcion: \'Hora\' },
+>
+> { codigo: \'MES\', descripcion: \'Mes\' },
+>
+> { codigo: \'KG\', descripcion: \'Kilogramo\' },
+>
+> { codigo: \'LT\', descripcion: \'Litro\' },
+>
+> { codigo: \'MT\', descripcion: \'Metro\' },
+>
+> { codigo: \'M2\', descripcion: \'Metro cuadrado\' },
+>
+> { codigo: \'SRV\', descripcion: \'Servicio\' }
+>
+> \];
+>
+> export const ALICUOTAS_IVA = \[
+>
+> { valor: 21, descripcion: \'21%\' },
+>
+> { valor: 10.5, descripcion: \'10.5%\' },
+>
+> { valor: 27, descripcion: \'27%\' },
+>
+> { valor: 0, descripcion: \'0% - Exento\' }
+>
+> \];
+>
+> export const TIPOS_COMPROBANTE = \[
+>
+> { codigo: \'FA\', descripcion: \'Factura A\' },
+>
+> { codigo: \'FB\', descripcion: \'Factura B\' },
+>
+> { codigo: \'FC\', descripcion: \'Factura C\' },
+>
+> { codigo: \'NCA\', descripcion: \'Nota de Crédito A\' },
+>
+> { codigo: \'NCB\', descripcion: \'Nota de Crédito B\' },
+>
+> { codigo: \'NCC\', descripcion: \'Nota de Crédito C\' },
+>
+> { codigo: \'RX\', descripcion: \'Remito X\' }
+>
+> \];
+
+11\. Configuración de Environments
+
+> // environments/environment.ts (desarrollo)
+>
+> export const environment = {
+>
+> production: false,
+>
+> apiUrl: \'http://localhost:5000/v1\',
+>
+> appName: \'HolBill (Dev)\'
+>
+> };
+>
+> // environments/environment.prod.ts (producción)
+>
+> export const environment = {
+>
+> production: true,
+>
+> apiUrl: \'https://api.holbill.holzelconsulting.com/v1\',
+>
+> appName: \'HolBill\'
+>
+> };
+
+Historial de Revisiones
+
+  -----------------------------------------------------------------------
+  **Versión**       **Fecha**         **Autor**         **Descripción**
+  ----------------- ----------------- ----------------- -----------------
+  1.0               Diciembre 2025    Pablo / Claude    Versión inicial
+
+  -----------------------------------------------------------------------

@@ -40,7 +40,7 @@ namespace HolBill.Infrastructure.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamp without time zone")
                         .HasDefaultValueSql("NOW()");
 
                     b.Property<Guid?>("CreatedBy")
@@ -107,7 +107,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("character varying(4)");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasMaxLength(50)
@@ -175,7 +175,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid");
@@ -191,8 +191,16 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("character varying(10)")
                         .HasDefaultValue("BORRADOR");
 
+                    b.Property<Guid?>("FacturaId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("Fecha")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsArchivado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<Guid>("MonedaId")
                         .HasColumnType("uuid");
@@ -210,6 +218,12 @@ namespace HolBill.Infrastructure.Migrations
 
                     b.Property<Guid>("PuntoVentaId")
                         .HasColumnType("uuid");
+
+                    b.Property<decimal>("SaldoPendiente")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasDefaultValue(0m);
 
                     b.Property<decimal>("Subtotal")
                         .HasPrecision(15, 2)
@@ -240,7 +254,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasDefaultValue(0m);
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uuid");
@@ -252,6 +266,10 @@ namespace HolBill.Infrastructure.Migrations
                     b.HasIndex("ComprobanteRelId")
                         .HasDatabaseName("IX_Comprobantes_ComprobanteRelId")
                         .HasFilter("\"ComprobanteRelId\" IS NOT NULL");
+
+                    b.HasIndex("FacturaId")
+                        .HasDatabaseName("IX_Comprobantes_FacturaId")
+                        .HasFilter("\"FacturaId\" IS NOT NULL");
 
                     b.HasIndex("MonedaId")
                         .HasDatabaseName("IX_Comprobantes_MonedaId");
@@ -266,10 +284,20 @@ namespace HolBill.Infrastructure.Migrations
                         .IsDescending(false, true)
                         .HasDatabaseName("IX_Comprobantes_Tenant_Fecha");
 
+                    b.HasIndex("TenantId", "SaldoPendiente")
+                        .HasDatabaseName("IX_Comprobantes_SaldoPendiente");
+
                     b.HasIndex("PuntoVentaId", "TipoComprobante", "NumeroComprobante")
                         .IsUnique()
                         .HasDatabaseName("UK_Comprobantes_PV_Tipo_Num")
                         .HasFilter("\"NumeroComprobante\" IS NOT NULL");
+
+                    b.HasIndex("TenantId", "IsArchivado", "Estado")
+                        .HasDatabaseName("IX_Comprobantes_IsArchivado");
+
+                    b.HasIndex("TenantId", "ClienteId", "TipoComprobante", "FacturaId")
+                        .HasDatabaseName("IX_Comprobantes_RemitosPendientes")
+                        .HasFilter("\"TipoComprobante\" = 'RX' AND \"FacturaId\" IS NULL");
 
                     b.ToTable("Comprobantes", (string)null);
                 });
@@ -296,7 +324,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Descripcion")
                         .IsRequired()
@@ -346,7 +374,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("character varying(10)");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -374,7 +402,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("numeric(15,4)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<decimal>("DescuentoPct")
                         .HasPrecision(5, 2)
@@ -384,7 +412,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -415,7 +443,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("character varying(3)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("DecimalesStr")
                         .ValueGeneratedOnAdd()
@@ -443,7 +471,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("character varying(5)");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -470,7 +498,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("character varying(20)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -523,7 +551,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasDefaultValue(0m);
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -551,7 +579,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("character varying(30)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid");
@@ -600,7 +628,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasDefaultValue("UN");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uuid");
@@ -631,7 +659,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid");
@@ -666,7 +694,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uuid");
@@ -694,7 +722,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid>("PuntoVentaId")
                         .HasColumnType("uuid");
@@ -710,7 +738,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasDefaultValue(0L);
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -731,6 +759,22 @@ namespace HolBill.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ArcaCertificadoPasswordEncriptado")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("ArcaCertificadoPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("ArcaCertificadoVencimiento")
+                        .HasColumnType("timestamp");
+
+                    b.Property<bool>("ArcaConfigurado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("CodigoPostal")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
@@ -742,7 +786,7 @@ namespace HolBill.Infrastructure.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamp without time zone")
                         .HasDefaultValueSql("NOW()");
 
                     b.Property<Guid?>("CreatedBy")
@@ -785,6 +829,9 @@ namespace HolBill.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<Guid?>("MonedaDefaultId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("NombreFantasia")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
@@ -824,6 +871,8 @@ namespace HolBill.Infrastructure.Migrations
                     b.HasIndex("IsActive")
                         .HasDatabaseName("IX_Tenants_IsActive");
 
+                    b.HasIndex("MonedaDefaultId");
+
                     b.HasIndex("PlanId")
                         .HasDatabaseName("IX_Tenants_PlanId");
 
@@ -837,7 +886,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid");
@@ -877,7 +926,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("character varying(255)");
 
                     b.Property<DateTime?>("RefreshTokenExpiracion")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Rol")
                         .IsRequired()
@@ -890,7 +939,7 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("TokenExpiracion")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("TokenRecuperacion")
                         .HasMaxLength(100)
@@ -901,10 +950,10 @@ namespace HolBill.Infrastructure.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<DateTime?>("UltimoLogin")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uuid");
@@ -956,6 +1005,11 @@ namespace HolBill.Infrastructure.Migrations
                         .HasForeignKey("ComprobanteRelId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("HolBill.Domain.Entities.Comprobante", "Factura")
+                        .WithMany("RemitosFacturados")
+                        .HasForeignKey("FacturaId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("HolBill.Domain.Entities.Moneda", "Moneda")
                         .WithMany("Comprobantes")
                         .HasForeignKey("MonedaId")
@@ -977,6 +1031,8 @@ namespace HolBill.Infrastructure.Migrations
                     b.Navigation("Cliente");
 
                     b.Navigation("ComprobanteRel");
+
+                    b.Navigation("Factura");
 
                     b.Navigation("Moneda");
 
@@ -1057,11 +1113,18 @@ namespace HolBill.Infrastructure.Migrations
 
             modelBuilder.Entity("HolBill.Domain.Entities.Tenant", b =>
                 {
+                    b.HasOne("HolBill.Domain.Entities.Moneda", "MonedaDefault")
+                        .WithMany()
+                        .HasForeignKey("MonedaDefaultId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HolBill.Domain.Entities.PlanLimit", "Plan")
                         .WithMany("Tenants")
                         .HasForeignKey("PlanId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("MonedaDefault");
 
                     b.Navigation("Plan");
                 });
@@ -1087,6 +1150,8 @@ namespace HolBill.Infrastructure.Migrations
                     b.Navigation("ComprobantesRelacionados");
 
                     b.Navigation("Detalles");
+
+                    b.Navigation("RemitosFacturados");
                 });
 
             modelBuilder.Entity("HolBill.Domain.Entities.Moneda", b =>

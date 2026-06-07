@@ -19,6 +19,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 using HolBill.Infrastructure.Configuration;
 
+// Habilitar comportamiento legacy de timestamps para PostgreSQL
+// Esto permite usar DateTime con Kind=UTC en columnas 'timestamp without time zone'
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 // Configurar Serilog temprano
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -230,15 +234,15 @@ try
     
     // Logging de requests
     app.UseMiddleware<RequestLoggingMiddleware>();
-    
+
     // Security headers
     app.UseMiddleware<SecurityHeadersMiddleware>();
-    
-    // Serilog request logging
-    app.UseSerilogRequestLogging(options =>
-    {
-        options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000}ms";
-    });
+
+    // ELIMINADO: Serilog request logging (duplicado con RequestLoggingMiddleware)
+    // app.UseSerilogRequestLogging(options =>
+    // {
+    //     options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000}ms";
+    // });
     
     // Swagger (solo en desarrollo o staging)
     if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
@@ -293,3 +297,6 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+// Clase parcial para tests de integración
+public partial class Program { }

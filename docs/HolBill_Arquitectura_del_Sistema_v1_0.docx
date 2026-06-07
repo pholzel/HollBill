@@ -1,0 +1,555 @@
+HolBill
+
+Sistema de Facturación Electrónica
+
+**Arquitectura del Sistema**
+
+*Ecosistema HolSoft*
+
+  ---------------------- ------------------------------------------------
+  Versión:               1.0
+
+  Fecha:                 Diciembre 2025
+
+  Estado:                Borrador inicial
+
+  Documento relacionado: HolBill - Documento de Visión v1.0
+  ---------------------- ------------------------------------------------
+
+1\. Introducción
+
+1.1 Propósito del documento
+
+Este documento describe la arquitectura técnica del sistema HolBill,
+definiendo los componentes principales, sus interacciones, patrones de
+diseño utilizados y decisiones técnicas tomadas para cumplir con los
+requisitos establecidos en el Documento de Visión.
+
+1.2 Alcance
+
+Este documento cubre la arquitectura del MVP de HolBill, incluyendo la
+aplicación web, el backend API, la base de datos y la integración con
+servicios externos. También establece las bases para la futura expansión
+hacia aplicaciones móviles e internacionalización.
+
+1.3 Definiciones y acrónimos
+
+  ------------------ ----------------------------------------------------
+  **Término**        **Definición**
+
+  API                Application Programming Interface
+
+  REST               Representational State Transfer
+
+  JWT                JSON Web Token
+
+  SPA                Single Page Application
+
+  PaaS               Platform as a Service
+
+  i18n               Internacionalización (i + 18 letras + n)
+
+  Tenant             Inquilino - cada cliente/empresa en el sistema
+                     multi-tenant
+  ------------------ ----------------------------------------------------
+
+2\. Vista General de la Arquitectura
+
+2.1 Tipo de arquitectura
+
+HolBill utiliza una arquitectura de tres capas (3-tier) con separación
+clara entre presentación, lógica de negocio y datos. Esta arquitectura
+permite escalabilidad, mantenibilidad y facilita la futura expansión a
+múltiples clientes (móvil, integraciones).
+
+2.2 Diagrama de arquitectura de alto nivel
+
+La arquitectura se compone de los siguientes elementos principales:
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ CLIENTES │
+├─────────────────────────────────────────────────────────────────────┤
+│ ┌──────────────────┐ ┌──────────────────┐ ┌──────────────┐ │ │ │
+Landing Page │ │ App Web │ │ App Móvil │ │ │ │ (Estático) │ │ (Angular
+SPA) │ │ (MAUI) │ │ │ │ │ │ │ │ \[Fase 2\] │ │ │ └──────────────────┘
+└────────┬─────────┘ └──────┬───────┘ │ │ │ │ │ │
+holbill.holzelconsulting.com │ app.holbill.holzelconsulting │
+└───────────────────────────────────┼──────────────────────┼──────────┘
+│ │ ▼ ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│ API GATEWAY │ │ api.holbill.holzelconsulting.com │
+└─────────────────────────────────────────────────────────────────────┘
+│ ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│ BACKEND │
+├─────────────────────────────────────────────────────────────────────┤
+│ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌────────────┐ │ │ │
+API REST │ │ Servicios │ │ Integración │ │ Servicios │ │ │ │ Controllers
+│ │ de Negocio │ │ ARCA │ │ Auxiliares │ │ │ └─────────────┘
+└─────────────┘ └─────────────┘ └────────────┘ │ │ .NET 8 / C# │
+└─────────────────────────────────────────────────────────────────────┘
+│ ┌───────────────┼───────────────┐ ▼ ▼ ▼ ┌──────────────────────┐
+┌──────────────────┐ ┌──────────────────────┐ │ PostgreSQL │ │ Email
+Service │ │ ARCA WebServices │ │ (Base de datos) │ │ (SMTP/API) │ │
+(Facturación) │ └──────────────────────┘ └──────────────────┘
+└──────────────────────┘
+
+2.3 Componentes principales
+
+  ------------------ ----------------------------------------------------
+  **Componente**     **Descripción**
+
+  Landing Page       Sitio estático promocional con información del
+                     producto, precios y acceso al registro
+
+  App Web (Angular)  Aplicación SPA para gestión de clientes, productos,
+                     emisión de facturas y reportes
+
+  API REST (.NET)    Backend que expone endpoints para todas las
+                     operaciones del sistema
+
+  Base de datos      PostgreSQL con modelo multi-tenant para
+                     almacenamiento persistente
+
+  Integración ARCA   Módulo de comunicación con webservices de ARCA para
+                     facturación electrónica
+
+  Servicio de Email  Envío de facturas por correo electrónico a clientes
+  ------------------ ----------------------------------------------------
+
+3\. Arquitectura del Backend
+
+3.1 Stack tecnológico
+
+  ---------------------- ------------------------------------------------
+  **Componente**         **Tecnología**
+
+  Framework              .NET 8 (LTS)
+
+  Lenguaje               C# 12
+
+  ORM                    Entity Framework Core 8
+
+  Autenticación          JWT (JSON Web Tokens)
+
+  Documentación API      Swagger / OpenAPI
+
+  Validación             FluentValidation
+
+  Logging                Serilog
+  ---------------------- ------------------------------------------------
+
+3.2 Arquitectura en capas
+
+El backend sigue una arquitectura en capas (Clean Architecture
+simplificada):
+
+  ---------------- ------------------------- -----------------------------
+  **Capa**         **Responsabilidad**       **Proyectos**
+
+  API              Controllers, Middlewares, HolBill.Api
+                   Configuración             
+
+  Application      Casos de uso, DTOs,       HolBill.Application
+                   Interfaces                
+
+  Domain           Entidades, Reglas de      HolBill.Domain
+                   negocio                   
+
+  Infrastructure   Repositorios,             HolBill.Infrastructure
+                   Integraciones externas    
+  ---------------- ------------------------- -----------------------------
+
+3.3 Estructura de proyectos
+
+HolBill/ ├── src/ │ ├── HolBill.Api/ \# Capa de presentación API │ │ ├──
+Controllers/ │ │ ├── Middlewares/ │ │ ├── Filters/ │ │ └── Program.cs │
+│ │ ├── HolBill.Application/ \# Capa de aplicación │ │ ├── Services/ │ │
+├── DTOs/ │ │ ├── Interfaces/ │ │ ├── Validators/ │ │ └── Mappings/ │ │
+│ ├── HolBill.Domain/ \# Capa de dominio │ │ ├── Entities/ │ │ ├──
+Enums/ │ │ ├── Exceptions/ │ │ └── ValueObjects/ │ │ │ └──
+HolBill.Infrastructure/ \# Capa de infraestructura │ ├── Data/ │ │ ├──
+Context/ │ │ ├── Repositories/ │ │ └── Migrations/ │ ├── Services/ │ │
+├── Arca/ \# Integración ARCA │ │ ├── Email/ │ │ └── Pdf/ │ └──
+Configuration/ │ ├── tests/ │ ├── HolBill.UnitTests/ │ └──
+HolBill.IntegrationTests/ │ └── HolBill.sln
+
+3.4 Patrones de diseño utilizados
+
+  --------------------- -------------------------------------------------
+  **Patrón**            **Uso en HolBill**
+
+  Repository            Abstracción del acceso a datos, facilita testing
+                        y cambio de ORM
+
+  Unit of Work          Manejo de transacciones, implementado por EF Core
+                        DbContext
+
+  Dependency Injection  Inyección de dependencias nativa de .NET para
+                        desacoplamiento
+
+  Options Pattern       Configuración tipada para settings de la
+                        aplicación
+
+  Strategy              Diferentes estrategias de facturación por país
+                        (preparado para i18n)
+  --------------------- -------------------------------------------------
+
+4\. Arquitectura del Frontend
+
+4.1 Stack tecnológico
+
+  ---------------------- ------------------------------------------------
+  **Componente**         **Tecnología**
+
+  Framework              Angular 18+
+
+  Lenguaje               TypeScript 5+
+
+  UI Components          Angular Material o PrimeNG (a definir)
+
+  Estado                 NgRx o Signals (a definir según complejidad)
+
+  Internacionalización   \@ngx-translate/core
+
+  HTTP Client            HttpClient nativo de Angular
+
+  Formularios            Reactive Forms
+  ---------------------- ------------------------------------------------
+
+4.2 Estructura del proyecto
+
+holbill-web/ ├── src/ │ ├── app/ │ │ ├── core/ \# Servicios singleton,
+guards, interceptors │ │ │ ├── services/ │ │ │ ├── guards/ │ │ │ ├──
+interceptors/ │ │ │ └── models/ │ │ │ │ │ ├── shared/ \# Componentes y
+pipes reutilizables │ │ │ ├── components/ │ │ │ ├── directives/ │ │ │
+└── pipes/ │ │ │ │ │ ├── features/ \# Módulos funcionales (lazy loaded)
+│ │ │ ├── auth/ \# Login, registro, recuperar contraseña │ │ │ ├──
+dashboard/ \# Página principal │ │ │ ├── clientes/ \# ABM de clientes │
+│ │ ├── productos/ \# ABM de productos/servicios │ │ │ ├── facturas/ \#
+Emisión y listado de facturas │ │ │ ├── reportes/ \# Reportes y
+estadísticas │ │ │ └── configuracion/ \# Configuración de cuenta │ │ │ │
+│ ├── app.component.ts │ │ ├── app.config.ts │ │ └── app.routes.ts │ │ │
+├── assets/ │ │ ├── i18n/ \# Archivos de traducción │ │ │ └── es.json │
+│ └── images/ │ │ │ ├── environments/ │ └── styles/ │ ├── angular.json
+├── package.json └── tsconfig.json
+
+4.3 Módulos funcionales
+
+  ---------------- ------------------------------------------------------
+  **Módulo**       **Funcionalidades**
+
+  Auth             Login, registro, recuperación de contraseña,
+                   verificación de email
+
+  Dashboard        Resumen de actividad, accesos rápidos, indicadores
+                   principales
+
+  Clientes         Alta, baja, modificación y búsqueda de clientes
+
+  Productos        Alta, baja, modificación y búsqueda de
+                   productos/servicios
+
+  Facturas         Emisión de facturas, historial, filtros, descarga de
+                   PDF
+
+  Reportes         Total facturado por mes, exportación de datos
+
+  Configuración    Datos de la cuenta, configuración fiscal, preferencias
+  ---------------- ------------------------------------------------------
+
+5\. Modelo de Datos
+
+5.1 Estrategia multi-tenant
+
+Se implementa un modelo de multi-tenancy con base de datos compartida y
+discriminador por columna (tenant_id). Todas las entidades del negocio
+incluyen una columna tenant_id que identifica al propietario de los
+datos. Un filtro global en Entity Framework Core asegura que cada
+usuario solo acceda a sus propios datos.
+
+5.2 Entidades principales
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ MODELO DE DATOS │
+└─────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────┐ ┌──────────────────┐ ┌──────────────────────┐ │
+PlanLimits │◄──────│ Tenants │──────►│ Users │ ├──────────────────┤
+├──────────────────┤ ├──────────────────────┤ │ MaxClientes │ │ Cuit │ │
+Email │ │ MaxProductos │ │ RazonSocial │ │ PasswordHash │ │
+MaxFacturasMes │ │ CondicionIva │ │ Rol │ │ MaxUsuarios │ │ Domicilio │
+│ IsActive │ │ PermiteDescuentos│ │ PlanId (FK) │
+└──────────────────────┘ └──────────────────┘ └────────┬─────────┘ │
+┌───────────────────────────┼───────────────────────────┐ │ │ │ ▼ ▼ ▼
+┌──────────────────┐ ┌──────────────────┐ ┌──────────────────────┐ │
+Clientes │ │ Productos │ │ PuntosVenta │ ├──────────────────┤
+├──────────────────┤ ├──────────────────────┤ │ TipoDocumento │ │ Codigo
+│ │ Numero │ │ NumeroDocumento │ │ Descripcion │ │ Nombre │ │
+RazonSocial │ │ PrecioUnitario │ │ IsDefault │ │ CondicionIva │ │
+AlicuotaIva │ └──────────┬───────────┘ │ DescuentoPct │ │ DescuentoPct │
+│ │ IsActive │ └────────┬─────────┘ │ └────────┬─────────┘ │ │ │ ▼ │ │
+┌──────────────────────┐ │ │ │ DescuentosCantidad │ │ │
+├──────────────────────┤ │ │ │ CantidadMinima │ │ │ │ DescuentoPct │ │ │
+└──────────────────────┘ │ │ │ │
+┌────────────────────────────────────────┐ │ │ │ Monedas │ │ │
+├────────────────────────────────────────┤ │ │ │ Codigo (ARS, USD) │ │ │
+│ Nombre, Simbolo │ │ │ └────────────────┬───────────────────────┘ │ │ │
+│ ▼ ▼ ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Comprobantes │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ TipoComprobante (FA, FB, FC, NCA, NCB, NCC, NDA, NDB, NDC, RX) │ │
+NumeroComprobante, Fecha, CAE, CAEVencimiento │ │ Estado (BORRADOR,
+ERROR, EMITIDA, ENVIADA) │ │ Subtotal, TotalIva, Total │
+└────────────────────────────────────────────┬────────────────────────────────┘
+│ ▼ ┌────────────────────────────────────┐ │ ComprobanteDetalles │
+├────────────────────────────────────┤ │ Descripcion, Cantidad │ │
+PrecioUnitario, DescuentoPct │ │ AlicuotaIva, MontoIva, Total │
+└────────────────────────────────────┘
+┌────────────────────────────────────┐ │ SecuenciasComprobante │
+├────────────────────────────────────┤ │ PuntoVentaId, TipoComprobante │
+│ UltimoNumero │ └────────────────────────────────────┘
+
+5.3 Descripción de entidades
+
+  ----------------------- -------------------------------------------------
+  **Entidad**             **Descripción**
+
+  PlanLimits              Define los límites de cada plan. Incluye
+                          MaxUsuarios, PermiteDescuentos, PermiteRemitos.
+
+  Tenants                 Representa a cada cuenta/empresa emisora.
+                          Contiene datos fiscales del contribuyente.
+
+  Users                   Usuarios del sistema. Roles: OWNER, ADMIN, USER,
+                          READONLY. Plan gratuito: 1 usuario.
+
+  Monedas                 Catálogo de monedas (ARS, USD, EUR). Preparado
+                          para multi-moneda.
+
+  Clientes                Receptores de comprobantes. Incluye descuento
+                          predefinido (suscripción).
+
+  Productos               Catálogo de productos/servicios. Incluye alícuota
+                          IVA y descuento predefinido.
+
+  DescuentosCantidad      Descuentos escalonados por cantidad para
+                          productos (suscripción).
+
+  PuntosVenta             Puntos de venta habilitados en ARCA. Plan
+                          gratuito permite uno.
+
+  SecuenciasComprobante   Numeración secuencial por punto de venta y tipo
+                          de comprobante.
+
+  Comprobantes            Facturas, NC, ND, Remitos. Estados: BORRADOR,
+                          ERROR, EMITIDA, ENVIADA.
+
+  ComprobanteDetalles     Líneas de detalle con cantidad, precio,
+                          descuento, alícuota IVA y montos.
+  ----------------------- -------------------------------------------------
+
+**Nota:** El modelo de datos detallado completo se encuentra en el
+documento \"Modelo de Datos Detallado v1.0\".
+
+6\. Seguridad
+
+6.1 Autenticación
+
+El sistema implementa autenticación basada en JWT (JSON Web Tokens):
+
+-   Registro con email y contraseña (verificación por email)
+
+-   Login retorna access token (corta duración) y refresh token (larga
+    duración)
+
+-   Tokens almacenados de forma segura en el cliente (httpOnly cookies o
+    secure storage)
+
+-   Recuperación de contraseña vía email con token de un solo uso
+
+-   OAuth con Google (fase posterior al MVP)
+
+6.2 Autorización
+
+-   Filtrado automático por tenant_id en todas las consultas
+
+-   Claims en JWT incluyen: userId, tenantId, role
+
+-   Roles iniciales: Owner (dueño de cuenta), User (usuario estándar)
+
+6.3 Protección de datos
+
+-   Comunicación HTTPS obligatoria
+
+-   Contraseñas hasheadas con bcrypt o Argon2
+
+-   Datos sensibles (certificados ARCA) cifrados en base de datos
+
+-   Logs sin información sensible
+
+-   Rate limiting para prevenir ataques de fuerza bruta
+
+7\. Integración con ARCA
+
+7.1 Visión general
+
+La integración con ARCA (ex AFIP) permite la emisión de facturas
+electrónicas válidas fiscalmente. ARCA expone webservices SOAP que
+requieren autenticación mediante certificado digital.
+
+7.2 Componentes de integración
+
+  ------------------------ ------------------------------------------------
+  **Componente**           **Responsabilidad**
+
+  ArcaAuthService          Autenticación con ARCA, obtención de ticket de
+                           acceso
+
+  ArcaFacturacionService   Emisión de comprobantes, obtención de CAE
+
+  ArcaConsultasService     Consultas de comprobantes, último número
+                           autorizado
+
+  CertificateManager       Gestión segura de certificados digitales del
+                           usuario
+  ------------------------ ------------------------------------------------
+
+7.3 Flujo de emisión de factura
+
+1\. Usuario completa datos de la factura en el frontend │ ▼ 2. API
+valida datos y determina tipo de comprobante │ ▼ 3. ArcaAuthService
+obtiene ticket de acceso (WSAA) │ ▼ 4. ArcaFacturacionService envía
+comprobante (WSFEv1) │ ▼ 5. ARCA valida y retorna CAE + fecha
+vencimiento │ ▼ 6. Sistema guarda factura con CAE en base de datos │ ▼
+7. PdfService genera PDF con código QR │ ▼ 8. Se retorna factura al
+usuario (visualizar, descargar, enviar)
+
+7.4 Consideraciones técnicas
+
+-   Los detalles de autenticación (certificado vs. delegación) se
+    definirán durante el desarrollo
+
+-   Se implementará un modo de testing con el ambiente de homologación
+    de ARCA
+
+-   Manejo de errores y reintentos ante fallas de conectividad
+
+-   Logging detallado de transacciones para auditoría
+
+8\. Internacionalización (i18n)
+
+8.1 Estrategia
+
+Aunque el MVP solo soportará español (Argentina), la arquitectura está
+preparada para soportar múltiples idiomas y países desde el inicio.
+
+8.2 Implementación
+
+  ------------------ ----------------------------------------------------
+  **Aspecto**        **Implementación**
+
+  Frontend           \@ngx-translate con archivos JSON por idioma
+                     (es.json, en.json, etc.)
+
+  Backend            Mensajes de error y validaciones en archivos de
+                     recursos (.resx)
+
+  Fechas/Números     Formateo según locale del usuario (Angular i18n
+                     pipes)
+
+  Base de datos      Datos de configuración (unidades de medida, tipos
+                     doc.) traducibles
+  ------------------ ----------------------------------------------------
+
+8.3 Arquitectura fiscal modular
+
+Para soportar múltiples países, el módulo fiscal se diseña con el patrón
+Strategy:
+
+-   Interfaz IFiscalService define operaciones comunes (emitir, validar,
+    generar PDF)
+
+-   ArgentinaFiscalService implementa integración con ARCA
+
+-   SimpleFiscalService para países sin factura electrónica obligatoria
+
+-   Nuevos países agregan su implementación específica sin modificar el
+    core
+
+9\. Infraestructura
+
+9.1 Ambientes
+
+  ---------------- ------------------------- --------------------------------------
+  **Ambiente**     **Propósito**             **URL**
+
+  Desarrollo       Desarrollo local          localhost
+
+  Staging          Pruebas pre-producción    staging.holbill.holzelconsulting.com
+
+  Producción       Ambiente productivo       app.holbill.holzelconsulting.com
+  ---------------- ------------------------- --------------------------------------
+
+9.2 Configuración de dominios
+
+  ---------------------------------- ----------------------------------------
+  **Dominio**                        **Contenido**
+
+  holbill.holzelconsulting.com       Landing page promocional (sitio
+                                     estático)
+
+  app.holbill.holzelconsulting.com   Aplicación Angular (SPA)
+
+  api.holbill.holzelconsulting.com   Backend API REST
+  ---------------------------------- ----------------------------------------
+
+9.3 Plataforma de despliegue
+
+Para el MVP se utilizará una plataforma PaaS (Platform as a Service)
+como Railway o Render:
+
+-   Despliegue automático desde repositorio Git
+
+-   Escalado automático según demanda
+
+-   SSL/HTTPS incluido
+
+-   Base de datos PostgreSQL gestionada
+
+-   Costos predecibles y bajos para iniciar
+
+9.4 Registrador de dominios
+
+El dominio holzelconsulting.com está registrado en Namecheap. Se
+configurarán registros CNAME apuntando a la plataforma de hosting
+seleccionada.
+
+10\. Consideraciones de Escalabilidad
+
+10.1 Escalabilidad horizontal
+
+-   Stateless API: permite múltiples instancias del backend
+
+-   JWT tokens: no requieren estado en servidor
+
+-   Base de datos única con read replicas si es necesario
+
+10.2 Optimizaciones previstas
+
+-   Índices en columnas de búsqueda frecuente (tenant_id, fecha,
+    cliente)
+
+-   Caché de configuraciones y catálogos (Redis, si es necesario)
+
+-   CDN para assets estáticos del frontend
+
+-   Generación de PDFs en segundo plano (queue) si hay volumen alto
+
+11\. Historial de revisiones
+
+  ------------- ------------------ -------------------- --------------------
+  **Versión**   **Fecha**          **Autor**            **Descripción**
+
+  1.0           Diciembre 2025     Pablo / Claude       Versión inicial
+  ------------- ------------------ -------------------- --------------------

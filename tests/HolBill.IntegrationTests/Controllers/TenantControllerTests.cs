@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using HolBill.IntegrationTests.Infrastructure;
 using HolBill.Domain.Entities;
 using HolBill.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,7 @@ namespace HolBill.IntegrationTests.Controllers;
 
 public class TenantControllerTests : IntegrationTestBase
 {
-    public TenantControllerTests(CustomWebApplicationFactory factory) : base(factory) { }
+    public TenantControllerTests(CustomWebApplicationFactory<Program> factory) : base(factory) { }
 
     #region DTOs
 
@@ -63,7 +64,7 @@ public class TenantControllerTests : IntegrationTestBase
         // Arrange - Tenant already seeded in factory
 
         // Act
-        var response = await Client.GetAsync("/v1/tenant");
+        var response = await Client.GetAsync("/api/v1/tenant");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -81,7 +82,7 @@ public class TenantControllerTests : IntegrationTestBase
         // Arrange - Tenant with plan already seeded
 
         // Act
-        var response = await Client.GetAsync("/v1/tenant");
+        var response = await Client.GetAsync("/api/v1/tenant");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -102,7 +103,7 @@ public class TenantControllerTests : IntegrationTestBase
         // No authorization header
 
         // Act
-        var response = await client.GetAsync("/v1/tenant");
+        var response = await client.GetAsync("/api/v1/tenant");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -129,7 +130,7 @@ public class TenantControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/tenant", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/tenant", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -158,7 +159,7 @@ public class TenantControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/tenant", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/tenant", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -181,7 +182,7 @@ public class TenantControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/tenant", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/tenant", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -204,7 +205,7 @@ public class TenantControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/tenant", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/tenant", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -214,7 +215,7 @@ public class TenantControllerTests : IntegrationTestBase
     public async Task UpdateTenant_DoesNotChangeCuit()
     {
         // Arrange
-        var getResponse = await Client.GetAsync("/v1/tenant");
+        var getResponse = await Client.GetAsync("/api/v1/tenant");
         var originalTenant = await getResponse.Content.ReadFromJsonAsync<TenantDto>();
         var originalCuit = originalTenant!.Cuit;
 
@@ -231,7 +232,7 @@ public class TenantControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/tenant", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/tenant", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -243,7 +244,7 @@ public class TenantControllerTests : IntegrationTestBase
     public async Task UpdateTenant_DoesNotChangeCondicionIva()
     {
         // Arrange
-        var getResponse = await Client.GetAsync("/v1/tenant");
+        var getResponse = await Client.GetAsync("/api/v1/tenant");
         var originalTenant = await getResponse.Content.ReadFromJsonAsync<TenantDto>();
         var originalCondicion = originalTenant!.CondicionIva;
 
@@ -260,7 +261,7 @@ public class TenantControllerTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PutAsJsonAsync("/v1/tenant", request);
+        var response = await Client.PutAsJsonAsync("/api/v1/tenant", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
